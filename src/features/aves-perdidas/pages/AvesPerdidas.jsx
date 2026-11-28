@@ -8,84 +8,34 @@ import { PaginaPublica, CartaoPublico, TEMA_PUBLICO } from "../../../publico/Com
 
 const DESTAQUES_AVES = [
   {
-    id: "cadastre-sua-ave",
-    especie: "Primeiro passo",
-    chamada: "Sua ave desapareceu? Comece pelo cadastro gratuito.",
-    texto: "Registre o desaparecimento e deixe as informações da sua ave organizadas em um só lugar. O cadastro é o primeiro passo para iniciar a busca.",
+    id: "cadastro-gratuito",
+    especie: "Avespet · Cadastro gratuito",
+    chamada: "Perdeu sua ave? Cadastre. O primeiro passo para encontrar é divulgar.",
+    texto: "Registre a foto, as características e o local do desaparecimento. Seu anúncio ajuda outras pessoas a reconhecerem sua ave e inicia a busca.",
     imagem: "https://cdn.pixabay.com/photo/2021/01/18/18/17/indian-ring-necked-parakeet-5929020_1280.jpg",
-    alt: "Ring Neck azul e verde em fotografia ilustrativa",
-    etiqueta: "Registre a ocorrência",
+    alt: "Ring Neck em fotografia ilustrativa",
+    etiqueta: "Comece gratuitamente",
     posicao: "center 45%",
   },
   {
-    id: "detalhes-importam",
-    especie: "Prepare as informações",
-    chamada: "Cada detalhe pode ajudar alguém a reconhecer sua ave.",
-    texto: "Informe a espécie, as cores e mutações, características marcantes, data e local do desaparecimento. Envie uma foto nítida e, se houver, informe o número completo da anilha.",
+    id: "divulgacao-paga",
+    especie: "A busca pode ir mais longe",
+    chamada: "Além do cadastro gratuito, você pode ampliar a divulgação.",
+    texto: "O Avespet prepara publicações patrocinadas no Facebook e Instagram para mostrar sua ave a mais pessoas da região.",
     imagem: "https://images.unsplash.com/photo-1759384278288-14f680d9cae7?auto=format&fit=crop&fm=jpg&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&ixlib=rb-4.1.0&q=80&w=2400",
-    alt: "Calopsita com topete amarelo e bochecha alaranjada",
-    etiqueta: "Foto + características + anilha",
+    alt: "Calopsita em fotografia ilustrativa",
+    etiqueta: "Divulgação patrocinada opcional",
     posicao: "center 38%",
   },
   {
-    id: "busca-gratuita",
-    especie: "Como a busca funciona",
-    chamada: "A anilha pode ser uma pista importante para chegar até você.",
-    texto: "Quem encontra uma ave pode pesquisar a espécie e consultar a numeração da anilha no Avespet. Se houver um cadastro aprovado compatível, nossa equipe confere as informações e intermedeia o contato com o tutor.",
+    id: "diferencial-avespet",
+    especie: "Mais alcance. Busca inteligente.",
+    chamada: "Sua ave pode ser reconhecida por quem está perto — e identificada pela anilha.",
+    texto: "A divulgação regional aumenta a exposição. Se alguém encontrar uma ave e consultar a anilha no Avespet, um cadastro aprovado compatível ajuda nossa equipe a localizar o tutor e intermediar o contato.",
     imagem: "https://images.pexels.com/photos/30518528/pexels-photo-30518528/free-photo-of-pair-of-colorful-lovebirds-in-gentle-embrace.jpeg?auto=compress&dpr=1&h=1200&w=2000",
-    alt: "Casal de Agapornis em um galho",
-    etiqueta: "Consulta gratuita e contato protegido",
+    alt: "Agapornis em fotografia ilustrativa",
+    etiqueta: "Alcance regional + consulta de anilha",
     posicao: "center 45%",
-  },
-  {
-    id: "ring-neck",
-    especie: "Ring Neck",
-    chamada: "Ajude as pessoas a reconhecer seu Ring Neck.",
-    texto: "Cor, mutação, formato do bico, anilha e marcas individuais: descreva o que torna sua ave única.",
-    imagem: "https://cdn.pixabay.com/photo/2021/01/18/18/17/indian-ring-necked-parakeet-5929020_1280.jpg",
-    alt: "Ring Neck azul e verde pousados lado a lado",
-    etiqueta: "Identificação por detalhes",
-    posicao: "center 45%",
-  },
-  {
-    id: "calopsita",
-    especie: "Calopsita",
-    chamada: "Topete, bochechas e cores. Cada detalhe conta.",
-    texto: "Uma fotografia nítida e uma descrição cuidadosa ajudam outras pessoas a reconhecer uma calopsita desaparecida.",
-    imagem: "https://images.unsplash.com/photo-1759384278288-14f680d9cae7?auto=format&fit=crop&fm=jpg&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&ixlib=rb-4.1.0&q=80&w=2400",
-    alt: "Calopsita com topete amarelo e bochecha alaranjada",
-    etiqueta: "Uma foto faz diferença",
-    posicao: "center 38%",
-  },
-  {
-    id: "agapornis",
-    especie: "Agapornis",
-    chamada: "Pequeno no tamanho. Gigante no coração.",
-    texto: "Registre as cores, as marcas e os detalhes que ajudam a diferenciar seu Agapornis.",
-    imagem: "https://images.pexels.com/photos/30518528/pexels-photo-30518528/free-photo-of-pair-of-colorful-lovebirds-in-gentle-embrace.jpeg?auto=compress&dpr=1&h=1200&w=2000",
-    alt: "Dois Agapornis verdes aconchegados em um galho",
-    etiqueta: "Características que identificam",
-    posicao: "center 45%",
-  },
-  {
-    id: "loris",
-    especie: "Lóris",
-    chamada: "Uma ave cheia de cores merece ser reconhecida.",
-    texto: "Descreva as cores da plumagem e envie uma fotografia para facilitar a identificação.",
-    imagem: "https://upload.wikimedia.org/wikipedia/commons/a/ac/Rainbow_larakeet.jpg",
-    alt: "Lóris-arco-íris com plumagem azul, verde e laranja",
-    etiqueta: "Cores que ajudam a identificar",
-    posicao: "center 35%",
-  },
-  {
-    id: "alcance-pago",
-    especie: "Divulgação ampliada",
-    chamada: "Se quiser ampliar a busca, conheça a divulgação regional.",
-    texto: "Campanhas planejadas para Facebook e Instagram podem levar a foto e as informações da ave a pessoas próximas. É uma opção adicional: você pode começar e continuar pela busca gratuita.",
-    imagem: "https://upload.wikimedia.org/wikipedia/commons/a/ac/Rainbow_larakeet.jpg",
-    alt: "Lóris-arco-íris em fotografia ilustrativa para divulgação regional",
-    etiqueta: "Plano opcional de divulgação",
-    posicao: "center 35%",
   },
 ];
 
@@ -228,89 +178,30 @@ export default function AvesPerdidas({ onEntrar }) {
             <p className="mt-5 max-w-2xl text-base leading-8 text-[#E1EEE5] md:text-lg">
               {DESTAQUES_AVES[slideAtual].texto}
             </p>
-            {slideAtual === 1 && (
-              <div className="mt-5 grid max-w-2xl grid-cols-2 gap-2 sm:grid-cols-3">
-                {[
-                  ["Foto nítida", "Mostre bem a ave"],
-                  ["Espécie e cores", "Inclua mutações e marcas"],
-                  ["Anilha", "Digite a numeração completa"],
-                  ["Data", "Quando foi vista pela última vez"],
-                  ["Local", "Bairro e cidade do desaparecimento"],
-                  ["Características", "Conte o que a diferencia"],
-                ].map(([titulo, detalhe]) => (
-                  <div key={titulo} className="rounded-xl border border-white/20 bg-[#092D20]/65 p-3 backdrop-blur-sm">
-                    <p className="text-xs font-extrabold text-white">{titulo}</p>
-                    <p className="mt-1 text-[10px] leading-4 text-white/75">{detalhe}</p>
-                  </div>
-                ))}
-              </div>
-            )}
-            {slideAtual === 2 && (
-              <div className="mt-5 grid max-w-2xl grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Etapas da busca gratuita por anilha">
-                {[
-                  ["01", "Cadastre", "Registre sua ave"],
-                  ["02", "Encontrou?", "A pessoa confere a anilha"],
-                  ["03", "Consulte", "Busca no Avespet"],
-                  ["04", "Aproximamos", "Equipe intermedeia o contato"],
-                ].map(([numero, titulo, detalhe]) => (
-                  <div key={numero} className="rounded-xl border border-white/20 bg-[#092D20]/65 p-3 backdrop-blur-sm">
-                    <span className="text-[10px] font-extrabold tracking-widest text-[#C6E2CB]">{numero}</span>
-                    <p className="mt-1 text-xs font-extrabold text-white">{titulo}</p>
-                    <p className="mt-1 text-[10px] leading-4 text-white/75">{detalhe}</p>
-                  </div>
-                ))}
-              </div>
-            )}
-            {slideAtual === 7 && (
-              <div className="mt-5 grid max-w-3xl gap-2 sm:grid-cols-3" aria-label="Estimativa de alcance e custo dos planos regionais">
-                {planos.filter((plano) => Number(plano.radius_km) > 0 && plano.reach_min && plano.reach_max).map((plano) => {
-                  const menorCusto = Number(plano.price_cents) / Number(plano.reach_max);
-                  const maiorCusto = Number(plano.price_cents) / Number(plano.reach_min);
-                  return (
-                    <div key={plano.code} className="rounded-xl border border-white/20 bg-[#092D20]/70 p-3 backdrop-blur-sm">
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-[#C6E2CB]">{plano.name}</p>
-                      <p className="mt-1 text-lg font-extrabold text-white">{dinheiro(plano.price_cents)}</p>
-                      <p className="text-[10px] leading-4 text-white/80">{Number(plano.reach_min).toLocaleString("pt-BR")}–{Number(plano.reach_max).toLocaleString("pt-BR")} pessoas estimadas</p>
-                      <p className="mt-2 border-t border-white/15 pt-2 text-xs font-bold text-white">
-                        {(menorCusto / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })} a {(maiorCusto / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })} por pessoa estimada
-                      </p>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-            {slideAtual === 7 && (
-              <div className="mt-3 max-w-3xl rounded-xl border border-white/20 bg-white/10 p-3 backdrop-blur-sm">
-                <p className="text-xs font-extrabold text-white">Uma comparação para visualizar o investimento</p>
-                <p className="mt-1 text-[11px] leading-5 text-white/85">
-                  Exemplo: 1.000 panfletos a R$ 0,50 por unidade custariam R$ 500,00, sem contar a distribuição. O Alerta Local está cadastrado por R$ 119,90, com estimativa de 800 a 2.900 pessoas na região.
-                </p>
-                <p className="mt-1 text-[10px] leading-4 text-white/70">
-                  O custo do panfleto é uma hipótese ilustrativa, não uma cotação. O alcance dos anúncios é estimado, varia conforme a campanha e não garante visualizações nem reencontro.
-                </p>
-              </div>
-            )}
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              {slideAtual === 7 ? (
+              {slideAtual === 0 ? (
                 <>
-                  <a href="#planos" className="rounded-xl px-6 py-4 text-center text-sm font-extrabold shadow-xl transition hover:-translate-y-0.5 hover:brightness-105" style={{ background: "#FFFFFF", color: TEMA_PUBLICO.verde }}>
-                    Conhecer planos de divulgação
-                  </a>
-                  <a href="#cadastro-ave" className="rounded-xl border border-white/50 bg-white/10 px-6 py-4 text-center text-sm font-bold text-white backdrop-blur-sm transition hover:bg-white/20">
-                    Começar pela busca gratuita
+                  <button type="button" onClick={() => { setMostrarCadastro(true); document.getElementById("cadastro-ave")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} className="rounded-xl px-6 py-4 text-sm font-extrabold shadow-xl transition hover:-translate-y-0.5 hover:brightness-105" style={{ background: "#FFFFFF", color: TEMA_PUBLICO.verde }}>
+                    Cadastrar minha ave grátis
+                  </button>
+                  <a href="#como-funciona" className="rounded-xl border border-white/50 bg-white/10 px-6 py-4 text-center text-sm font-bold text-white backdrop-blur-sm transition hover:bg-white/20">
+                    Saiba como funciona
                   </a>
                 </>
               ) : (
                 <>
-                  <button type="button" onClick={() => { setMostrarCadastro(true); document.getElementById("cadastro-ave")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} className="rounded-xl px-6 py-4 text-sm font-extrabold shadow-xl transition hover:-translate-y-0.5 hover:brightness-105" style={{ background: "#FFFFFF", color: TEMA_PUBLICO.verde }}>
-                    Cadastrar ave gratuitamente
-                  </button>
-                  <a href="#como-funciona" className="rounded-xl border border-white/50 bg-white/10 px-6 py-4 text-center text-sm font-bold text-white backdrop-blur-sm transition hover:bg-white/20">
-                    Entender como funciona
+                  <a href="#planos" className="rounded-xl px-6 py-4 text-center text-sm font-extrabold shadow-xl transition hover:-translate-y-0.5 hover:brightness-105" style={{ background: "#FFFFFF", color: TEMA_PUBLICO.verde }}>
+                    Conhecer opções de divulgação
+                  </a>
+                  <a href="#cadastro-ave" className="rounded-xl border border-white/50 bg-white/10 px-6 py-4 text-center text-sm font-bold text-white backdrop-blur-sm transition hover:bg-white/20">
+                    Começar gratuitamente
                   </a>
                 </>
               )}
             </div>
+            <p className="mt-4 text-xs text-[#D1E2D6]">
+              {slideAtual === 0 ? "Cadastro gratuito. Nenhum plano é obrigatório." : "A divulgação paga é opcional. O alcance varia e não garante o reencontro."}
+            </p>
             {slideAtual < 3 ? <p className="mt-4 text-xs text-[#D1E2D6]">O cadastro é gratuito. Quanto mais completas as informações, melhor a identificação.</p> : slideAtual === 7 ? <p className="mt-4 text-xs text-[#D1E2D6]">Divulgação paga é opcional e não garante o reencontro.</p> : null}
           </div>
         </div>
