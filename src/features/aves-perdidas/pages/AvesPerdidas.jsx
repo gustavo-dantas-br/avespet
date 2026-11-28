@@ -202,7 +202,7 @@ export default function AvesPerdidas({ onEntrar }) {
             <p className="mt-4 text-xs text-[#D1E2D6]">
               {slideAtual === 0 ? "Cadastro gratuito. Nenhum plano é obrigatório." : "A divulgação paga é opcional. O alcance varia e não garante o reencontro."}
             </p>
-            {slideAtual < 3 ? <p className="mt-4 text-xs text-[#D1E2D6]">O cadastro é gratuito. Quanto mais completas as informações, melhor a identificação.</p> : slideAtual === 7 ? <p className="mt-4 text-xs text-[#D1E2D6]">Divulgação paga é opcional e não garante o reencontro.</p> : null}
+            <p className="mt-4 text-xs text-[#D1E2D6]">{slideAtual === 0 ? "Cadastro gratuito. Nenhum plano é obrigatório." : "Divulgação opcional. O alcance varia e não garante o reencontro."}</p>
           </div>
         </div>
         <div className="absolute inset-x-0 bottom-0">
