@@ -708,3 +708,18 @@ A disponibilidade HTTP e as condições de licença/atribuição de cada imagem 
 - A rotação automática permanece em 3 segundos, com pausa/retomada, navegação manual e pausa por hover/foco.
 - Catálogo de slides e controles usam índice dinâmico; não fixar contador no número anterior de slides.
 - A organização é apenas de interface e conteúdo. Não altera cadastro, regras de aprovação, busca por anilha, dados do tutor, tabelas, RLS, pagamentos ou integração Meta.
+
+
+## Ajuste final da narrativa do carrossel — 28/11/2026
+
+A pedido do responsável pelo produto, a versão anterior de oito slides foi simplificada para **três slides curtos**, eliminando repetição e conteúdo excessivo:
+
+1. **Institucional / gratuito:** “Perdeu sua ave? Cadastre. O primeiro passo para encontrar é divulgar.” Explica apenas que o cadastro gratuito registra foto, características e local do desaparecimento. CTA principal: cadastrar gratuitamente. Sem preço, venda ou comparação comercial.
+2. **Divulgação patrocinada opcional:** “Além do cadastro gratuito, você pode ampliar a divulgação.” Explica em poucas palavras que o Avespet prepara publicações patrocinadas no Facebook e Instagram para alcançar mais pessoas da região. CTA para conhecer as opções de divulgação.
+3. **Diferencial Avespet:** “Sua ave pode ser reconhecida por quem está perto — e identificada pela anilha.” Une o benefício do alcance regional à consulta de anilha: anúncio aprovado compatível ajuda a equipe a identificar o possível tutor e intermediar o contato protegido.
+
+- Removidos slides repetidos de espécies e cartões extensos de atributos/etapas.
+- Removidas a tabela de custo por pessoa e a comparação com panfletos de dentro do carrossel; a oferta detalhada continua na seção de planos da página.
+- Mantidos rotação de 3 segundos, pausa/retomada, setas, indicadores e pausa por foco/hover.
+- O cadastro continua gratuito e a divulgação patrocinada é opcional.
+- Nenhuma regra de cadastro, aprovação, busca, contato, preço, campanha, tabela ou política do Supabase foi alterada.
