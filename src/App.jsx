@@ -311,9 +311,11 @@ function AppInner({ user, onLogout }) {
 
   const loadAdminStatus = useCallback(async () => {
     try {
-      const admin = await checkIsAdmin(user.id);
+      const [admin, master] = await Promise.all([
+        checkIsAdmin(user.id),
+        checkIsMaster(user.id).catch(() => false),
+      ]);
       setIsAdminUser(admin);
-      const master = admin ? await checkIsMaster(user.id) : false;
       setIsMasterUser(master);
 
       if (admin) {
