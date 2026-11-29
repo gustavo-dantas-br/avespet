@@ -443,3 +443,12 @@ Esta alteração é apenas código em branch; **sem deploy na Vercel, sem altera
 - A aba **Master > Aves perdidas** oferece **Testar e-mail**, com confirmação do operador. O teste chama a Edge Function existente `master-resend-test` (requer acesso Master, limita 3 testes/hora e envia exclusivamente ao endereço autenticado do administrador).
 - O botão não altera anúncios, não aprova ocorrências fictícias e não utiliza contatos dos tutores. Sua finalidade é verificar apenas o envio básico do Resend; o e-mail específico de aprovação continua dependendo de uma aprovação real e consentida.
 - Mensagens explicam que aceitar o envio pelo provedor não equivale à entrega na caixa principal; verificar spam e registros de entrega. Nenhum segredo é exposto no navegador.
+
+
+## Landing page de aves perdidas — publicação enxuta — 29/11/2026
+
+- A página pública `/aves-perdidas` usa carrossel institucional de três slides: cadastro gratuito, divulgação patrocinada opcional e diferencial de consulta de anilha/intermediação.
+- Os planos são carregados dinamicamente da tabela `public.campaign_packages` pela função `listarPacotesPublicos`; a interface não fixa preços nem estimativas de alcance.
+- A leitura pública é somente SELECT para `anon` e `authenticated`, com RLS ativa e política limitando a pacotes publicados (`is_published = true`). Nenhuma permissão de escrita foi concedida a esses papéis.
+- O cadastro gratuito permanece disponível mesmo se o catálogo de planos falhar. Solicitar campanha não realiza cobrança automática; o pedido fica sujeito à análise.
+- A promoção desta versão é restrita à página `AvesPerdidas.jsx`, ao método de leitura pública do catálogo em `campanhasService.js` e a esta documentação. Não inclui alterações paralelas de outros módulos da branch de trabalho.
