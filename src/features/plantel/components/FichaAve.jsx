@@ -25,7 +25,7 @@ function Secao({ titulo, icon: Icone, children }) {
     <h3 className="mb-3 flex items-center gap-2 text-sm font-bold text-emerald-900"><Icone size={18} aria-hidden="true"/>{titulo}</h3>{children}
   </section>;
 }
-export default function FichaAve({ ave: aveInicial, aves = [], posturas = [], onClose, onEdit }) {
+export default function FichaAve({ ave: aveInicial, aves = [], posturas = [], clientes = [], onClose, onEdit }) {
   const [aba, setAba] = useState("dados");
   const [historicoNavegacao, setHistoricoNavegacao] = useState([]);
   const [aveAtualId, setAveAtualId] = useState(() => aveInicial?.id);
@@ -62,6 +62,7 @@ export default function FichaAve({ ave: aveInicial, aves = [], posturas = [], on
   const posturasDaAve = posturas.filter((p) => String(p.paiId) === String(ave.id) || String(p.maeId) === String(ave.id));
   const ovos = posturasDaAve.reduce((total, p) => total + (p.ovos?.length || 0), 0);
   const historicoReprodutivo = listarHistoricoReprodutivo(ave, posturas, aves);
+  const clienteVenda = clientes.find((cliente) => String(cliente.id) === String(ave.clienteId));
   const sexo = sexoVisual(ave.sexo);
   const aparencia = ave.corMutacao === "Ino"
     ? (String(ave.corBase || "").toLowerCase().includes("turquoise") ? "Cremino (Ino)" :
@@ -163,7 +164,7 @@ export default function FichaAve({ ave: aveInicial, aves = [], posturas = [], on
           </Secao>
         </>}
         {aba==="historico" && <Secao titulo="Informações de origem e movimentação" icon={ClipboardList}>
-          <dl className="grid gap-3 sm:grid-cols-2"><Dado rotulo="Situação" valor={ave.status}/><Dado rotulo="Data da compra" valor={ave.dataCompra}/><Dado rotulo="Fornecedor" valor={ave.fornecedorNome}/><Dado rotulo="Data da venda" valor={ave.dataVenda}/><Dado rotulo="Valor de compra registrado" valor={ave.valorCompra}/><Dado rotulo="Valor de venda registrado" valor={ave.valorVenda}/><Dado rotulo="Data de entrega" valor={ave.dataEntrega}/><Dado rotulo="Status do pós-venda" valor={ave.statusPosVenda}/><Dado rotulo="Observações do pós-venda" valor={ave.obsPosVenda}/></dl>
+          <dl className="grid gap-3 sm:grid-cols-2"><Dado rotulo="Situação" valor={ave.status}/><Dado rotulo="Data da compra" valor={ave.dataCompra}/><Dado rotulo="Fornecedor" valor={ave.fornecedorNome}/><Dado rotulo="Data da venda" valor={ave.dataVenda}/><Dado rotulo="Comprador" valor={clienteVenda?.nome || ave.compradorNome}/><Dado rotulo="Telefone do comprador" valor={clienteVenda?.telefone || ave.compradorTelefone}/><Dado rotulo="Endereço do comprador" valor={clienteVenda?.endereco || ave.compradorEndereco}/><Dado rotulo="Valor de compra registrado" valor={ave.valorCompra}/><Dado rotulo="Valor de venda registrado" valor={ave.valorVenda}/><Dado rotulo="Data de entrega" valor={ave.dataEntrega}/><Dado rotulo="Status do pós-venda" valor={ave.statusPosVenda}/><Dado rotulo="Observações do pós-venda" valor={ave.obsPosVenda}/></dl>
           <p className="mt-3 text-xs text-slate-500">Exibição somente de informações já cadastradas. Não representa uma linha do tempo completa de auditoria.</p>
         </Secao>}
       </div>

@@ -20,6 +20,8 @@ export default function ReservasTab({ userId, perfil = {}, clientes = [], aves =
   const [form, setForm] = useState({ tipo: "ave_existente", cliente_id: "", ave_id: "", postura_id: "", descricao_futura: "", valor_total: "", valor_sinal: "", data_reserva: new Date().toISOString().slice(0,10), previsao_nascimento: "", observacoes: "" });
   const [pagamentoForm, setPagamentoForm] = useState({});
   const [expandida, setExpandida] = useState("");
+  const [reservaConcluir, setReservaConcluir] = useState(null);
+  const [aveSelecionada, setAveSelecionada] = useState("");
 
   const carregar = useCallback(async () => {
     setLoading(true); setErro("");
@@ -77,11 +79,10 @@ export default function ReservasTab({ userId, perfil = {}, clientes = [], aves =
     const total = Number(String(form.valor_total).replace(",", "."));
     const sinal = Number(String(form.valor_sinal || 0).replace(",", "."));
     if (!form.cliente_id || !(total > 0) || sinal < 0 || sinal > total) { setErro("Selecione o cliente e informe valores válidos. O sinal não pode superar o valor total."); return; }
-    if (form.tipo === "ave_existente" && !form.ave_id) { setErro("Selecione a ave que está sendo reservada."); return; }
     if (form.tipo === "antecipada" && !form.descricao_futura.trim() && !form.postura_id) { setErro("Informe o casal/ninhada ou selecione uma postura."); return; }
     setSaving(true);
     const payload = {
-      user_id: userId, cliente_id: form.cliente_id, ave_id: form.tipo === "ave_existente" ? form.ave_id : null,
+      user_id: userId, cliente_id: form.cliente_id, ave_id: form.tipo === "ave_existente" && form.ave_id ? form.ave_id : null,
       postura_id: form.postura_id || null, tipo: form.tipo, descricao_futura: form.descricao_futura.trim() || null,
       valor_total: total, status: form.tipo === "antecipada" ? "aguardando_nascimento" : sinal > 0 ? "reservada" : "aguardando_sinal",
       data_reserva: form.data_reserva, previsao_nascimento: form.previsao_nascimento || null, observacoes: form.observacoes.trim() || null,
@@ -122,7 +123,7 @@ export default function ReservasTab({ userId, perfil = {}, clientes = [], aves =
     const saldo = Math.max(0, Number(r.valor_total || 0) - recebido);
     const identificacao = r.tipo === "antecipada"
       ? (r.descricao_futura || nomePostura(r.postura_id) || "Futura ninhada")
-      : [ave.nome, ave.especie, ave.mutacao].filter(Boolean).join(" · ") || "Ave reservada";
+      : [ave.nome, ave.especie, ave.mutacao].filter(Boolean).join(" · ") || "Ave a definir na entrega";
     const statusLabel = ({ aguardando_nascimento: "Aguardando nascimento", aguardando_sinal: "Aguardando sinal", reservada: "Reservada", concluida: "Concluída", cancelada: "Cancelada" })[r.status] || r.status;
     const numero = String(r.id || "").slice(0, 8).toUpperCase();
     const nomeCriatorio = perfil.nomeCriatorio?.trim() || [perfil.nome, perfil.sobrenome].filter(Boolean).join(" ").trim() || "Criatório";
@@ -152,18 +153,39 @@ export default function ReservasTab({ userId, perfil = {}, clientes = [], aves =
   };
 
 
-  const concluirReserva = async (r) => {
-    if (!r.ave_id || !r.cliente_id) {
-      setErro("Vincule uma ave e um cliente antes de concluir a venda.");
+  const abrirConclusao = (r) => {
+    if (!r.cliente_id) {
+      setErro("Esta reserva está sem cliente. Vincule um cliente antes de concluir a venda.");
       return;
     }
-    const confirmado = window.confirm("Confirmar a venda desta ave pelo valor total de " + moneyBR(r.valor_total) + "? Os pagamentos já registrados serão preservados.");
+    setErro("");
+    setReservaConcluir(r);
+    setAveSelecionada(r.ave_id || "");
+  };
+
+  const concluirReserva = async () => {
+    const r = reservaConcluir;
+    if (!r) return;
+    if (!r.cliente_id) {
+      setErro("Vincule um cliente comprador antes de concluir a venda.");
+      return;
+    }
+    if (!aveSelecionada) {
+      setErro("Selecione a ave do plantel que será entregue ao cliente.");
+      return;
+    }
+    const confirmado = window.confirm("Confirmar a venda e entrega desta ave pelo valor total de " + moneyBR(r.valor_total) + "? Os pagamentos já registrados serão preservados.");
     if (!confirmado) return;
     setSaving(true); setErro("");
-    const { data, error } = await supabase.rpc("concluir_reserva_ave", { p_reserva_id: r.id });
+    const { data, error } = await supabase.rpc("concluir_reserva_ave", {
+      p_reserva_id: r.id,
+      p_ave_id: aveSelecionada,
+    });
     if (error) {
       setErro("Não foi possível concluir a venda: " + error.message);
     } else {
+      setReservaConcluir(null);
+      setAveSelecionada("");
       await carregar();
       if (onReservaConcluida) await onReservaConcluida();
       if (onFinanceiroAtualizado) await onFinanceiroAtualizado();
@@ -188,6 +210,18 @@ export default function ReservasTab({ userId, perfil = {}, clientes = [], aves =
   const nomeCliente = (id) => clientes.find(c => c.id === id)?.nome || "Cliente não localizado";
   const nomeAve = (id) => aves.find(a => a.id === id)?.nome || "Ave não vinculada";
   const nomePostura = (id) => { const p = posturas.find(x => x.id === id); return p ? [p.casalLabel, p.nomeCasal, p.identificacao].filter(Boolean).join(" · ") || "Postura vinculada" : ""; };
+  const reservasAtivasComAve = reservas.filter(x => !["concluida", "cancelada"].includes(x.status) && x.ave_id);
+  const avesDisponiveisParaReserva = aves.filter(a =>
+    ["No plantel", "A venda"].includes(a.status || "No plantel") &&
+    !reservasAtivasComAve.some(x => x.ave_id === a.id)
+  );
+  const avesElegiveisParaConclusao = reservaConcluir ? aves.filter(a => {
+    const status = a.status || "No plantel";
+    const vinculadaNestaReserva = reservaConcluir.ave_id === a.id;
+    const vinculadaEmOutraReserva = reservasAtivasComAve.some(x => x.id !== reservaConcluir.id && x.ave_id === a.id);
+    return !vinculadaEmOutraReserva &&
+      (["No plantel", "A venda"].includes(status) || (status === "Reservada" && vinculadaNestaReserva));
+  }) : [];
 
   return <div className="space-y-5">
     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -233,7 +267,7 @@ export default function ReservasTab({ userId, perfil = {}, clientes = [], aves =
             <button type="button" disabled={salvandoCliente} onClick={() => { setMostrarNovoCliente(false); setErroCliente(""); }} className="rounded-lg border px-3 py-2.5 text-xs font-semibold" style={{borderColor:"#D8E5DB",color:"#496653"}}>Cancelar cadastro</button>
           </div>
         </div>}
-        {form.tipo === "ave_existente" ? <label className="text-xs font-semibold sm:col-span-2" style={{color:"#496653"}}>Ave<select required value={form.ave_id} onChange={e=>setForm(v=>({...v,ave_id:e.target.value}))} className="mt-1 min-h-10 w-full rounded-xl border px-3 text-sm" style={{borderColor:"#D8E5DB",color:"#203B2C"}}><option value="">Selecione a ave</option>{aves.filter(a=>!["Vendida","Falecida","Perdida"].includes(a.status)).map(a=><option key={a.id} value={a.id}>{a.nome || "Sem nome"} · {a.especie || "Espécie não informada"}</option>)}</select></label> :
+        {form.tipo === "ave_existente" ? <div className="sm:col-span-2"><label className="block text-xs font-semibold" style={{color:"#496653"}}>Ave (opcional nesta etapa)<select value={form.ave_id} onChange={e=>setForm(v=>({...v,ave_id:e.target.value}))} className="mt-1 min-h-10 w-full rounded-xl border px-3 text-sm" style={{borderColor:"#D8E5DB",color:"#203B2C"}}><option value="">Definir a ave no momento da entrega</option>{avesDisponiveisParaReserva.map(a=><option key={a.id} value={a.id}>{a.nome || "Sem nome"} · {a.especie || "Espécie não informada"}</option>)}</select></label><p className="mt-1 text-xs" style={{color:"#668071"}}>Você pode registrar a reserva agora e escolher a ave específica do plantel somente quando for concluir a venda e a entrega.</p></div> :
           <><label className="text-xs font-semibold" style={{color:"#496653"}}>Postura / ninhada (opcional)<select value={form.postura_id} onChange={e=>setForm(v=>({...v,postura_id:e.target.value}))} className="mt-1 min-h-10 w-full rounded-xl border px-3 text-sm" style={{borderColor:"#D8E5DB",color:"#203B2C"}}><option value="">Não vincular agora</option>{posturas.map(p=><option key={p.id} value={p.id}>{nomePostura(p.id) || "Postura"}</option>)}</select></label><label className="text-xs font-semibold" style={{color:"#496653"}}>Casal / descrição da futura ave<input value={form.descricao_futura} onChange={e=>setForm(v=>({...v,descricao_futura:e.target.value}))} placeholder="Ex.: filhote do casal Mel × Zazur" className="mt-1 min-h-10 w-full rounded-xl border px-3 text-sm" style={{borderColor:"#D8E5DB",color:"#203B2C"}}/></label></>}
         <label className="text-xs font-semibold" style={{color:"#496653"}}>Valor total combinado (R$)<input required type="number" min="0.01" step="0.01" value={form.valor_total} onChange={e=>setForm(v=>({...v,valor_total:e.target.value}))} className="mt-1 min-h-10 w-full rounded-xl border px-3 text-sm" style={{borderColor:"#D8E5DB",color:"#203B2C"}}/></label>
         <label className="text-xs font-semibold" style={{color:"#496653"}}>Sinal recebido agora (R$)<input type="number" min="0" step="0.01" value={form.valor_sinal} onChange={e=>setForm(v=>({...v,valor_sinal:e.target.value}))} className="mt-1 min-h-10 w-full rounded-xl border px-3 text-sm" style={{borderColor:"#D8E5DB",color:"#203B2C"}}/></label>
@@ -245,14 +279,42 @@ export default function ReservasTab({ userId, perfil = {}, clientes = [], aves =
     </Card>}
     <div className="flex flex-wrap gap-2">{[["ativas","Ativas"],["todas","Todas"],["aguardando_nascimento","Aguardando nascimento"],["concluida","Concluídas"],["cancelada","Canceladas"]].map(([id,label])=><button key={id} onClick={()=>setFiltro(id)} className="rounded-full px-3 py-2 text-xs font-bold" style={{background:filtro===id?"#18764B":"#fff",color:filtro===id?"#fff":"#496653",border:"1px solid "+(filtro===id?"#18764B":"#D8E5DB")}}>{label}</button>)}</div>
     {loading ? <Card className="p-8 text-center text-sm" >Carregando reservas...</Card> : visiveis.length === 0 ? <Card className="p-8 text-center"><div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl" style={{background:"#EAF4ED",color:"#287A50"}}><CalendarDays size={24}/></div><h3 className="font-bold" style={{color:"#244532"}}>Nenhuma reserva encontrada</h3><p className="mt-1 text-sm" style={{color:"#668071"}}>Cadastre a primeira reserva para acompanhar sinais e pagamentos.</p></Card> :
-      <div className="space-y-3">{visiveis.map(r=>{const pays=pagamentos.filter(p=>p.reserva_id===r.id);const recebido=pays.filter(p=>p.status==="recebido").reduce((s,p)=>s+Number(p.valor||0),0);const saldo=Math.max(0,Number(r.valor_total||0)-recebido);const cliente=clientes.find(c=>c.id===r.cliente_id);const aberta=expandida===r.id;return <Card key={r.id} className="overflow-hidden"><button onClick={()=>setExpandida(aberta?"":r.id)} className="w-full p-4 text-left sm:p-5"><div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><span className="font-bold" style={{color:"#203B2C"}}>{r.tipo==="antecipada"?"Reserva antecipada":nomeAve(r.ave_id)}</span><span className="rounded-full px-2 py-1 text-[10px] font-bold" style={{background:r.status==="concluida"?"#EAF4ED":r.status==="cancelada"?"#FCEFED":"#FFF4DF",color:r.status==="concluida"?"#287A50":r.status==="cancelada"?"#A64F45":"#95651A"}}>{({aguardando_nascimento:"Aguardando nascimento",aguardando_sinal:"Aguardando sinal",reservada:"Reservada",concluida:"Concluída",cancelada:"Cancelada"})[r.status]||r.status}</span></div><div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs" style={{color:"#668071"}}><span className="inline-flex items-center gap-1"><UserRound size={13}/>{nomeCliente(r.cliente_id)}</span><span>{dateBR(r.data_reserva)}</span></div>{r.tipo==="antecipada"&&<p className="mt-1 text-xs" style={{color:"#52705D"}}>{r.descricao_futura || nomePostura(r.postura_id) || "Futura ninhada"}</p>}</div><div className="grid grid-cols-2 gap-4 text-right sm:min-w-[230px]"><div><div className="text-[10px]" style={{color:"#668071"}}>Recebido</div><div className="font-bold" style={{color:"#287A50"}}>{moneyBR(recebido)}</div></div><div><div className="text-[10px]" style={{color:"#668071"}}>Saldo</div><div className="font-bold" style={{color:"#203B2C"}}>{moneyBR(saldo)}</div></div></div></div></button>
+      <div className="space-y-3">{visiveis.map(r=>{const pays=pagamentos.filter(p=>p.reserva_id===r.id);const recebido=pays.filter(p=>p.status==="recebido").reduce((s,p)=>s+Number(p.valor||0),0);const saldo=Math.max(0,Number(r.valor_total||0)-recebido);const cliente=clientes.find(c=>c.id===r.cliente_id);const aberta=expandida===r.id;return <Card key={r.id} className="overflow-hidden"><button onClick={()=>setExpandida(aberta?"":r.id)} className="w-full p-4 text-left sm:p-5"><div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><span className="font-bold" style={{color:"#203B2C"}}>{r.tipo==="antecipada"?"Reserva antecipada":r.ave_id?nomeAve(r.ave_id):"Ave a definir na entrega"}</span><span className="rounded-full px-2 py-1 text-[10px] font-bold" style={{background:r.status==="concluida"?"#EAF4ED":r.status==="cancelada"?"#FCEFED":"#FFF4DF",color:r.status==="concluida"?"#287A50":r.status==="cancelada"?"#A64F45":"#95651A"}}>{({aguardando_nascimento:"Aguardando nascimento",aguardando_sinal:"Aguardando sinal",reservada:"Reservada",concluida:"Concluída",cancelada:"Cancelada"})[r.status]||r.status}</span></div><div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs" style={{color:"#668071"}}><span className="inline-flex items-center gap-1"><UserRound size={13}/>{nomeCliente(r.cliente_id)}</span><span>{dateBR(r.data_reserva)}</span></div>{r.tipo==="antecipada"&&<p className="mt-1 text-xs" style={{color:"#52705D"}}>{r.descricao_futura || nomePostura(r.postura_id) || "Futura ninhada"}</p>}</div><div className="grid grid-cols-2 gap-4 text-right sm:min-w-[230px]"><div><div className="text-[10px]" style={{color:"#668071"}}>Recebido</div><div className="font-bold" style={{color:"#287A50"}}>{moneyBR(recebido)}</div></div><div><div className="text-[10px]" style={{color:"#668071"}}>Saldo</div><div className="font-bold" style={{color:"#203B2C"}}>{moneyBR(saldo)}</div></div></div></div></button>
         {aberta&&<div className="border-t px-4 py-4 sm:px-5" style={{borderColor:"#E2EBE4"}}><div className="grid gap-3 text-sm sm:grid-cols-3"><div><span className="text-xs" style={{color:"#668071"}}>Valor combinado</span><div className="font-bold" style={{color:"#203B2C"}}>{moneyBR(r.valor_total)}</div></div><div><span className="text-xs" style={{color:"#668071"}}>Cliente / contato</span><div className="font-semibold" style={{color:"#203B2C"}}>{cliente?.nome||"—"}</div><div className="text-xs" style={{color:"#668071"}}>{cliente?.telefone||"Telefone não cadastrado"}</div></div><div><span className="text-xs" style={{color:"#668071"}}>Previsão nascimento</span><div className="font-semibold" style={{color:"#203B2C"}}>{dateBR(r.previsao_nascimento)}</div></div></div>
         {r.observacoes&&<p className="mt-3 rounded-lg p-3 text-xs" style={{background:"#F5F8F5",color:"#52705D"}}>{r.observacoes}</p>}
         <h4 className="mt-4 text-xs font-bold uppercase tracking-wide" style={{color:"#496653"}}>Histórico de pagamentos</h4>{pays.length===0?<p className="mt-2 text-xs" style={{color:"#668071"}}>Nenhum pagamento registrado.</p>:<div className="mt-2 space-y-2">{pays.map(p=><div key={p.id} className="flex flex-wrap justify-between gap-2 rounded-lg px-3 py-2 text-xs" style={{background:"#F5F8F5",color:"#496653"}}><span>{dateBR(p.data_pagamento)} · {p.descricao||p.forma_pagamento||"Pagamento"}</span><strong>{moneyBR(p.valor)}</strong></div>)}</div>}
         {saldo>0&&r.status!=="cancelada"&&<div className="mt-4 rounded-xl p-3" style={{background:"#F5F8F5"}}><h4 className="mb-2 text-xs font-bold" style={{color:"#496653"}}>Registrar novo pagamento</h4><div className="grid gap-2 sm:grid-cols-[1fr_150px_1fr_auto]"><input type="number" min="0.01" max={saldo} step="0.01" placeholder="Valor recebido" value={pagamentoForm[r.id]?.valor||""} onChange={e=>setPagamentoForm(v=>({...v,[r.id]:{...v[r.id],valor:e.target.value}}))} className="min-h-10 rounded-lg border px-3 text-sm" style={{borderColor:"#D8E5DB",color:"#203B2C"}}/><input type="date" value={pagamentoForm[r.id]?.data||new Date().toISOString().slice(0,10)} onChange={e=>setPagamentoForm(v=>({...v,[r.id]:{...v[r.id],data:e.target.value}}))} className="min-h-10 rounded-lg border px-3 text-sm" style={{borderColor:"#D8E5DB",color:"#203B2C"}}/><input placeholder="Forma / observação" value={pagamentoForm[r.id]?.forma||""} onChange={e=>setPagamentoForm(v=>({...v,[r.id]:{...v[r.id],forma:e.target.value}}))} className="min-h-10 rounded-lg border px-3 text-sm" style={{borderColor:"#D8E5DB",color:"#203B2C"}}/><button disabled={saving} onClick={()=>adicionarPagamento(r)} className="rounded-lg px-3 py-2 text-xs font-bold disabled:opacity-50" style={{background:"#18764B",color:"#fff"}}>Registrar</button></div></div>}
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-2"><div className="flex flex-wrap items-center gap-2"><button type="button" onClick={()=>imprimirOrdem(r)} className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-bold" style={{borderColor:"#CFE0D3",color:"#18764B",background:"#F5FAF6"}}><Printer size={14}/> Imprimir ordem de reserva</button>{!["concluida","cancelada"].includes(r.status)&&r.ave_id&&r.cliente_id&&<button type="button" disabled={saving} onClick={()=>concluirReserva(r)} className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-bold disabled:opacity-50" style={{background:"#18764B",color:"#fff"}}><CheckCircle2 size={14}/>{saving?"Concluindo...":"Concluir venda"}</button>}</div><div className="flex items-center gap-2"><div className="text-xs" style={{color:"#668071"}}>Situação da reserva</div><select value={r.status} onChange={e=>atualizarStatus(r,e.target.value)} className="min-h-9 rounded-lg border px-3 text-xs font-semibold" style={{borderColor:"#D8E5DB",color:"#496653"}}><option value="aguardando_nascimento">Aguardando nascimento</option><option value="aguardando_sinal">Aguardando sinal</option><option value="reservada">Reservada</option><option value="cancelada">Cancelada</option></select></div></div>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2"><div className="flex flex-wrap items-center gap-2"><button type="button" onClick={()=>imprimirOrdem(r)} className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-bold" style={{borderColor:"#CFE0D3",color:"#18764B",background:"#F5FAF6"}}><Printer size={14}/> Imprimir ordem de reserva</button>{!["concluida","cancelada"].includes(r.status)&&<button type="button" disabled={saving} onClick={()=>abrirConclusao(r)} className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-bold disabled:opacity-50" style={{background:"#18764B",color:"#fff"}}><CheckCircle2 size={14}/>{saving?"Concluindo...":"Concluir venda / entrega"}</button>}</div><div className="flex items-center gap-2"><div className="text-xs" style={{color:"#668071"}}>Situação da reserva</div><select value={r.status} onChange={e=>atualizarStatus(r,e.target.value)} className="min-h-9 rounded-lg border px-3 text-xs font-semibold" style={{borderColor:"#D8E5DB",color:"#496653"}}><option value="aguardando_nascimento">Aguardando nascimento</option><option value="aguardando_sinal">Aguardando sinal</option><option value="reservada">Reservada</option><option value="cancelada">Cancelada</option></select></div></div>
         </div>}
       </Card>})}</div>}
+    {reservaConcluir && <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-labelledby="titulo-concluir-reserva">
+      <Card className="w-full max-w-xl p-5 sm:p-6">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h3 id="titulo-concluir-reserva" className="text-lg font-extrabold" style={{color:"#244532"}}>Concluir venda e entrega</h3>
+            <p className="mt-1 text-sm" style={{color:"#668071"}}>Escolha qual ave do seu plantel está sendo entregue ao cliente.</p>
+          </div>
+          <button type="button" onClick={()=>{setReservaConcluir(null);setAveSelecionada("");}} className="rounded-lg border px-3 py-1.5 text-sm" style={{borderColor:"#D8E5DB",color:"#496653"}}>Fechar</button>
+        </div>
+        <div className="mt-4 rounded-xl p-3 text-sm" style={{background:"#F5F8F5",color:"#496653"}}>
+          <div><strong>Cliente:</strong> {nomeCliente(reservaConcluir.cliente_id)}</div>
+          <div className="mt-1"><strong>Valor combinado:</strong> {moneyBR(reservaConcluir.valor_total)}</div>
+          <div className="mt-1"><strong>Ave vinculada atualmente:</strong> {reservaConcluir.ave_id ? nomeAve(reservaConcluir.ave_id) : "Nenhuma — escolha abaixo"}</div>
+        </div>
+        <label className="mt-4 block text-sm font-semibold" style={{color:"#496653"}}>Ave que será vendida e entregue
+          <select required value={aveSelecionada} onChange={e=>setAveSelecionada(e.target.value)} className="mt-2 min-h-11 w-full rounded-xl border px-3 text-sm" style={{borderColor:"#D8E5DB",color:"#203B2C"}}>
+            <option value="">Selecione a ave do plantel</option>
+            {avesElegiveisParaConclusao.map(a=><option key={a.id} value={a.id}>{[a.nome || "Sem nome",a.especie,a.corMutacao || a.corBase,a.anilha ? "Anilha "+a.anilha : ""].filter(Boolean).join(" · ")}</option>)}
+          </select>
+        </label>
+        {avesElegiveisParaConclusao.length===0 && <p className="mt-2 text-xs" style={{color:"#A64F45"}}>Não há aves disponíveis para concluir esta reserva. Verifique se a ave já foi vendida ou está vinculada a outra reserva ativa.</p>}
+        <p className="mt-2 text-xs" style={{color:"#668071"}}>Ao confirmar, a ave será marcada como Vendida e Entregue, ficará vinculada a esta reserva e ao cliente, e sairá do plantel disponível. Os pagamentos registrados serão mantidos.</p>
+        <div className="mt-5 flex flex-wrap justify-end gap-2">
+          <button type="button" disabled={saving} onClick={()=>{setReservaConcluir(null);setAveSelecionada("");}} className="rounded-xl border px-4 py-2.5 text-sm font-semibold" style={{borderColor:"#D8E5DB",color:"#496653"}}>Cancelar</button>
+          <button type="button" disabled={saving || !aveSelecionada} onClick={concluirReserva} className="rounded-xl px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50" style={{background:"#18764B"}}>{saving ? "Concluindo..." : "Confirmar venda e entrega"}</button>
+        </div>
+      </Card>
+    </div>}
     <div className="flex justify-end"><button onClick={carregar} className="inline-flex items-center gap-2 text-xs font-semibold" style={{color:"#52705D"}}><RefreshCw size={14}/> Atualizar lista</button></div>
   </div>;
 }

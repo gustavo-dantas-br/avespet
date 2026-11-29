@@ -14,7 +14,7 @@ const STATUS_ABAS = [
   { id: "Perdida", label: "Perdidas", count: (aves) => aves.filter((a) => a.status === "Perdida").length },
 ];
 
-export default function ListaTab({ aves, todasAves = aves, posturas = [], search, setSearch, onEdit, onDelete, onNew, onSync, onExport, onImport, statusFilter, setStatusFilter, casaisAgrupados, Card, SectionTitle, AveCard, FILTER_LABELS }) {
+export default function ListaTab({ aves, todasAves = aves, posturas = [], clientes = [], search, setSearch, onEdit, onDelete, onNew, onSync, onExport, onImport, statusFilter, setStatusFilter, casaisAgrupados, Card, SectionTitle, AveCard, FILTER_LABELS }) {
   const [consultaId, setConsultaId] = useState(null);
   const aveConsultada = todasAves.find((a) => String(a.id) === String(consultaId));
   const pendentes = aves.filter((a) => a.synced === false).length;
@@ -109,7 +109,7 @@ export default function ListaTab({ aves, todasAves = aves, posturas = [], search
           {aves.map((a) => <AveCard key={a.id} a={a} onEdit={onEdit} onDelete={onDelete} onSync={onSync} onView={(a) => setConsultaId(a.id)} />)}
         </div>
       )}
-      {aveConsultada && <FichaAve ave={aveConsultada} aves={todasAves} posturas={posturas} onClose={() => setConsultaId(null)} onEdit={(a) => { setConsultaId(null); onEdit(a); }} />}
+      {aveConsultada && <FichaAve ave={aveConsultada} aves={todasAves} posturas={posturas} clientes={clientes} onClose={() => setConsultaId(null)} onEdit={(a) => { setConsultaId(null); onEdit(a); }} />}
     </div>
   );
 }
