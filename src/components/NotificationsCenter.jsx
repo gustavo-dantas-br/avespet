@@ -54,7 +54,7 @@ export default function NotificationsCenter({ userId, isAdmin, isMaster = false,
         .select("id", { count: "exact", head: true })
         .eq("user_id", userId).eq("audience", audienceScope).is("lida_em", null).is("arquivada_em", null);
       if (!error) setNaoLidasCount(count || 0);
-    } else setNaoLidasCount(0);
+    }
     if (isMaster) {
       const { data: masterData } = await supabase.functions.invoke("master-notifications", { body: { action: "list" } });
       if (masterData?.success) setMasterNaoLidasCount(Number(masterData.unread_count || 0));
