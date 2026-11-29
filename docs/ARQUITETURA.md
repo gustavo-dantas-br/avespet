@@ -723,3 +723,14 @@ A pedido do responsável pelo produto, a versão anterior de oito slides foi sim
 - Mantidos rotação de 3 segundos, pausa/retomada, setas, indicadores e pausa por foco/hover.
 - O cadastro continua gratuito e a divulgação patrocinada é opcional.
 - Nenhuma regra de cadastro, aprovação, busca, contato, preço, campanha, tabela ou política do Supabase foi alterada.
+
+
+## Correção de permissão do catálogo de campanhas — 29/11/2026
+
+- Diagnóstico confirmado: a tabela `public.campaign_packages` possuía quatro pacotes publicados e RLS ativa, mas não concedia privilégio `SELECT` aos papéis `anon` e `authenticated`. Isso impedia o carregamento público do catálogo.
+- Aplicado no projeto Supabase `tnnpzitijvklbnwptsuq` o comando:
+  `GRANT SELECT ON TABLE public.campaign_packages TO anon, authenticated;`
+- Verificação posterior confirmou `anon_select = true`, `authenticated_select = true`, `rls_enabled = true` e quatro pacotes publicados.
+- A concessão é somente de leitura. A RLS permanece habilitada e a política existente continua restringindo as linhas visíveis aos pacotes publicados (`is_published`). Nenhuma permissão de INSERT, UPDATE ou DELETE foi concedida.
+- Nenhum preço, pacote, registro, pagamento ou integração de anúncios foi alterado.
+- A validação confirmou os privilégios no PostgreSQL; ainda é necessário testar a página pública no navegador para confirmar o carregamento visual dos planos no frontend.
