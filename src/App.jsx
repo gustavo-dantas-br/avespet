@@ -118,6 +118,7 @@ function AppInner({ user, onLogout }) {
   const [perfil, setPerfil] = useState(emptyPerfilCriador());
   const [perfilPrivado, setPerfilPrivado] = useState(emptyPerfilPrivado());
   const [isAdminUser, setIsAdminUser] = useState(false);
+  const [isMasterUser, setIsMasterUser] = useState(false);
   const [anunciosAprovacao, setAnunciosAprovacao] = useState([]);
   const [perfisPublicos, setPerfisPublicos] = useState([]);
   const [achados, setAchados] = useState([]);
@@ -310,8 +311,12 @@ function AppInner({ user, onLogout }) {
 
   const loadAdminStatus = useCallback(async () => {
     try {
-      const admin = await checkIsAdmin(user.id);
+      const [admin, master] = await Promise.all([
+        checkIsAdmin(user.id),
+        checkIsMaster(user.id).catch(() => false),
+      ]);
       setIsAdminUser(admin);
+      setIsMasterUser(master);
 
       if (admin) {
         const [todos, perfis, achadosData, perdidasData] = await Promise.all([
@@ -327,6 +332,7 @@ function AppInner({ user, onLogout }) {
         setAnunciosPerdidasAdmin(perdidasData);
       }
     } catch {
+      setIsMasterUser(false);
       // silencioso - se a tabela 'admins' ainda nao existir, so nao mostra o painel
     }
   }, [user.id]);
@@ -1270,7 +1276,7 @@ Registros com o mesmo ID serao sobrescritos pelos do arquivo. Nada e apagado.`))
           <span>{avisoCadastroPendente}</span>
           <button type="button" className="text-xs font-bold underline" onClick={() => setAvisoCadastroPendente("")}>Fechar</button>
         </div>}
-        <NotificationsCenter userId={user.id} isAdmin={isAdminUser} onNavigate={setTab} aves={aves} careRefreshToken={careRefreshToken} onRegistrarCuidado={info=>{setCarePrefill({...info,token:Date.now()});setTab("agenda");}} />
+        <NotificationsCenter userId={user.id} isAdmin={isAdminUser} isMaster={isMasterUser} onNavigate={setTab} aves={aves} careRefreshToken={careRefreshToken} onRegistrarCuidado={info=>{setCarePrefill({...info,token:Date.now()});setTab("agenda");}} />
         {error && (
           <div className="ui-sans mb-4 px-4 py-2.5 rounded-lg flex items-center justify-between" style={{ background: "#4a2018", color: "#f2c9c0", border: "1px solid #7a3226" }}>
             <span className="text-sm">{error}</span>

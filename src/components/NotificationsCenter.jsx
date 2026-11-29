@@ -13,7 +13,7 @@ const FILTROS = [
   { id: "arquivadas", label: "Arquivadas" },
 ];
 
-export default function NotificationsCenter({ userId, isAdmin, onNavigate, aves = [], onRegistrarCuidado, careRefreshToken = 0 }) {
+export default function NotificationsCenter({ userId, isAdmin, isMaster = false, onNavigate, aves = [], onRegistrarCuidado, careRefreshToken = 0 }) {
   const [aberto, setAberto] = useState(false);
   const [careRows,setCareRows] = useState([]);
   const [careError,setCareError]=useState("");
@@ -49,21 +49,20 @@ export default function NotificationsCenter({ userId, isAdmin, onNavigate, aves 
   const totalPendentes = gruposCuidados.reduce((n,g)=>n+g.aves.length,0);
   const atualizarContagem = useCallback(async () => {
     if (!userId) return;
-    if (!isAdmin) {
+    {
       const { count, error } = await supabase.from("notificacoes")
         .select("id", { count: "exact", head: true })
         .eq("user_id", userId).eq("audience", audienceScope).is("lida_em", null).is("arquivada_em", null);
       if (!error) setNaoLidasCount(count || 0);
-    } else setNaoLidasCount(0);
-    if (isAdmin) {
+    }
+    if (isMaster) {
       const { data: masterData } = await supabase.functions.invoke("master-notifications", { body: { action: "list" } });
       if (masterData?.success) setMasterNaoLidasCount(Number(masterData.unread_count || 0));
     } else setMasterNaoLidasCount(0);
-  }, [userId, audienceScope, isAdmin]);
+  }, [userId, audienceScope, isMaster]);
 
   useEffect(() => {
     atualizarContagem();
-    if (isAdmin) return undefined;
     const canal = supabase.channel("notificacoes-" + userId)
       .on("postgres_changes", {
         event: "*", schema: "public", table: "notificacoes",
@@ -86,7 +85,7 @@ export default function NotificationsCenter({ userId, isAdmin, onNavigate, aves 
       })
       .subscribe();
     return () => { supabase.removeChannel(canal); };
-  }, [userId, audienceScope, atualizarContagem, isAdmin]);
+  }, [userId, audienceScope, atualizarContagem]);
 
   useEffect(() => {
     if (!alerta) return undefined;
@@ -116,7 +115,7 @@ export default function NotificationsCenter({ userId, isAdmin, onNavigate, aves 
     setErro("");
     try {
       let data = [];
-      if (!isAdmin) {
+      {
         let query = supabase.from("notificacoes")
           .select("id,tipo,titulo,mensagem,referencia_tipo,referencia_id,lida_em,arquivada_em,criado_em")
           .eq("user_id", userId).eq("audience", audienceScope).order("criado_em", { ascending: false })
@@ -132,7 +131,7 @@ export default function NotificationsCenter({ userId, isAdmin, onNavigate, aves 
         data = result.data || [];
       }
       let novos = data;
-      if (isAdmin) {
+      if (isMaster) {
         const { data: masterData, error: masterError } = await supabase.functions.invoke("master-notifications", { body: { action: "list", include_archived: filtro === "arquivadas" } });
         if (masterError || masterData?.error) throw new Error(masterData?.error || "Central Master indisponível.");
         const masterItems = (masterData?.items || []).map((item) => ({
@@ -152,20 +151,20 @@ export default function NotificationsCenter({ userId, isAdmin, onNavigate, aves 
       setLoading(false);
       setCarregandoMais(false);
     }
-  }, [userId, audienceScope, filtro, itens.length, isAdmin]);
+  }, [userId, audienceScope, filtro, itens.length, isMaster]);
 
   useEffect(() => {
     if (aberto) {carregar(true);atualizarCuidados();}
   }, [aberto, filtro, userId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (!isAdmin) return undefined;
+    if (!isMaster) return undefined;
     const timer = window.setInterval(() => {
       if (aberto) carregar(true);
       else atualizarContagem();
     }, 45000);
     return () => window.clearInterval(timer);
-  }, [isAdmin, aberto, atualizarContagem, carregar]);
+  }, [isMaster, aberto, atualizarContagem, carregar]);
 
   const naoLidas = naoLidasCount + masterNaoLidasCount + totalPendentes;
 
