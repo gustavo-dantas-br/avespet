@@ -36,14 +36,14 @@ begin
  if token is null then return null; end if;
 
  select net.http_post(
-   url:='https://tnnpzitijvklbnwptsuq.supabase.co/functions/v1/infra-alert-dispatch',
+   url:='https://<DEV_PROJECT_REF>.supabase.co/functions/v1/infra-alert-dispatch',
    headers:=jsonb_build_object('Content-Type','application/json','x-avespet-scheduler',token),
    body:='{}'::jsonb,
    timeout_milliseconds:=45000
  ) into request_id;
 
  perform net.http_post(
-   url:='https://tnnpzitijvklbnwptsuq.supabase.co/functions/v1/infra-alert-dispatch',
+   url:='https://<DEV_PROJECT_REF>.supabase.co/functions/v1/infra-alert-dispatch',
    headers:=jsonb_build_object('Content-Type','application/json','x-avespet-scheduler',token),
    body:=jsonb_build_object('action','dispatch_master_emails'),
    timeout_milliseconds:=45000
@@ -119,8 +119,8 @@ begin
  if exists(select 1 from avespet_infra.health_checks where requested_at>now()-interval '10 minutes') then return; end if;
  insert into avespet_infra.health_checks(target,request_id) values
  ('site',net.http_get(url:='https://www.avespet.com.br/',timeout_milliseconds:=8000)),
- ('auth_gateway',net.http_get(url:='https://tnnpzitijvklbnwptsuq.supabase.co/auth/v1/health',timeout_milliseconds:=8000)),
- ('rest_gateway',net.http_get(url:='https://tnnpzitijvklbnwptsuq.supabase.co/rest/v1/',timeout_milliseconds:=8000));
+ ('auth_gateway',net.http_get(url:='https://<DEV_PROJECT_REF>.supabase.co/auth/v1/health',timeout_milliseconds:=8000)),
+ ('rest_gateway',net.http_get(url:='https://<DEV_PROJECT_REF>.supabase.co/rest/v1/',timeout_milliseconds:=8000));
 end $function$
 
 
@@ -625,7 +625,7 @@ CREATE OR REPLACE FUNCTION public.encaminhar_notificacao_push()
 AS $function$
 declare
   v_webhook_secret text;
-  v_project_url text := 'https://tnnpzitijvklbnwptsuq.supabase.co';
+  v_project_url text := 'https://<DEV_PROJECT_REF>.supabase.co';
 begin
   select decrypted_secret into v_webhook_secret
   from vault.decrypted_secrets
@@ -702,7 +702,7 @@ begin
 
     if coalesce(v_scheduler_secret, '') <> '' then
       perform net.http_post(
-        url := 'https://tnnpzitijvklbnwptsuq.supabase.co/functions/v1/infra-alert-dispatch',
+        url := 'https://<DEV_PROJECT_REF>.supabase.co/functions/v1/infra-alert-dispatch',
         headers := jsonb_build_object(
           'Content-Type', 'application/json',
           'x-avespet-scheduler', v_scheduler_secret
@@ -2116,6 +2116,8 @@ $function$
 
 
 -- Triggers
+-- Atenção: endpoints que apontavam para produção foram neutralizados para <DEV_PROJECT_REF>.
+-- O arquivo é registro fiel com esta substituição deliberada e NÃO deve ser executado diretamente.
 CREATE TRIGGER trg_notificar_achado_anilha AFTER INSERT OR UPDATE OF owner_user_id ON achados_anilha FOR EACH ROW EXECUTE FUNCTION notificar_achado_anilha();
 
 CREATE TRIGGER trg_notificar_eventos_anuncios AFTER INSERT OR UPDATE OF status ON anuncios FOR EACH ROW EXECUTE FUNCTION notificar_eventos_anuncios();
