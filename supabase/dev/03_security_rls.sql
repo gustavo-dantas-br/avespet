@@ -416,22 +416,22 @@ USING ((EXISTS ( SELECT 1
   WHERE (admins.user_id = auth.uid()))));
 
 -- ACLs correspondentes às operações/roles presentes nas policies.
-GRANT ALL PRIVILEGES ON TABLE public.agenda_tarefas TO authenticated;
-GRANT ALL PRIVILEGES ON TABLE public.anuncios TO PUBLIC;
-GRANT ALL PRIVILEGES ON TABLE public.artigos TO PUBLIC;
-GRANT ALL PRIVILEGES ON TABLE public.ave_cuidados_registros TO authenticated;
-GRANT ALL PRIVILEGES ON TABLE public.aves TO PUBLIC;
-GRANT ALL PRIVILEGES ON TABLE public.clientes TO PUBLIC;
-GRANT ALL PRIVILEGES ON TABLE public.despesas TO PUBLIC;
-GRANT ALL PRIVILEGES ON TABLE public.fornecedores TO PUBLIC;
-GRANT ALL PRIVILEGES ON TABLE public.indicacoes TO PUBLIC;
-GRANT ALL PRIVILEGES ON TABLE public.mutacoes TO PUBLIC;
-GRANT ALL PRIVILEGES ON TABLE public.perdidas TO PUBLIC;
-GRANT ALL PRIVILEGES ON TABLE public.posturas TO PUBLIC;
-GRANT ALL PRIVILEGES ON TABLE public.push_subscriptions TO authenticated;
-GRANT ALL PRIVILEGES ON TABLE public.reserva_pagamentos TO authenticated;
-GRANT ALL PRIVILEGES ON TABLE public.reservas_aves TO authenticated;
-GRANT ALL PRIVILEGES ON TABLE public.solicitacoes_campanhas_aves TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.agenda_tarefas TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.anuncios TO PUBLIC;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.artigos TO PUBLIC;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.ave_cuidados_registros TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.aves TO PUBLIC;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.clientes TO PUBLIC;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.despesas TO PUBLIC;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.fornecedores TO PUBLIC;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.indicacoes TO PUBLIC;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.mutacoes TO PUBLIC;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.perdidas TO PUBLIC;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.posturas TO PUBLIC;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.push_subscriptions TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.reserva_pagamentos TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.reservas_aves TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.solicitacoes_campanhas_aves TO authenticated;
 GRANT INSERT ON TABLE public.solicitacoes_campanhas_aves TO anon;
 GRANT SELECT ON TABLE public.admins TO PUBLIC;
 GRANT SELECT ON TABLE public.ave_perdida_reencontros TO authenticated;
