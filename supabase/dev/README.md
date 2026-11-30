@@ -1,46 +1,41 @@
 # Supabase de desenvolvimento — Avespet
 
-**Ambiente-alvo exclusivo:** projeto `avespet-dev` (ref `tmwzpwcrcnmmfpocoaqt`, região `sa-east-1`).
-**Branch de trabalho:** `dev-redesign-avespet`.
+**Ambiente-alvo futuro:** `avespet-dev` (ref `tmwzpwcrcnmmfpocoaqt`, região `sa-east-1`).
+**Branch:** `dev-redesign-avespet`.
 
-## Estado da preparação
+## Estado do pacote (estático; ainda não aplicado)
 
-O pacote contém um snapshot de DDL obtido de metadados estruturais, sem exportação de linhas de negócio:
+- 49 tabelas `public`, ordenadas por dependências de FKs.
+- 49 índices criados após todas as tabelas.
+- 88 policies originais preservadas.
+- RLS habilitado para as 49 tabelas, sem exceções.
+- GRANTs CRUD específicos por tabela e role; policies destinadas a `PUBLIC` não resultam em GRANT a `PUBLIC`, mas em privilégios limitados a `anon` e `authenticated`.
+- 14 tabelas sem policies não recebem GRANTs de aplicação e permanecem fechadas.
+- 63 funções e 14 triggers inventariados em arquivo separado; não fazem parte da primeira instalação.
 
-- 49 tabelas do schema `public`, com colunas, defaults, constraints e FKs.
-- 49 índices não implícitos.
-- 88 policies RLS recuperadas individualmente.
-- RLS habilitado para todas as 49 tabelas; 14 tabelas sem policy permanecem fechadas a `anon` e `authenticated`.
-- GRANTs limitados às operações e roles indicadas nas policies existentes.
-- 63 funções e 14 triggers documentados em arquivo separado, mas **não fazem parte desta instalação inicial**.
+## Arquivos e ordem conceitual
 
-## Ordem de aplicação
+1. `00_preflight_base.sql` — somente leitura.
+2. `01_schema_base.sql` — 49 tabelas em ordem topológica e 49 índices após as relações.
+3. `03_security_rls.sql` — RLS, 88 policies e GRANTs mínimos.
+4. `02_reservas_aves_e_pagamentos.sql` — documentação redundante; não executar, pois as duas tabelas e índices já estão em `01_schema_base.sql`.
+5. `04_functions_triggers.sql` — inventário não executável nesta fase; depende de revisão específica.
 
-1. `01_schema_base.sql` — tabelas ordenadas topologicamente pelas FKs e índices depois das tabelas.
-2. `03_security_rls.sql` — RLS em todas as tabelas, policies e ACLs.
-3. Verificação por catálogos, advisors e teste da Data API.
-4. `02_reservas_aves_e_pagamentos.sql` é documentação redundante: ambas as tabelas e os sete índices já estão incluídos em `01_schema_base.sql`. Não executar em sequência.
-5. `04_functions_triggers.sql` fica adiado para revisão individual de dependências, SECURITY DEFINER, grants e destinos externos.
+## Princípios de segurança
 
-## Limites de segurança
-
+- Nenhuma execução SQL está autorizada por este pacote.
 - Nunca apontar scripts para produção.
 - Não copiar usuários, registros, contatos, fotos, tokens ou outros dados reais.
-- Não executar scripts de `supabase/infra`.
-- Não ativar cron, pg_net, Vault, webhooks, push, e-mails ou chamadas externas nesta fase.
-- Não criar policies genéricas para tabelas que não possuem policy no snapshot.
-- Não conceder acesso a `service_role` via scripts deste pacote.
-- Não fazer deploy, merge ou alterações na Vercel Production.
+- Não criar policies genéricas para tabelas sem policy no snapshot.
+- Não conceder privilégios a `PUBLIC` quando `anon` e `authenticated` são os papéis de aplicação necessários.
+- Não conceder GRANT explícito a `service_role`; não ampliar privilégios além de CRUD.
+- Não instalar schemas de infraestrutura, cron, pg_net, Vault, webhooks, push, e-mail ou chamadas externas.
+- Não fazer deploy, merge, alterar `main` ou variáveis da Vercel.
 
-## Rollback e recuperação
+## Recuperação e validação futura
 
-A instalação é aditiva: cria relações, índices, policies, RLS e grants no projeto DEV vazio. Não há DROP, TRUNCATE ou DELETE nos scripts. Se uma etapa falhar, parar e diagnosticar; não tentar compensar com comandos destrutivos. Em projeto DEV recém-criado, a recuperação preferencial é corrigir o script e reaplicar apenas comandos idempotentes, preservando o histórico de migrations e verificando o estado real antes de qualquer repetição.
+Os scripts não contêm DROP, TRUNCATE ou DELETE. Uma eventual execução futura exigirá autorização separada, preflight, aplicação por etapas e inspeção do estado real após cada etapa. Se houver falha, interromper; não tentar rollback destrutivo automático.
 
-## Critérios de validação
+## Critérios para uma futura avaliação
 
-- 49 tabelas e 49 índices esperados.
-- RLS habilitado nas 49 tabelas.
-- 88 policies instaladas.
-- GRANTs correspondentes às policies, sem grants amplos adicionais.
-- Nenhuma função/trigger/integração externa instalada nesta etapa.
-- Login e leitura do painel do criador testados no Preview conectado ao DEV.
+Conferir 49 tabelas, 49 índices, constraints/FKs, 49 flags RLS, 88 policies, ACLs por role, advisors e comportamento real da Data API. A conclusão só poderá ser declarada após validação em ambiente isolado.
