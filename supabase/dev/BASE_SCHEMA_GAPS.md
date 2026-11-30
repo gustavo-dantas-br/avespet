@@ -1,47 +1,30 @@
-# Lacunas do schema-base — auditoria da branch dev-redesign-avespet
+# Revisão do schema-base — branch dev-redesign-avespet
 
-## Conclusão
+## Resultado da revisão
 
-Não foi possível produzir com segurança um schema-base integral e fiel usando apenas as definições SQL versionadas encontradas no repositório. Este documento registra o bloqueio em vez de fabricar estruturas que poderiam divergir da aplicação em produção.
+O snapshot estrutural contém 49 tabelas `public`, incluindo `aves`, e as duas tabelas de reservas. A primeira versão do SQL tinha os índices antes das tabelas e sete FKs apontando para tabelas ainda não criadas. Isso foi corrigido nesta revisão.
 
-## Evidências encontradas
+## Correções feitas
 
-1. `supabase/schema.sql` é insuficiente como baseline: cria apenas `aves` e `despesas`.
-2. `supabase/schema_fase_conteudo.sql` declara depender de `admins` e menciona `schema_fase_aprovacoes.sql`, mas esse arquivo não foi encontrado na pasta `supabase`.
-3. As migrations incrementais referenciam tabelas centrais preexistentes, incluindo `aves`, `admins`, `anuncios`, `perdidas`, `achados_anilha`, `perfil_criador` e outras.
-4. O código de funcionalidades também pressupõe estruturas não definidas no schema legado.
-5. Há migrations cuja ordem nominal não garante dependências satisfeitas. Exemplos identificados na revisão:
-   - `202611110002_admin_notification_alerts.sql` e `202611110004_push_notification_dispatch.sql` referenciam `notificacoes` antes da migration que cria essa tabela.
-   - `20261118_master_confirmar_reencontro.sql` depende de `ave_perdida_reencontros`, criada em `20261118_reencontros_depoimentos.sql`.
-6. Alguns scripts contêm destinos HTTP fixos do projeto de produção; não devem ser instalados em desenvolvimento sem correção e revisão.
+1. As 49 tabelas foram reordenadas topologicamente conforme as FKs internas a `public`.
+2. A revisão não encontrou ciclos entre as 49 tabelas.
+3. Os 49 índices foram movidos para depois de todas as tabelas e ajustados com `IF NOT EXISTS`.
+4. As tabelas `reservas_aves` e `reserva_pagamentos` já estão no schema-base. Os sete índices do arquivo complementar também já constam no snapshot principal; o arquivo complementar não deve ser executado novamente.
+5. As 88 policies foram preservadas.
+6. RLS será habilitado em todas as 49 tabelas. As 14 tabelas sem policies ficarão sem acesso para `anon`/`authenticated` por padrão.
+7. GRANTs mínimos foram derivados das operações e roles das policies existentes; nenhum GRANT é concedido a `service_role`.
 
-## Objetos que exigem definição canônica
+## Limitações ainda abertas
 
-A lista abaixo é um conjunto inicial de dependências observadas, não uma afirmação de que seja a lista completa:
+- O snapshot reproduz metadados estruturais, não dados nem conteúdo de negócio.
+- Dependências externas ao schema `public`, como `auth.users`, são fornecidas pelo Supabase.
+- A instalação ainda precisa ser verificada no banco DEV; validação estática não substitui execução.
+- As 63 funções e 14 triggers exigem revisão separada. Há 47 funções SECURITY DEFINER e chamadas/integrações que não devem ser ativadas nesta etapa.
+- Schemas de infraestrutura, cron, pg_net, Vault, secrets e integrações externas continuam fora do escopo.
+- O snapshot não pretende ser substituto do histórico original de migrations.
 
-- `aves`
-- `despesas`
-- `admins`
-- `master_admins`
-- `perfil_criador`
-- `perfil_criador_privado`
-- `anuncios`
-- `perdidas`
-- `achados_anilha`
-- `notificacoes`
-- `reservas_aves`
-- `reserva_pagamentos`
-- `artigos`
-- `visitas_diarias`
+## Política de segurança
 
-Para cada tabela é necessário confirmar colunas, tipos, defaults, chaves, FKs, constraints, índices, triggers, RLS e grants.
+Não criar policies genéricas para as 14 tabelas sem policy identificada. RLS habilitado sem policy bloqueia o acesso via roles comuns; as permissões de acesso devem ser definidas somente depois de revisão funcional e de segurança específica.
 
-## Próximo insumo necessário
-
-É necessário obter uma fonte canônica e autorizada do schema atual (por exemplo, um dump somente de DDL sem dados, ou os arquivos originais completos de criação das tabelas) e compará-la com o código versionado.
-
-Não copiar dados de produção. Não exportar linhas de usuários. Se for necessário consultar metadados de produção para recuperar DDL, solicitar autorização específica antes de fazê-lo.
-
-## Não executar ainda
-
-Nenhum arquivo desta pasta instala tabelas ou altera o banco. Não executar migrations, schemas legados, scripts de infraestrutura, seeds ou Edge Functions até que as lacunas acima sejam resolvidas e exista autorização específica para a instalação em `avespet-dev`.
+Nenhuma consulta de linhas de negócio foi usada para produzir este pacote. Nenhum dado de produção foi copiado.
