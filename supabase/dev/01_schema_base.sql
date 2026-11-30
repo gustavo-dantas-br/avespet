@@ -1,117 +1,9 @@
--- AVESPET DEV: snapshot estrutural do schema public, derivado de metadados.
--- NÃO EXECUTAR sem autorização expressa posterior.
--- Inclui CREATE TABLE, colunas, defaults, constraints, FKs e índices não implícitos.
--- Dependências gerenciadas (auth.users, gen_random_uuid e extensões) devem existir antes.
--- Revisar ordenação de FKs cíclicas/antecipadas e identity sequences antes da aplicação.
-
-CREATE INDEX achados_anilha_anuncio_idx ON public.achados_anilha USING btree (anuncio_perdido_id);
-
-CREATE INDEX agenda_tarefas_por_usuario_dia ON public.agenda_tarefas USING btree (user_id, dia);
-
-CREATE INDEX anuncios_ativo_idx ON public.anuncios USING btree (ativo);
-
-CREATE INDEX anuncios_aves_perdidas_status_data_idx ON public.anuncios_aves_perdidas USING btree (status, created_at DESC);
-
-CREATE INDEX anuncios_user_id_idx ON public.anuncios USING btree (user_id);
-
-CREATE INDEX artigos_publicado_idx ON public.artigos USING btree (publicado, publicado_em DESC);
-
-CREATE INDEX aves_user_id_idx ON public.aves USING btree (user_id);
-
-CREATE INDEX campaign_order_events_order_idx ON public.campaign_order_events USING btree (order_id, created_at DESC);
-
-CREATE INDEX clientes_user_id_idx ON public.clientes USING btree (user_id);
-
-CREATE INDEX creator_entitlement_overrides_expiry_idx ON public.creator_entitlement_overrides USING btree (expires_at);
-
-CREATE INDEX creator_entitlement_overrides_user_idx ON public.creator_entitlement_overrides USING btree (user_id);
-
-CREATE INDEX creator_subscriptions_plan_idx ON public.creator_subscriptions USING btree (plan_id);
-
-CREATE INDEX creator_subscriptions_user_status_idx ON public.creator_subscriptions USING btree (user_id, status, starts_at DESC);
-
-CREATE INDEX despesas_user_id_idx ON public.despesas USING btree (user_id);
-
-CREATE INDEX email_reengagement_delivery_recent_idx ON public.email_reengagement_delivery USING btree (user_id, created_at DESC);
-
-CREATE INDEX fornecedores_user_id_idx ON public.fornecedores USING btree (user_id);
-
-CREATE INDEX idx_anuncios_aves_perdidas_user_id ON public.anuncios_aves_perdidas USING btree (user_id);
-
-CREATE INDEX idx_ave_cuidados_user_data ON public.ave_cuidados_registros USING btree (user_id, data_aplicacao DESC);
-
-CREATE INDEX idx_ave_cuidados_user_proxima ON public.ave_cuidados_registros USING btree (user_id, proxima_data) WHERE (proxima_data IS NOT NULL);
-
-CREATE INDEX idx_push_subscriptions_user_active ON public.push_subscriptions USING btree (user_id) WHERE (revoked_at IS NULL);
-
-CREATE INDEX indicacoes_user_id_idx ON public.indicacoes USING btree (user_id);
-
-CREATE INDEX master_audit_log_actor_created_at_idx ON public.master_audit_log USING btree (actor_user_id, created_at DESC);
-
-CREATE INDEX master_audit_log_created_at_idx ON public.master_audit_log USING btree (created_at DESC);
-
-CREATE INDEX master_notifications_active_idx ON public.master_notifications USING btree (created_at DESC) WHERE (archived_at IS NULL);
-
-CREATE INDEX master_support_cases_assigned_to_idx ON public.master_support_cases USING btree (assigned_to, updated_at DESC);
-
-CREATE INDEX master_support_cases_status_priority_idx ON public.master_support_cases USING btree (status, priority, updated_at DESC);
-
-CREATE INDEX master_support_events_case_time_idx ON public.master_support_events USING btree (source, source_id, created_at DESC);
-
-CREATE INDEX mutacoes_user_id_idx ON public.mutacoes USING btree (user_id);
-
-CREATE INDEX notificacoes_user_arquivadas_idx ON public.notificacoes USING btree (user_id, criado_em DESC) WHERE (arquivada_em IS NOT NULL);
-
-CREATE INDEX notificacoes_user_criado_idx ON public.notificacoes USING btree (user_id, criado_em DESC);
-
-CREATE INDEX notificacoes_user_nao_lidas_idx ON public.notificacoes USING btree (user_id, criado_em DESC) WHERE (lida_em IS NULL);
-
-CREATE INDEX perdidas_status_idx ON public.perdidas USING btree (status);
-
-CREATE INDEX platform_payment_records_subscription_idx ON public.platform_payment_records USING btree (subscription_id);
-
-CREATE INDEX platform_payment_records_user_created_idx ON public.platform_payment_records USING btree (user_id, created_at DESC);
-
-CREATE INDEX posturas_user_id_idx ON public.posturas USING btree (user_id);
-
-CREATE INDEX reserva_pagamentos_reserva_idx ON public.reserva_pagamentos USING btree (reserva_id, data_pagamento);
-
-CREATE INDEX reserva_pagamentos_user_id_idx ON public.reserva_pagamentos USING btree (user_id);
-
-CREATE INDEX reservas_aves_ave_idx ON public.reservas_aves USING btree (ave_id);
-
-CREATE INDEX reservas_aves_cliente_idx ON public.reservas_aves USING btree (cliente_id);
-
-CREATE INDEX reservas_aves_postura_id_idx ON public.reservas_aves USING btree (postura_id);
-
-CREATE INDEX reservas_aves_user_status_idx ON public.reservas_aves USING btree (user_id, status);
-
-CREATE INDEX reunion_editorial_schedule_idx ON public.reunion_editorial_stories USING btree (publish_at DESC) WHERE (state = 'scheduled'::text);
-
-CREATE INDEX solicitacoes_campanhas_aves_status_data_idx ON public.solicitacoes_campanhas_aves USING btree (status, created_at DESC);
-
-CREATE INDEX support_ticket_messages_thread_idx ON public.support_ticket_messages USING btree (ticket_id, created_at);
-
-CREATE INDEX support_tickets_inbox_idx ON public.support_tickets USING btree (support_unread, status, updated_at DESC);
-
-CREATE INDEX support_tickets_user_updated_idx ON public.support_tickets USING btree (user_id, updated_at DESC);
-
-CREATE TABLE IF NOT EXISTS public.achados_anilha (  id uuid NOT NULL DEFAULT gen_random_uuid(),
-  anilha_buscada text NOT NULL,
-  nome_encontrador text NOT NULL,
-  telefone_encontrador text NOT NULL,
-  mensagem text,
-  owner_user_id uuid,
-  ave_nome text,
-  status text NOT NULL DEFAULT 'novo'::text,
-  criado_em timestamp with time zone DEFAULT now(),
-  endereco text,
-  foto text,
-  anuncio_perdido_id uuid,
-  CONSTRAINT achados_anilha_anuncio_perdido_id_fkey FOREIGN KEY (anuncio_perdido_id) REFERENCES anuncios_aves_perdidas(id) ON DELETE SET NULL,
-  CONSTRAINT achados_anilha_owner_user_id_fkey FOREIGN KEY (owner_user_id) REFERENCES auth.users(id),
-  CONSTRAINT achados_anilha_pkey PRIMARY KEY (id),
-  CONSTRAINT achados_anilha_status_check CHECK ((status = ANY (ARRAY['novo'::text, 'contatado'::text, 'resolvido'::text]))));
+-- AVESPET DEV: snapshot estrutural do schema public, derivado exclusivamente de metadados.
+-- Aplicar somente no projeto Supabase avespet-dev (tmwzpwcrcnmmfpocoaqt).
+-- Não contém dados de negócio nem objetos copiados de auth.users.
+-- Ordem das tabelas calculada pelas dependências de FKs internas ao schema public.
+-- Índices são criados após todas as tabelas; IF NOT EXISTS permite reexecução segura.
+-- Dependências externas (auth.users e gen_random_uuid()) são fornecidas pelo Supabase/Postgres.
 
 CREATE TABLE IF NOT EXISTS public.admins (  user_id uuid NOT NULL,
   criado_em timestamp with time zone DEFAULT now(),
@@ -177,50 +69,6 @@ CREATE TABLE IF NOT EXISTS public.artigos (  id uuid NOT NULL,
   CONSTRAINT artigos_titulo_check CHECK (((length(titulo) >= 1) AND (length(titulo) <= 200))),
   CONSTRAINT artigos_video_url_check CHECK (((video_url IS NULL) OR (length(video_url) <= 300))));
 
-CREATE TABLE IF NOT EXISTS public.ave_cuidados_registros (  id uuid NOT NULL DEFAULT gen_random_uuid(),
-  user_id uuid NOT NULL,
-  ave_id uuid NOT NULL,
-  tipo text NOT NULL,
-  produto text NOT NULL,
-  data_aplicacao date NOT NULL,
-  proxima_data date,
-  quantidade_informada text,
-  observacao text,
-  created_at timestamp with time zone NOT NULL DEFAULT now(),
-  updated_at timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT ave_cuidados_owner_match CHECK ((user_id IS NOT NULL)),
-  CONSTRAINT ave_cuidados_registros_ave_id_fkey FOREIGN KEY (ave_id) REFERENCES aves(id) ON DELETE CASCADE,
-  CONSTRAINT ave_cuidados_registros_check CHECK (((proxima_data IS NULL) OR (proxima_data >= data_aplicacao))),
-  CONSTRAINT ave_cuidados_registros_observacao_check CHECK ((char_length(observacao) <= 1000)),
-  CONSTRAINT ave_cuidados_registros_pkey PRIMARY KEY (id),
-  CONSTRAINT ave_cuidados_registros_produto_check CHECK (((char_length(btrim(produto)) >= 1) AND (char_length(btrim(produto)) <= 140))),
-  CONSTRAINT ave_cuidados_registros_quantidade_informada_check CHECK ((char_length(quantidade_informada) <= 120)),
-  CONSTRAINT ave_cuidados_registros_tipo_check CHECK ((tipo = ANY (ARRAY['medicamento'::text, 'vitamina'::text]))),
-  CONSTRAINT ave_cuidados_registros_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE);
-
-CREATE TABLE IF NOT EXISTS public.ave_perdida_reencontros (  anuncio_id uuid NOT NULL,
-  user_id uuid NOT NULL,
-  data_reencontro date NOT NULL,
-  relato text NOT NULL DEFAULT ''::text,
-  nota smallint,
-  autoriza_publicacao boolean NOT NULL DEFAULT false,
-  aprovado_publicacao boolean NOT NULL DEFAULT false,
-  confirmado_em timestamp with time zone NOT NULL DEFAULT now(),
-  aprovado_em timestamp with time zone,
-  aprovado_por uuid,
-  atualizado_em timestamp with time zone NOT NULL DEFAULT now(),
-  origem_confirmacao text NOT NULL DEFAULT 'tutor'::text,
-  observacao_confirmacao text,
-  confirmado_por_master uuid,
-  CONSTRAINT ave_perdida_reencontros_anuncio_id_fkey FOREIGN KEY (anuncio_id) REFERENCES anuncios_aves_perdidas(id) ON DELETE CASCADE,
-  CONSTRAINT ave_perdida_reencontros_aprovado_por_fkey FOREIGN KEY (aprovado_por) REFERENCES auth.users(id),
-  CONSTRAINT ave_perdida_reencontros_confirmado_por_master_fkey FOREIGN KEY (confirmado_por_master) REFERENCES auth.users(id),
-  CONSTRAINT ave_perdida_reencontros_nota_check CHECK (((nota >= 1) AND (nota <= 5))),
-  CONSTRAINT ave_perdida_reencontros_pkey PRIMARY KEY (anuncio_id),
-  CONSTRAINT ave_perdida_reencontros_relato_check CHECK ((char_length(relato) <= 1000)),
-  CONSTRAINT ave_perdida_reencontros_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE,
-  CONSTRAINT reencontros_origem_confirmacao_check CHECK ((origem_confirmacao = ANY (ARRAY['tutor'::text, 'master'::text]))));
-
 CREATE TABLE IF NOT EXISTS public.aves (  id uuid NOT NULL,
   user_id uuid NOT NULL,
   data jsonb NOT NULL,
@@ -248,17 +96,6 @@ CREATE TABLE IF NOT EXISTS public.aves_perdidas (  id uuid NOT NULL DEFAULT gen_
   CONSTRAINT aves_perdidas_pkey PRIMARY KEY (id),
   CONSTRAINT aves_perdidas_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE SET NULL);
 
-CREATE TABLE IF NOT EXISTS public.aves_perdidas_emails_aprovacao (  anuncio_id uuid NOT NULL,
-  status text NOT NULL,
-  provider_id text,
-  failure_reason text,
-  sent_at timestamp with time zone,
-  created_at timestamp with time zone NOT NULL DEFAULT now(),
-  updated_at timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT aves_perdidas_emails_aprovacao_anuncio_id_fkey FOREIGN KEY (anuncio_id) REFERENCES anuncios_aves_perdidas(id) ON DELETE CASCADE,
-  CONSTRAINT aves_perdidas_emails_aprovacao_pkey PRIMARY KEY (anuncio_id),
-  CONSTRAINT aves_perdidas_emails_aprovacao_status_check CHECK ((status = ANY (ARRAY['processing'::text, 'sent'::text, 'failed'::text, 'uncertain'::text]))));
-
 CREATE TABLE IF NOT EXISTS public.avespet_ia_config (  id boolean NOT NULL DEFAULT true,
   liberacao_temporaria boolean NOT NULL DEFAULT false,
   limite_usuario_dia integer NOT NULL DEFAULT 5,
@@ -277,39 +114,6 @@ CREATE TABLE IF NOT EXISTS public.avespet_ia_consumo (  escopo text NOT NULL,
   quantidade integer NOT NULL DEFAULT 0,
   CONSTRAINT avespet_ia_consumo_pkey PRIMARY KEY (escopo, janela),
   CONSTRAINT avespet_ia_consumo_quantidade_check CHECK ((quantidade >= 0)));
-
-CREATE TABLE IF NOT EXISTS public.campaign_order_events (  id bigint NOT NULL,
-  order_id uuid NOT NULL,
-  actor_id uuid NOT NULL,
-  event_type text NOT NULL,
-  details jsonb NOT NULL,
-  created_at timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT campaign_order_events_actor_id_fkey FOREIGN KEY (actor_id) REFERENCES auth.users(id),
-  CONSTRAINT campaign_order_events_order_id_fkey FOREIGN KEY (order_id) REFERENCES campaign_order_operations(order_id),
-  CONSTRAINT campaign_order_events_pkey PRIMARY KEY (id));
-
-CREATE TABLE IF NOT EXISTS public.campaign_order_operations (  order_id uuid NOT NULL,
-  package_snapshot jsonb NOT NULL,
-  contracted_cents integer NOT NULL,
-  payment_confirmed_at timestamp with time zone,
-  started_at timestamp with time zone,
-  ended_at timestamp with time zone,
-  actual_media_cents integer,
-  actual_reach integer,
-  impressions integer,
-  recovered boolean,
-  notes text NOT NULL DEFAULT ''::text,
-  updated_at timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT campaign_order_operations_actual_media_cents_check CHECK ((actual_media_cents >= 0)),
-  CONSTRAINT campaign_order_operations_actual_reach_check CHECK ((actual_reach >= 0)),
-  CONSTRAINT campaign_order_operations_check CHECK (((ended_at IS NULL) OR ((started_at IS NOT NULL) AND (ended_at >= started_at)))),
-  CONSTRAINT campaign_order_operations_check1 CHECK (((started_at IS NULL) OR (payment_confirmed_at IS NOT NULL))),
-  CONSTRAINT campaign_order_operations_check2 CHECK (((impressions IS NULL) OR (actual_reach IS NULL) OR (impressions >= actual_reach))),
-  CONSTRAINT campaign_order_operations_contracted_cents_check CHECK (((contracted_cents >= 0) AND (contracted_cents <= 10000000))),
-  CONSTRAINT campaign_order_operations_impressions_check CHECK ((impressions >= 0)),
-  CONSTRAINT campaign_order_operations_notes_check CHECK ((char_length(notes) <= 2000)),
-  CONSTRAINT campaign_order_operations_order_id_fkey FOREIGN KEY (order_id) REFERENCES solicitacoes_campanhas_aves(id),
-  CONSTRAINT campaign_order_operations_pkey PRIMARY KEY (order_id));
 
 CREATE TABLE IF NOT EXISTS public.campaign_packages (  code text NOT NULL,
   name text NOT NULL,
@@ -373,20 +177,6 @@ CREATE TABLE IF NOT EXISTS public.creator_entitlement_overrides (  id uuid NOT N
   CONSTRAINT creator_entitlement_overrides_updated_by_fkey FOREIGN KEY (updated_by) REFERENCES auth.users(id) ON DELETE RESTRICT,
   CONSTRAINT creator_entitlement_overrides_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE,
   CONSTRAINT creator_entitlement_overrides_user_id_key UNIQUE (user_id));
-
-CREATE TABLE IF NOT EXISTS public.creator_subscriptions (  id uuid NOT NULL DEFAULT gen_random_uuid(),
-  user_id uuid NOT NULL,
-  plan_id uuid NOT NULL,
-  status text NOT NULL DEFAULT 'active'::text,
-  starts_at timestamp with time zone NOT NULL DEFAULT now(),
-  ends_at timestamp with time zone,
-  canceled_at timestamp with time zone,
-  created_at timestamp with time zone NOT NULL DEFAULT now(),
-  updated_at timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT creator_subscriptions_pkey PRIMARY KEY (id),
-  CONSTRAINT creator_subscriptions_plan_id_fkey FOREIGN KEY (plan_id) REFERENCES platform_plans(id) ON DELETE RESTRICT,
-  CONSTRAINT creator_subscriptions_status_check CHECK ((status = ANY (ARRAY['trialing'::text, 'active'::text, 'past_due'::text, 'canceled'::text, 'expired'::text]))),
-  CONSTRAINT creator_subscriptions_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE);
 
 CREATE TABLE IF NOT EXISTS public.despesas (  id uuid NOT NULL,
   user_id uuid NOT NULL,
@@ -575,31 +365,9 @@ CREATE TABLE IF NOT EXISTS public.perfil_criador_privado (  user_id uuid NOT NUL
   CONSTRAINT perfil_criador_privado_pkey PRIMARY KEY (user_id),
   CONSTRAINT perfil_criador_privado_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE);
 
-CREATE TABLE IF NOT EXISTS public.perfis_comerciais_publicos (  user_id uuid NOT NULL,
-  data jsonb NOT NULL,
-  CONSTRAINT perfis_comerciais_publicos_pkey PRIMARY KEY (user_id),
-  CONSTRAINT perfis_comerciais_publicos_user_id_fkey FOREIGN KEY (user_id) REFERENCES perfil_criador(user_id) ON DELETE CASCADE);
-
 CREATE TABLE IF NOT EXISTS public.platform_feature_rollout (  feature_key text NOT NULL,
   enforcement_enabled boolean NOT NULL DEFAULT false,
   CONSTRAINT platform_feature_rollout_pkey PRIMARY KEY (feature_key));
-
-CREATE TABLE IF NOT EXISTS public.platform_payment_records (  id uuid NOT NULL DEFAULT gen_random_uuid(),
-  user_id uuid NOT NULL,
-  subscription_id uuid,
-  amount_cents integer NOT NULL,
-  currency text NOT NULL DEFAULT 'BRL'::text,
-  status text NOT NULL DEFAULT 'pending'::text,
-  payment_method text,
-  external_reference text,
-  due_at timestamp with time zone,
-  paid_at timestamp with time zone,
-  created_at timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT platform_payment_records_amount_cents_check CHECK ((amount_cents >= 0)),
-  CONSTRAINT platform_payment_records_pkey PRIMARY KEY (id),
-  CONSTRAINT platform_payment_records_status_check CHECK ((status = ANY (ARRAY['pending'::text, 'paid'::text, 'failed'::text, 'refunded'::text, 'canceled'::text]))),
-  CONSTRAINT platform_payment_records_subscription_id_fkey FOREIGN KEY (subscription_id) REFERENCES creator_subscriptions(id) ON DELETE SET NULL,
-  CONSTRAINT platform_payment_records_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE);
 
 CREATE TABLE IF NOT EXISTS public.platform_plans (  id uuid NOT NULL DEFAULT gen_random_uuid(),
   code text NOT NULL,
@@ -649,45 +417,6 @@ CREATE TABLE IF NOT EXISTS public.push_subscriptions (  id uuid NOT NULL DEFAULT
   CONSTRAINT push_subscriptions_pkey PRIMARY KEY (id),
   CONSTRAINT push_subscriptions_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE);
 
-CREATE TABLE IF NOT EXISTS public.reserva_pagamentos (  id uuid NOT NULL DEFAULT gen_random_uuid(),
-  reserva_id uuid NOT NULL,
-  user_id uuid NOT NULL,
-  valor numeric(12,2) NOT NULL,
-  data_pagamento date NOT NULL DEFAULT CURRENT_DATE,
-  forma_pagamento text,
-  descricao text,
-  status text NOT NULL DEFAULT 'recebido'::text,
-  created_at timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT reserva_pagamentos_pkey PRIMARY KEY (id),
-  CONSTRAINT reserva_pagamentos_reserva_id_fkey FOREIGN KEY (reserva_id) REFERENCES reservas_aves(id) ON DELETE CASCADE,
-  CONSTRAINT reserva_pagamentos_status_check CHECK ((status = ANY (ARRAY['recebido'::text, 'estornado'::text]))),
-  CONSTRAINT reserva_pagamentos_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE,
-  CONSTRAINT reserva_pagamentos_valor_check CHECK ((valor > (0)::numeric)));
-
-CREATE TABLE IF NOT EXISTS public.reservas_aves (  id uuid NOT NULL DEFAULT gen_random_uuid(),
-  user_id uuid NOT NULL,
-  cliente_id uuid,
-  ave_id uuid,
-  postura_id uuid,
-  tipo text NOT NULL DEFAULT 'ave_existente'::text,
-  descricao_futura text,
-  valor_total numeric(12,2) NOT NULL DEFAULT 0,
-  status text NOT NULL DEFAULT 'reservada'::text,
-  data_reserva date NOT NULL DEFAULT CURRENT_DATE,
-  previsao_nascimento date,
-  observacoes text,
-  created_at timestamp with time zone NOT NULL DEFAULT now(),
-  updated_at timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT reservas_aves_ave_id_fkey FOREIGN KEY (ave_id) REFERENCES aves(id) ON DELETE SET NULL,
-  CONSTRAINT reservas_aves_cliente_id_fkey FOREIGN KEY (cliente_id) REFERENCES clientes(id) ON DELETE SET NULL,
-  CONSTRAINT reservas_aves_pkey PRIMARY KEY (id),
-  CONSTRAINT reservas_aves_postura_id_fkey FOREIGN KEY (postura_id) REFERENCES posturas(id) ON DELETE SET NULL,
-  CONSTRAINT reservas_aves_referencia_check CHECK ((((tipo = 'ave_existente'::text) AND (ave_id IS NOT NULL)) OR ((tipo = 'antecipada'::text) AND ((ave_id IS NOT NULL) OR (descricao_futura IS NOT NULL) OR (postura_id IS NOT NULL))))),
-  CONSTRAINT reservas_aves_status_check CHECK ((status = ANY (ARRAY['aguardando_nascimento'::text, 'aguardando_sinal'::text, 'reservada'::text, 'concluida'::text, 'cancelada'::text]))),
-  CONSTRAINT reservas_aves_tipo_check CHECK ((tipo = ANY (ARRAY['ave_existente'::text, 'antecipada'::text]))),
-  CONSTRAINT reservas_aves_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE,
-  CONSTRAINT reservas_aves_valor_total_check CHECK ((valor_total >= (0)::numeric)));
-
 CREATE TABLE IF NOT EXISTS public.reunion_editorial_stories (  id uuid NOT NULL DEFAULT gen_random_uuid(),
   title text NOT NULL,
   bird_name text NOT NULL,
@@ -712,6 +441,152 @@ CREATE TABLE IF NOT EXISTS public.reunion_editorial_stories (  id uuid NOT NULL 
   CONSTRAINT reunion_editorial_stories_state_check CHECK ((state = ANY (ARRAY['draft'::text, 'scheduled'::text, 'hidden'::text]))),
   CONSTRAINT reunion_editorial_stories_story_check CHECK (((char_length(btrim(story)) >= 1) AND (char_length(btrim(story)) <= 3000))),
   CONSTRAINT reunion_editorial_stories_title_check CHECK (((char_length(btrim(title)) >= 1) AND (char_length(btrim(title)) <= 150))));
+
+CREATE TABLE IF NOT EXISTS public.support_tickets (  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  protocol text NOT NULL DEFAULT ((('AVS-'::text || to_char(now(), 'YYMMDD'::text)) || '-'::text) || upper(substr(replace((gen_random_uuid())::text, '-'::text, ''::text), 1, 6))),
+  user_id uuid NOT NULL,
+  creator_name text NOT NULL DEFAULT ''::text,
+  creator_email text NOT NULL DEFAULT ''::text,
+  subject text NOT NULL,
+  category text NOT NULL,
+  status text NOT NULL DEFAULT 'aberto'::text,
+  last_message_at timestamp with time zone NOT NULL DEFAULT now(),
+  last_message_by text NOT NULL DEFAULT 'criador'::text,
+  creator_unread boolean NOT NULL DEFAULT false,
+  support_unread boolean NOT NULL DEFAULT true,
+  assigned_to uuid,
+  created_at timestamp with time zone NOT NULL DEFAULT now(),
+  updated_at timestamp with time zone NOT NULL DEFAULT now(),
+  CONSTRAINT support_tickets_assigned_to_fkey FOREIGN KEY (assigned_to) REFERENCES auth.users(id) ON DELETE SET NULL,
+  CONSTRAINT support_tickets_category_check CHECK ((category = ANY (ARRAY['tecnico'::text, 'financeiro'::text, 'cadastro'::text, 'anuncios'::text, 'outro'::text]))),
+  CONSTRAINT support_tickets_creator_email_check CHECK ((char_length(creator_email) <= 254)),
+  CONSTRAINT support_tickets_creator_name_check CHECK ((char_length(creator_name) <= 120)),
+  CONSTRAINT support_tickets_last_message_by_check CHECK ((last_message_by = ANY (ARRAY['criador'::text, 'suporte'::text]))),
+  CONSTRAINT support_tickets_pkey PRIMARY KEY (id),
+  CONSTRAINT support_tickets_protocol_key UNIQUE (protocol),
+  CONSTRAINT support_tickets_status_check CHECK ((status = ANY (ARRAY['aberto'::text, 'em_atendimento'::text, 'aguardando_criador'::text, 'resolvido'::text]))),
+  CONSTRAINT support_tickets_subject_check CHECK (((char_length(TRIM(BOTH FROM subject)) >= 4) AND (char_length(TRIM(BOTH FROM subject)) <= 120))),
+  CONSTRAINT support_tickets_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE);
+
+CREATE TABLE IF NOT EXISTS public.visitas_diarias (  dia date NOT NULL,
+  caminho text NOT NULL,
+  total integer NOT NULL DEFAULT 0,
+  CONSTRAINT visitas_diarias_pkey PRIMARY KEY (dia, caminho));
+
+CREATE TABLE IF NOT EXISTS public.achados_anilha (  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  anilha_buscada text NOT NULL,
+  nome_encontrador text NOT NULL,
+  telefone_encontrador text NOT NULL,
+  mensagem text,
+  owner_user_id uuid,
+  ave_nome text,
+  status text NOT NULL DEFAULT 'novo'::text,
+  criado_em timestamp with time zone DEFAULT now(),
+  endereco text,
+  foto text,
+  anuncio_perdido_id uuid,
+  CONSTRAINT achados_anilha_anuncio_perdido_id_fkey FOREIGN KEY (anuncio_perdido_id) REFERENCES anuncios_aves_perdidas(id) ON DELETE SET NULL,
+  CONSTRAINT achados_anilha_owner_user_id_fkey FOREIGN KEY (owner_user_id) REFERENCES auth.users(id),
+  CONSTRAINT achados_anilha_pkey PRIMARY KEY (id),
+  CONSTRAINT achados_anilha_status_check CHECK ((status = ANY (ARRAY['novo'::text, 'contatado'::text, 'resolvido'::text]))));
+
+CREATE TABLE IF NOT EXISTS public.ave_cuidados_registros (  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  user_id uuid NOT NULL,
+  ave_id uuid NOT NULL,
+  tipo text NOT NULL,
+  produto text NOT NULL,
+  data_aplicacao date NOT NULL,
+  proxima_data date,
+  quantidade_informada text,
+  observacao text,
+  created_at timestamp with time zone NOT NULL DEFAULT now(),
+  updated_at timestamp with time zone NOT NULL DEFAULT now(),
+  CONSTRAINT ave_cuidados_owner_match CHECK ((user_id IS NOT NULL)),
+  CONSTRAINT ave_cuidados_registros_ave_id_fkey FOREIGN KEY (ave_id) REFERENCES aves(id) ON DELETE CASCADE,
+  CONSTRAINT ave_cuidados_registros_check CHECK (((proxima_data IS NULL) OR (proxima_data >= data_aplicacao))),
+  CONSTRAINT ave_cuidados_registros_observacao_check CHECK ((char_length(observacao) <= 1000)),
+  CONSTRAINT ave_cuidados_registros_pkey PRIMARY KEY (id),
+  CONSTRAINT ave_cuidados_registros_produto_check CHECK (((char_length(btrim(produto)) >= 1) AND (char_length(btrim(produto)) <= 140))),
+  CONSTRAINT ave_cuidados_registros_quantidade_informada_check CHECK ((char_length(quantidade_informada) <= 120)),
+  CONSTRAINT ave_cuidados_registros_tipo_check CHECK ((tipo = ANY (ARRAY['medicamento'::text, 'vitamina'::text]))),
+  CONSTRAINT ave_cuidados_registros_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE);
+
+CREATE TABLE IF NOT EXISTS public.ave_perdida_reencontros (  anuncio_id uuid NOT NULL,
+  user_id uuid NOT NULL,
+  data_reencontro date NOT NULL,
+  relato text NOT NULL DEFAULT ''::text,
+  nota smallint,
+  autoriza_publicacao boolean NOT NULL DEFAULT false,
+  aprovado_publicacao boolean NOT NULL DEFAULT false,
+  confirmado_em timestamp with time zone NOT NULL DEFAULT now(),
+  aprovado_em timestamp with time zone,
+  aprovado_por uuid,
+  atualizado_em timestamp with time zone NOT NULL DEFAULT now(),
+  origem_confirmacao text NOT NULL DEFAULT 'tutor'::text,
+  observacao_confirmacao text,
+  confirmado_por_master uuid,
+  CONSTRAINT ave_perdida_reencontros_anuncio_id_fkey FOREIGN KEY (anuncio_id) REFERENCES anuncios_aves_perdidas(id) ON DELETE CASCADE,
+  CONSTRAINT ave_perdida_reencontros_aprovado_por_fkey FOREIGN KEY (aprovado_por) REFERENCES auth.users(id),
+  CONSTRAINT ave_perdida_reencontros_confirmado_por_master_fkey FOREIGN KEY (confirmado_por_master) REFERENCES auth.users(id),
+  CONSTRAINT ave_perdida_reencontros_nota_check CHECK (((nota >= 1) AND (nota <= 5))),
+  CONSTRAINT ave_perdida_reencontros_pkey PRIMARY KEY (anuncio_id),
+  CONSTRAINT ave_perdida_reencontros_relato_check CHECK ((char_length(relato) <= 1000)),
+  CONSTRAINT ave_perdida_reencontros_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE,
+  CONSTRAINT reencontros_origem_confirmacao_check CHECK ((origem_confirmacao = ANY (ARRAY['tutor'::text, 'master'::text]))));
+
+CREATE TABLE IF NOT EXISTS public.aves_perdidas_emails_aprovacao (  anuncio_id uuid NOT NULL,
+  status text NOT NULL,
+  provider_id text,
+  failure_reason text,
+  sent_at timestamp with time zone,
+  created_at timestamp with time zone NOT NULL DEFAULT now(),
+  updated_at timestamp with time zone NOT NULL DEFAULT now(),
+  CONSTRAINT aves_perdidas_emails_aprovacao_anuncio_id_fkey FOREIGN KEY (anuncio_id) REFERENCES anuncios_aves_perdidas(id) ON DELETE CASCADE,
+  CONSTRAINT aves_perdidas_emails_aprovacao_pkey PRIMARY KEY (anuncio_id),
+  CONSTRAINT aves_perdidas_emails_aprovacao_status_check CHECK ((status = ANY (ARRAY['processing'::text, 'sent'::text, 'failed'::text, 'uncertain'::text]))));
+
+CREATE TABLE IF NOT EXISTS public.creator_subscriptions (  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  user_id uuid NOT NULL,
+  plan_id uuid NOT NULL,
+  status text NOT NULL DEFAULT 'active'::text,
+  starts_at timestamp with time zone NOT NULL DEFAULT now(),
+  ends_at timestamp with time zone,
+  canceled_at timestamp with time zone,
+  created_at timestamp with time zone NOT NULL DEFAULT now(),
+  updated_at timestamp with time zone NOT NULL DEFAULT now(),
+  CONSTRAINT creator_subscriptions_pkey PRIMARY KEY (id),
+  CONSTRAINT creator_subscriptions_plan_id_fkey FOREIGN KEY (plan_id) REFERENCES platform_plans(id) ON DELETE RESTRICT,
+  CONSTRAINT creator_subscriptions_status_check CHECK ((status = ANY (ARRAY['trialing'::text, 'active'::text, 'past_due'::text, 'canceled'::text, 'expired'::text]))),
+  CONSTRAINT creator_subscriptions_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE);
+
+CREATE TABLE IF NOT EXISTS public.perfis_comerciais_publicos (  user_id uuid NOT NULL,
+  data jsonb NOT NULL,
+  CONSTRAINT perfis_comerciais_publicos_pkey PRIMARY KEY (user_id),
+  CONSTRAINT perfis_comerciais_publicos_user_id_fkey FOREIGN KEY (user_id) REFERENCES perfil_criador(user_id) ON DELETE CASCADE);
+
+CREATE TABLE IF NOT EXISTS public.reservas_aves (  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  user_id uuid NOT NULL,
+  cliente_id uuid,
+  ave_id uuid,
+  postura_id uuid,
+  tipo text NOT NULL DEFAULT 'ave_existente'::text,
+  descricao_futura text,
+  valor_total numeric(12,2) NOT NULL DEFAULT 0,
+  status text NOT NULL DEFAULT 'reservada'::text,
+  data_reserva date NOT NULL DEFAULT CURRENT_DATE,
+  previsao_nascimento date,
+  observacoes text,
+  created_at timestamp with time zone NOT NULL DEFAULT now(),
+  updated_at timestamp with time zone NOT NULL DEFAULT now(),
+  CONSTRAINT reservas_aves_ave_id_fkey FOREIGN KEY (ave_id) REFERENCES aves(id) ON DELETE SET NULL,
+  CONSTRAINT reservas_aves_cliente_id_fkey FOREIGN KEY (cliente_id) REFERENCES clientes(id) ON DELETE SET NULL,
+  CONSTRAINT reservas_aves_pkey PRIMARY KEY (id),
+  CONSTRAINT reservas_aves_postura_id_fkey FOREIGN KEY (postura_id) REFERENCES posturas(id) ON DELETE SET NULL,
+  CONSTRAINT reservas_aves_referencia_check CHECK ((((tipo = 'ave_existente'::text) AND (ave_id IS NOT NULL)) OR ((tipo = 'antecipada'::text) AND ((ave_id IS NOT NULL) OR (descricao_futura IS NOT NULL) OR (postura_id IS NOT NULL))))),
+  CONSTRAINT reservas_aves_status_check CHECK ((status = ANY (ARRAY['aguardando_nascimento'::text, 'aguardando_sinal'::text, 'reservada'::text, 'concluida'::text, 'cancelada'::text]))),
+  CONSTRAINT reservas_aves_tipo_check CHECK ((tipo = ANY (ARRAY['ave_existente'::text, 'antecipada'::text]))),
+  CONSTRAINT reservas_aves_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE,
+  CONSTRAINT reservas_aves_valor_total_check CHECK ((valor_total >= (0)::numeric)));
 
 CREATE TABLE IF NOT EXISTS public.solicitacoes_campanhas_aves (  id uuid NOT NULL DEFAULT gen_random_uuid(),
   anuncio_id uuid,
@@ -750,39 +625,118 @@ CREATE TABLE IF NOT EXISTS public.support_ticket_messages (  id uuid NOT NULL DE
   CONSTRAINT support_ticket_messages_pkey PRIMARY KEY (id),
   CONSTRAINT support_ticket_messages_ticket_id_fkey FOREIGN KEY (ticket_id) REFERENCES support_tickets(id) ON DELETE CASCADE);
 
-CREATE TABLE IF NOT EXISTS public.support_tickets (  id uuid NOT NULL DEFAULT gen_random_uuid(),
-  protocol text NOT NULL DEFAULT ((('AVS-'::text || to_char(now(), 'YYMMDD'::text)) || '-'::text) || upper(substr(replace((gen_random_uuid())::text, '-'::text, ''::text), 1, 6))),
-  user_id uuid NOT NULL,
-  creator_name text NOT NULL DEFAULT ''::text,
-  creator_email text NOT NULL DEFAULT ''::text,
-  subject text NOT NULL,
-  category text NOT NULL,
-  status text NOT NULL DEFAULT 'aberto'::text,
-  last_message_at timestamp with time zone NOT NULL DEFAULT now(),
-  last_message_by text NOT NULL DEFAULT 'criador'::text,
-  creator_unread boolean NOT NULL DEFAULT false,
-  support_unread boolean NOT NULL DEFAULT true,
-  assigned_to uuid,
-  created_at timestamp with time zone NOT NULL DEFAULT now(),
+CREATE TABLE IF NOT EXISTS public.campaign_order_operations (  order_id uuid NOT NULL,
+  package_snapshot jsonb NOT NULL,
+  contracted_cents integer NOT NULL,
+  payment_confirmed_at timestamp with time zone,
+  started_at timestamp with time zone,
+  ended_at timestamp with time zone,
+  actual_media_cents integer,
+  actual_reach integer,
+  impressions integer,
+  recovered boolean,
+  notes text NOT NULL DEFAULT ''::text,
   updated_at timestamp with time zone NOT NULL DEFAULT now(),
-  CONSTRAINT support_tickets_assigned_to_fkey FOREIGN KEY (assigned_to) REFERENCES auth.users(id) ON DELETE SET NULL,
-  CONSTRAINT support_tickets_category_check CHECK ((category = ANY (ARRAY['tecnico'::text, 'financeiro'::text, 'cadastro'::text, 'anuncios'::text, 'outro'::text]))),
-  CONSTRAINT support_tickets_creator_email_check CHECK ((char_length(creator_email) <= 254)),
-  CONSTRAINT support_tickets_creator_name_check CHECK ((char_length(creator_name) <= 120)),
-  CONSTRAINT support_tickets_last_message_by_check CHECK ((last_message_by = ANY (ARRAY['criador'::text, 'suporte'::text]))),
-  CONSTRAINT support_tickets_pkey PRIMARY KEY (id),
-  CONSTRAINT support_tickets_protocol_key UNIQUE (protocol),
-  CONSTRAINT support_tickets_status_check CHECK ((status = ANY (ARRAY['aberto'::text, 'em_atendimento'::text, 'aguardando_criador'::text, 'resolvido'::text]))),
-  CONSTRAINT support_tickets_subject_check CHECK (((char_length(TRIM(BOTH FROM subject)) >= 4) AND (char_length(TRIM(BOTH FROM subject)) <= 120))),
-  CONSTRAINT support_tickets_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE);
+  CONSTRAINT campaign_order_operations_actual_media_cents_check CHECK ((actual_media_cents >= 0)),
+  CONSTRAINT campaign_order_operations_actual_reach_check CHECK ((actual_reach >= 0)),
+  CONSTRAINT campaign_order_operations_check CHECK (((ended_at IS NULL) OR ((started_at IS NOT NULL) AND (ended_at >= started_at)))),
+  CONSTRAINT campaign_order_operations_check1 CHECK (((started_at IS NULL) OR (payment_confirmed_at IS NOT NULL))),
+  CONSTRAINT campaign_order_operations_check2 CHECK (((impressions IS NULL) OR (actual_reach IS NULL) OR (impressions >= actual_reach))),
+  CONSTRAINT campaign_order_operations_contracted_cents_check CHECK (((contracted_cents >= 0) AND (contracted_cents <= 10000000))),
+  CONSTRAINT campaign_order_operations_impressions_check CHECK ((impressions >= 0)),
+  CONSTRAINT campaign_order_operations_notes_check CHECK ((char_length(notes) <= 2000)),
+  CONSTRAINT campaign_order_operations_order_id_fkey FOREIGN KEY (order_id) REFERENCES solicitacoes_campanhas_aves(id),
+  CONSTRAINT campaign_order_operations_pkey PRIMARY KEY (order_id));
 
-CREATE TABLE IF NOT EXISTS public.visitas_diarias (  dia date NOT NULL,
-  caminho text NOT NULL,
-  total integer NOT NULL DEFAULT 0,
-  CONSTRAINT visitas_diarias_pkey PRIMARY KEY (dia, caminho));
+CREATE TABLE IF NOT EXISTS public.platform_payment_records (  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  user_id uuid NOT NULL,
+  subscription_id uuid,
+  amount_cents integer NOT NULL,
+  currency text NOT NULL DEFAULT 'BRL'::text,
+  status text NOT NULL DEFAULT 'pending'::text,
+  payment_method text,
+  external_reference text,
+  due_at timestamp with time zone,
+  paid_at timestamp with time zone,
+  created_at timestamp with time zone NOT NULL DEFAULT now(),
+  CONSTRAINT platform_payment_records_amount_cents_check CHECK ((amount_cents >= 0)),
+  CONSTRAINT platform_payment_records_pkey PRIMARY KEY (id),
+  CONSTRAINT platform_payment_records_status_check CHECK ((status = ANY (ARRAY['pending'::text, 'paid'::text, 'failed'::text, 'refunded'::text, 'canceled'::text]))),
+  CONSTRAINT platform_payment_records_subscription_id_fkey FOREIGN KEY (subscription_id) REFERENCES creator_subscriptions(id) ON DELETE SET NULL,
+  CONSTRAINT platform_payment_records_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE);
 
-CREATE UNIQUE INDEX master_admins_um_proprietario ON public.master_admins USING btree (papel) WHERE (papel = 'owner'::text);
+CREATE TABLE IF NOT EXISTS public.reserva_pagamentos (  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  reserva_id uuid NOT NULL,
+  user_id uuid NOT NULL,
+  valor numeric(12,2) NOT NULL,
+  data_pagamento date NOT NULL DEFAULT CURRENT_DATE,
+  forma_pagamento text,
+  descricao text,
+  status text NOT NULL DEFAULT 'recebido'::text,
+  created_at timestamp with time zone NOT NULL DEFAULT now(),
+  CONSTRAINT reserva_pagamentos_pkey PRIMARY KEY (id),
+  CONSTRAINT reserva_pagamentos_reserva_id_fkey FOREIGN KEY (reserva_id) REFERENCES reservas_aves(id) ON DELETE CASCADE,
+  CONSTRAINT reserva_pagamentos_status_check CHECK ((status = ANY (ARRAY['recebido'::text, 'estornado'::text]))),
+  CONSTRAINT reserva_pagamentos_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE,
+  CONSTRAINT reserva_pagamentos_valor_check CHECK ((valor > (0)::numeric)));
 
-CREATE UNIQUE INDEX master_support_incoming_provider_email_uniq ON public.master_support_events USING btree (((details ->> 'provider_email_id'::text))) WHERE (event_type = 'email_received'::text);
+CREATE TABLE IF NOT EXISTS public.campaign_order_events (  id bigint NOT NULL,
+  order_id uuid NOT NULL,
+  actor_id uuid NOT NULL,
+  event_type text NOT NULL,
+  details jsonb NOT NULL,
+  created_at timestamp with time zone NOT NULL DEFAULT now(),
+  CONSTRAINT campaign_order_events_actor_id_fkey FOREIGN KEY (actor_id) REFERENCES auth.users(id),
+  CONSTRAINT campaign_order_events_order_id_fkey FOREIGN KEY (order_id) REFERENCES campaign_order_operations(order_id),
+  CONSTRAINT campaign_order_events_pkey PRIMARY KEY (id));
 
-CREATE UNIQUE INDEX reservas_aves_uma_reserva_ativa_por_ave_idx ON public.reservas_aves USING btree (ave_id) WHERE ((ave_id IS NOT NULL) AND (status = ANY (ARRAY['aguardando_nascimento'::text, 'aguardando_sinal'::text, 'reservada'::text])));
+-- Índices não implícitos: criados após todas as relações.
+CREATE INDEX IF NOT EXISTS achados_anilha_anuncio_idx ON public.achados_anilha USING btree (anuncio_perdido_id);
+CREATE INDEX IF NOT EXISTS agenda_tarefas_por_usuario_dia ON public.agenda_tarefas USING btree (user_id, dia);
+CREATE INDEX IF NOT EXISTS anuncios_ativo_idx ON public.anuncios USING btree (ativo);
+CREATE INDEX IF NOT EXISTS anuncios_aves_perdidas_status_data_idx ON public.anuncios_aves_perdidas USING btree (status, created_at DESC);
+CREATE INDEX IF NOT EXISTS anuncios_user_id_idx ON public.anuncios USING btree (user_id);
+CREATE INDEX IF NOT EXISTS artigos_publicado_idx ON public.artigos USING btree (publicado, publicado_em DESC);
+CREATE INDEX IF NOT EXISTS aves_user_id_idx ON public.aves USING btree (user_id);
+CREATE INDEX IF NOT EXISTS campaign_order_events_order_idx ON public.campaign_order_events USING btree (order_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS clientes_user_id_idx ON public.clientes USING btree (user_id);
+CREATE INDEX IF NOT EXISTS creator_entitlement_overrides_expiry_idx ON public.creator_entitlement_overrides USING btree (expires_at);
+CREATE INDEX IF NOT EXISTS creator_entitlement_overrides_user_idx ON public.creator_entitlement_overrides USING btree (user_id);
+CREATE INDEX IF NOT EXISTS creator_subscriptions_plan_idx ON public.creator_subscriptions USING btree (plan_id);
+CREATE INDEX IF NOT EXISTS creator_subscriptions_user_status_idx ON public.creator_subscriptions USING btree (user_id, status, starts_at DESC);
+CREATE INDEX IF NOT EXISTS despesas_user_id_idx ON public.despesas USING btree (user_id);
+CREATE INDEX IF NOT EXISTS email_reengagement_delivery_recent_idx ON public.email_reengagement_delivery USING btree (user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS fornecedores_user_id_idx ON public.fornecedores USING btree (user_id);
+CREATE INDEX IF NOT EXISTS idx_anuncios_aves_perdidas_user_id ON public.anuncios_aves_perdidas USING btree (user_id);
+CREATE INDEX IF NOT EXISTS idx_ave_cuidados_user_data ON public.ave_cuidados_registros USING btree (user_id, data_aplicacao DESC);
+CREATE INDEX IF NOT EXISTS idx_ave_cuidados_user_proxima ON public.ave_cuidados_registros USING btree (user_id, proxima_data) WHERE (proxima_data IS NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_push_subscriptions_user_active ON public.push_subscriptions USING btree (user_id) WHERE (revoked_at IS NULL);
+CREATE INDEX IF NOT EXISTS indicacoes_user_id_idx ON public.indicacoes USING btree (user_id);
+CREATE INDEX IF NOT EXISTS master_audit_log_actor_created_at_idx ON public.master_audit_log USING btree (actor_user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS master_audit_log_created_at_idx ON public.master_audit_log USING btree (created_at DESC);
+CREATE INDEX IF NOT EXISTS master_notifications_active_idx ON public.master_notifications USING btree (created_at DESC) WHERE (archived_at IS NULL);
+CREATE INDEX IF NOT EXISTS master_support_cases_assigned_to_idx ON public.master_support_cases USING btree (assigned_to, updated_at DESC);
+CREATE INDEX IF NOT EXISTS master_support_cases_status_priority_idx ON public.master_support_cases USING btree (status, priority, updated_at DESC);
+CREATE INDEX IF NOT EXISTS master_support_events_case_time_idx ON public.master_support_events USING btree (source, source_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS mutacoes_user_id_idx ON public.mutacoes USING btree (user_id);
+CREATE INDEX IF NOT EXISTS notificacoes_user_arquivadas_idx ON public.notificacoes USING btree (user_id, criado_em DESC) WHERE (arquivada_em IS NOT NULL);
+CREATE INDEX IF NOT EXISTS notificacoes_user_criado_idx ON public.notificacoes USING btree (user_id, criado_em DESC);
+CREATE INDEX IF NOT EXISTS notificacoes_user_nao_lidas_idx ON public.notificacoes USING btree (user_id, criado_em DESC) WHERE (lida_em IS NULL);
+CREATE INDEX IF NOT EXISTS perdidas_status_idx ON public.perdidas USING btree (status);
+CREATE INDEX IF NOT EXISTS platform_payment_records_subscription_idx ON public.platform_payment_records USING btree (subscription_id);
+CREATE INDEX IF NOT EXISTS platform_payment_records_user_created_idx ON public.platform_payment_records USING btree (user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS posturas_user_id_idx ON public.posturas USING btree (user_id);
+CREATE INDEX IF NOT EXISTS reserva_pagamentos_reserva_idx ON public.reserva_pagamentos USING btree (reserva_id, data_pagamento);
+CREATE INDEX IF NOT EXISTS reserva_pagamentos_user_id_idx ON public.reserva_pagamentos USING btree (user_id);
+CREATE INDEX IF NOT EXISTS reservas_aves_ave_idx ON public.reservas_aves USING btree (ave_id);
+CREATE INDEX IF NOT EXISTS reservas_aves_cliente_idx ON public.reservas_aves USING btree (cliente_id);
+CREATE INDEX IF NOT EXISTS reservas_aves_postura_id_idx ON public.reservas_aves USING btree (postura_id);
+CREATE INDEX IF NOT EXISTS reservas_aves_user_status_idx ON public.reservas_aves USING btree (user_id, status);
+CREATE INDEX IF NOT EXISTS reunion_editorial_schedule_idx ON public.reunion_editorial_stories USING btree (publish_at DESC) WHERE (state = 'scheduled'::text);
+CREATE INDEX IF NOT EXISTS solicitacoes_campanhas_aves_status_data_idx ON public.solicitacoes_campanhas_aves USING btree (status, created_at DESC);
+CREATE INDEX IF NOT EXISTS support_ticket_messages_thread_idx ON public.support_ticket_messages USING btree (ticket_id, created_at);
+CREATE INDEX IF NOT EXISTS support_tickets_inbox_idx ON public.support_tickets USING btree (support_unread, status, updated_at DESC);
+CREATE INDEX IF NOT EXISTS support_tickets_user_updated_idx ON public.support_tickets USING btree (user_id, updated_at DESC);
+CREATE UNIQUE INDEX IF NOT EXISTS master_admins_um_proprietario ON public.master_admins USING btree (papel) WHERE (papel = 'owner'::text);
+CREATE UNIQUE INDEX IF NOT EXISTS master_support_incoming_provider_email_uniq ON public.master_support_events USING btree (((details ->> 'provider_email_id'::text))) WHERE (event_type = 'email_received'::text);
+CREATE UNIQUE INDEX IF NOT EXISTS reservas_aves_uma_reserva_ativa_por_ave_idx ON public.reservas_aves USING btree (ave_id) WHERE ((ave_id IS NOT NULL) AND (status = ANY (ARRAY['aguardando_nascimento'::text, 'aguardando_sinal'::text, 'reservada'::text])));
