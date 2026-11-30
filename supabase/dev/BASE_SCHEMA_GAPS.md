@@ -1,30 +1,28 @@
 # Revisão do schema-base — branch dev-redesign-avespet
 
-## Resultado da revisão
+## Resultado da revisão estática
 
-O snapshot estrutural contém 49 tabelas `public`, incluindo `aves`, e as duas tabelas de reservas. A primeira versão do SQL tinha os índices antes das tabelas e sete FKs apontando para tabelas ainda não criadas. Isso foi corrigido nesta revisão.
+O snapshot contém 49 tabelas `public`, incluindo `aves`, `reservas_aves` e `reserva_pagamentos`. A ordem foi corrigida para criar tabelas antes dos índices e respeitar as dependências internas de FKs.
 
-## Correções feitas
+## Correções e controles
 
-1. As 49 tabelas foram reordenadas topologicamente conforme as FKs internas a `public`.
-2. A revisão não encontrou ciclos entre as 49 tabelas.
-3. Os 49 índices foram movidos para depois de todas as tabelas e ajustados com `IF NOT EXISTS`.
-4. As tabelas `reservas_aves` e `reserva_pagamentos` já estão no schema-base. Os sete índices do arquivo complementar também já constam no snapshot principal; o arquivo complementar não deve ser executado novamente.
-5. As 88 policies foram preservadas.
-6. RLS será habilitado em todas as 49 tabelas. As 14 tabelas sem policies ficarão sem acesso para `anon`/`authenticated` por padrão.
-7. GRANTs mínimos foram derivados das operações e roles das policies existentes; nenhum GRANT é concedido a `service_role`.
+1. 49 tabelas ordenadas topologicamente; nenhuma dependência cíclica interna detectada.
+2. 15 FKs internas a `public` verificadas; zero referências a tabelas ainda não criadas.
+3. 49 índices movidos para depois de todas as tabelas e declarados com `IF NOT EXISTS`.
+4. 88 policies originais preservadas sem remoção ou simplificação.
+5. RLS habilitado em todas as 49 tabelas. Nenhuma tabela foi isentada: todas contêm ou podem conter dados privados, operacionais, administrativos ou configurações sensíveis.
+6. As 14 tabelas sem policy permanecem bloqueadas para `anon`/`authenticated`; não foram inventadas policies para desbloqueá-las.
+7. GRANTs limitados a SELECT/INSERT/UPDATE/DELETE, por role e tabela, conforme operações das policies. Quando a policy usa `TO PUBLIC`, os GRANTs são atribuídos somente a `anon` e `authenticated`, não ao pseudo-role PUBLIC. Sem GRANT explícito para `service_role`.
 
-## Limitações ainda abertas
+## Limitações e riscos restantes
 
-- O snapshot reproduz metadados estruturais, não dados nem conteúdo de negócio.
-- Dependências externas ao schema `public`, como `auth.users`, são fornecidas pelo Supabase.
-- A instalação ainda precisa ser verificada no banco DEV; validação estática não substitui execução.
-- As 63 funções e 14 triggers exigem revisão separada. Há 47 funções SECURITY DEFINER e chamadas/integrações que não devem ser ativadas nesta etapa.
-- Schemas de infraestrutura, cron, pg_net, Vault, secrets e integrações externas continuam fora do escopo.
-- O snapshot não pretende ser substituto do histórico original de migrations.
+- Validação estática não substitui execução e teste em banco vazio; nenhum SQL foi executado.
+- Policies preservadas podem conter condições amplas ou legadas. Sua segurança efetiva requer revisão semântica individual de `USING` e `WITH CHECK`, além de teste por role.
+- Grants globais/default privileges, ownership, sequences, extensões e objetos gerenciados pelo Supabase precisam revisão.
+- 63 funções, 47 SECURITY DEFINER e 14 triggers exigem análise individual separada.
+- Schemas de infraestrutura, cron, pg_net, Vault, secrets e integrações externas permanecem fora do escopo.
+- O snapshot não substitui o histórico original de migrations.
 
-## Política de segurança
+## Segurança
 
-Não criar policies genéricas para as 14 tabelas sem policy identificada. RLS habilitado sem policy bloqueia o acesso via roles comuns; as permissões de acesso devem ser definidas somente depois de revisão funcional e de segurança específica.
-
-Nenhuma consulta de linhas de negócio foi usada para produzir este pacote. Nenhum dado de produção foi copiado.
+Nenhuma policy foi removida, fundida ou generalizada. Nenhum dado de negócio foi consultado ou exportado. Não há DROP, TRUNCATE ou DELETE nos scripts centrais.
