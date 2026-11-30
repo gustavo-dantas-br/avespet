@@ -25,6 +25,7 @@ export default function CreatorManagement() {
   const [actionLoading, setActionLoading] = useState(false);
   const [actionError, setActionError] = useState("");
   const [actionSuccess, setActionSuccess] = useState("");
+  const [temporaryPassword, setTemporaryPassword] = useState("");
   const [editing, setEditing] = useState(false);
   const [editForm, setEditForm] = useState({ name: "", whatsapp: "", creatorName: "", city: "", state: "" });
 
@@ -52,6 +53,7 @@ export default function CreatorManagement() {
     setActionLoading(true);
     setActionError("");
     setActionSuccess("");
+    setTemporaryPassword("");
     try {
       const { data, error: invokeError } = await supabase.functions.invoke("master-manage-creator", {
         body: { user_id: selected.userId, action: manageAction, reason: reason.trim() },
@@ -64,7 +66,8 @@ export default function CreatorManagement() {
         setSelected((current) => current ? { ...current, blocked, blockedUntil: null } : current);
         setResult((current) => ({ ...current, items: current.items.map((item) => item.userId === selected.userId ? { ...item, blocked, blockedUntil: null } : item) }));
       }
-      setActionSuccess(manageAction === "reset_password" ? "Senha temporária definida. O titular deverá trocá-la no próximo acesso." : blocked ? "Conta bloqueada com sucesso." : "Conta desbloqueada com sucesso.");
+      if (manageAction === "reset_password") setTemporaryPassword(data.temporary_password || "");
+      setActionSuccess(manageAction === "reset_password" ? "Senha temporária gerada. O titular deverá trocá-la no próximo acesso." : blocked ? "Conta bloqueada com sucesso." : "Conta desbloqueada com sucesso.");
       setManageAction("");
       setReason("");
       await load();
@@ -155,7 +158,7 @@ export default function CreatorManagement() {
           {selected.blocked && <div className="rounded-xl bg-rose-50 p-3 text-xs text-rose-700">Bloqueio válido até: {fmtDateTime(selected.blockedUntil)}</div>}
         </div>
         <CreatorAccountActivity key={selected.userId} userId={selected.userId} />
-        {actionSuccess && <div role="status" className="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">{actionSuccess}</div>}
+        {actionSuccess && <div role="status" className="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">{actionSuccess}{temporaryPassword && <div className="mt-3 rounded-lg border border-emerald-300 bg-white p-3"><p className="text-xs font-semibold text-emerald-900">Senha temporária — copie e entregue por canal seguro</p><code className="mt-1 block break-all text-sm text-slate-900">{temporaryPassword}</code></div>}</div>}
         {actionError && <div role="alert" className="mt-6 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">{actionError}</div>}
         <div className="mt-7 border-t border-slate-100 pt-6">
           <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Cadastro e acesso</p>
