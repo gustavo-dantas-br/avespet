@@ -2,28 +2,23 @@
 -- Aplicar somente após 01_schema_base.sql no projeto avespet-dev.
 -- RLS habilitado em todas as 49 tabelas public. Tabelas sem policy ficam fechadas
 -- para anon/authenticated por padrão; não criar policies genéricas para elas.
--- GRANTs mínimos derivados dos comandos/roles declarados nas policies existentes.
--- Nenhum GRANT para service_role; nenhuma policy foi ampliada nesta correção.
+-- Policies originais preservadas, sem simplificação ou remoção.
+-- GRANTs CRUD mínimos para os papéis de aplicação efetivamente abrangidos pelas policies.
+-- Quando uma policy usa PUBLIC, o GRANT é limitado a anon e authenticated (não a PUBLIC).
+-- Nenhum GRANT explícito é concedido a service_role.
 
-ALTER TABLE public.achados_anilha ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.admins ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.agenda_tarefas ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.anuncios ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.anuncios_aves_perdidas ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.artigos ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.ave_cuidados_registros ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.ave_perdida_reencontros ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.aves ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.aves_perdidas ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.aves_perdidas_emails_aprovacao ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.avespet_ia_config ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.avespet_ia_consumo ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.campaign_order_events ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.campaign_order_operations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.campaign_packages ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.clientes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.creator_entitlement_overrides ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.creator_subscriptions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.despesas ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.email_news_preferences ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.email_reengagement_delivery ENABLE ROW LEVEL SECURITY;
@@ -41,21 +36,28 @@ ALTER TABLE public.notificacoes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.perdidas ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.perfil_criador ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.perfil_criador_privado ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.perfis_comerciais_publicos ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.platform_feature_rollout ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.platform_payment_records ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.platform_plans ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.posturas ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.push_subscriptions ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.reserva_pagamentos ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.reservas_aves ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.reunion_editorial_stories ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.solicitacoes_campanhas_aves ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.support_ticket_messages ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.support_tickets ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.visitas_diarias ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.achados_anilha ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.ave_cuidados_registros ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.ave_perdida_reencontros ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.aves_perdidas_emails_aprovacao ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.creator_subscriptions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.perfis_comerciais_publicos ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.reservas_aves ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.solicitacoes_campanhas_aves ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.support_ticket_messages ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.campaign_order_operations ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.platform_payment_records ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.reserva_pagamentos ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.campaign_order_events ENABLE ROW LEVEL SECURITY;
 
--- Policies (88 definições)
+-- Policies (88 definições originais)
 CREATE POLICY "admin atualiza status dos achados" ON public.achados_anilha AS PERMISSIVE FOR UPDATE TO public
 USING ((EXISTS ( SELECT 1
    FROM admins
@@ -415,44 +417,60 @@ USING ((EXISTS ( SELECT 1
    FROM admins
   WHERE (admins.user_id = auth.uid()))));
 
--- ACLs correspondentes às operações/roles presentes nas policies.
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.agenda_tarefas TO authenticated;
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.anuncios TO PUBLIC;
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.artigos TO PUBLIC;
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.ave_cuidados_registros TO authenticated;
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.aves TO PUBLIC;
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.clientes TO PUBLIC;
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.despesas TO PUBLIC;
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.fornecedores TO PUBLIC;
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.indicacoes TO PUBLIC;
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.mutacoes TO PUBLIC;
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.perdidas TO PUBLIC;
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.posturas TO PUBLIC;
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.push_subscriptions TO authenticated;
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.reserva_pagamentos TO authenticated;
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.reservas_aves TO authenticated;
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.solicitacoes_campanhas_aves TO authenticated;
-GRANT INSERT ON TABLE public.solicitacoes_campanhas_aves TO anon;
-GRANT SELECT ON TABLE public.admins TO PUBLIC;
+-- ACLs: privilégios CRUD necessários por role/tabela; sem TRUNCATE, REFERENCES ou TRIGGER.
+GRANT SELECT ON TABLE public.admins TO anon;
+GRANT SELECT ON TABLE public.admins TO authenticated;
 GRANT SELECT ON TABLE public.ave_perdida_reencontros TO authenticated;
-GRANT SELECT ON TABLE public.aves TO authenticated;
 GRANT SELECT ON TABLE public.campaign_packages TO anon;
 GRANT SELECT ON TABLE public.campaign_packages TO authenticated;
-GRANT SELECT ON TABLE public.creator_subscriptions TO PUBLIC;
+GRANT SELECT ON TABLE public.creator_subscriptions TO anon;
+GRANT SELECT ON TABLE public.creator_subscriptions TO authenticated;
 GRANT SELECT ON TABLE public.email_news_preferences TO authenticated;
 GRANT SELECT ON TABLE public.master_admins TO authenticated;
 GRANT SELECT ON TABLE public.perfis_comerciais_publicos TO anon;
 GRANT SELECT ON TABLE public.perfis_comerciais_publicos TO authenticated;
-GRANT SELECT ON TABLE public.platform_payment_records TO PUBLIC;
+GRANT SELECT ON TABLE public.platform_payment_records TO anon;
+GRANT SELECT ON TABLE public.platform_payment_records TO authenticated;
 GRANT SELECT ON TABLE public.platform_plans TO authenticated;
-GRANT SELECT ON TABLE public.reunion_editorial_stories TO anon;
 GRANT SELECT ON TABLE public.support_ticket_messages TO authenticated;
 GRANT SELECT ON TABLE public.support_tickets TO authenticated;
-GRANT SELECT ON TABLE public.visitas_diarias TO PUBLIC;
-GRANT SELECT, INSERT ON TABLE public.aves_perdidas TO PUBLIC;
+GRANT SELECT ON TABLE public.visitas_diarias TO anon;
+GRANT SELECT ON TABLE public.visitas_diarias TO authenticated;
+GRANT SELECT, INSERT ON TABLE public.aves_perdidas TO anon;
+GRANT SELECT, INSERT ON TABLE public.aves_perdidas TO authenticated;
 GRANT SELECT, INSERT, UPDATE ON TABLE public.anuncios_aves_perdidas TO authenticated;
-GRANT SELECT, INSERT, UPDATE ON TABLE public.perfil_criador TO PUBLIC;
+GRANT SELECT, INSERT, UPDATE ON TABLE public.perfil_criador TO anon;
+GRANT SELECT, INSERT, UPDATE ON TABLE public.perfil_criador TO authenticated;
 GRANT SELECT, INSERT, UPDATE ON TABLE public.perfil_criador_privado TO authenticated;
+GRANT SELECT, INSERT, UPDATE ON TABLE public.reunion_editorial_stories TO anon;
 GRANT SELECT, INSERT, UPDATE ON TABLE public.reunion_editorial_stories TO authenticated;
-GRANT SELECT, UPDATE ON TABLE public.achados_anilha TO PUBLIC;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.agenda_tarefas TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.anuncios TO anon;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.anuncios TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.artigos TO anon;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.artigos TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.ave_cuidados_registros TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.aves TO anon;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.aves TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.clientes TO anon;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.clientes TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.despesas TO anon;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.despesas TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.fornecedores TO anon;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.fornecedores TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.indicacoes TO anon;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.indicacoes TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.mutacoes TO anon;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.mutacoes TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.perdidas TO anon;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.perdidas TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.posturas TO anon;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.posturas TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.push_subscriptions TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.reserva_pagamentos TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.reservas_aves TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.solicitacoes_campanhas_aves TO anon;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.solicitacoes_campanhas_aves TO authenticated;
+GRANT SELECT, UPDATE ON TABLE public.achados_anilha TO anon;
+GRANT SELECT, UPDATE ON TABLE public.achados_anilha TO authenticated;
 GRANT SELECT, UPDATE ON TABLE public.notificacoes TO authenticated;
