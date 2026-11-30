@@ -1,30 +1,22 @@
 # Relatório de completude — Supabase DEV
 
-## Snapshot estrutural
+## Snapshot e revisão estática
 
-- 49 tabelas `public`.
-- 49 índices não implícitos.
-- 88 policies RLS.
-- RLS habilitado para todas as 49 tabelas no script revisado.
-- 14 tabelas sem policy permanecem fechadas para `anon` e `authenticated`.
-- GRANTs mínimos derivados das policies: somente operações e roles declaradas.
+- 49 tabelas `public`, ordenadas por dependências.
+- 49 índices após as tabelas.
+- 15 FKs internas verificadas; zero referências antecipadas e zero ciclos.
+- 88 policies preservadas sem simplificação ou remoção.
+- RLS habilitado em 49/49 tabelas; nenhuma exceção.
+- GRANTs CRUD mínimos por role/tabela; policies `TO PUBLIC` traduzidas para grants a `anon` e `authenticated`, sem grant a `PUBLIC` ou `service_role`.
+- 14 tabelas sem policy permanecem sem grants de aplicação.
 - 63 funções inventariadas; 47 SECURITY DEFINER.
 - 14 triggers inventariados.
-- Reservas e pagamentos incluídos no schema-base principal.
+- Reservas e pagamentos incluídos no schema-base.
 
-## Correções desta revisão
+## Arquivos fora da primeira etapa
 
-- Corrigida a ordem: tabelas antes dos índices.
-- Ordenadas tabelas por dependências de FKs; nenhum ciclo interno encontrado.
-- Índices marcados com `IF NOT EXISTS`.
-- RLS habilitado para as 49 tabelas.
-- Policies originais preservadas e grants correspondentes adicionados.
-- Documentação atualizada para refletir o pacote real.
-
-## Não incluído na instalação inicial
-
-Funções, triggers, infraestrutura, cron, pg_net, Vault, secrets, webhooks, push, e-mail, health checks e integrações externas. A revisão e instalação desses objetos dependem de etapas próprias.
+Funções, triggers, schemas de infraestrutura, cron, pg_net, Vault, secrets, webhooks, push, e-mail, health checks e integrações externas. `02_reservas_aves_e_pagamentos.sql` é complementar e não deve ser executado após o schema-base.
 
 ## Status
 
-Pacote revisado estaticamente, ainda pendente de execução e validação no Supabase DEV. A conclusão só será declarada depois de conferir o estado do banco e testar o Preview. Nenhuma alteração em produção.
+Pacote revisado estaticamente na branch `dev-redesign-avespet`. **Nenhum SQL foi executado em qualquer projeto Supabase.** A instalação, validação em banco vazio, advisors e teste Preview continuam pendentes de nova avaliação e autorização separada.
