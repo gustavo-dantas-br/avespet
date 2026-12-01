@@ -1,45 +1,43 @@
 # Supabase de desenvolvimento — Avespet
 
 **Branch:** `dev-redesign-avespet`.  
-**Projeto-alvo futuro:** `avespet-dev`.  
-**Status:** revisão estática; SQL não executado.
+**Status:** revisão estática; SQL não executado; Supabase não consultado nesta última conferência.
 
 ## Pacote
 
-- 49 tabelas e 49 índices em ordem; 15 FKs internas sem referência antecipada.
-- 88 policies preservadas em quantidade e auditadas individualmente.
-- RLS em 49/49 tabelas.
-- Nenhum destinatário pseudo-role `PUBLIC`; uso explícito de `anon`/ `authenticated`.
-- GRANTs CRUD limitados por papel/tabela; 14 tabelas internas fechadas a roles públicas.
-- Quatro identity sequences com USAGE concedido somente a service_role.
-- Seed idempotente de `avespet_ia_config` incluído, mantendo IA desligada por padrão.
+- 49 tabelas, 49 índices e 15 FKs internas em ordem.
+- 88 policies mantidas; RLS em 49/49 tabelas.
+- Leitura pública de anúncios via RPC allowlist; sem SELECT anônimo direto em `anuncios`.
+- Perfil comercial público via RPC, com WhatsApp apenas mediante consentimento explícito.
+- Policies administrativas comuns reconhecem `admins` e `master_admins` via helper.
+- Quatro identity columns alinhadas às migrations.
+- Seed IA idempotente: cria a linha desativada em banco vazio e não sobrescreve configuração existente.
 
 ## Arquivos e ordem conceitual
 
 1. `00_preflight_base.sql` — somente leitura.
-2. `01_schema_base.sql` — 49 tabelas, FKs, 49 índices e seed fechado de configuração IA.
-3. `03_security_rls.sql` — RLS, 88 policies e ACLs explícitas.
+2. `01_schema_base.sql` — 49 tabelas, FKs, índices e seed fechado de configuração IA.
+3. `03_security_rls.sql` — RLS, 88 policies, helpers de autorização/RPCs públicas e ACLs.
 4. `02_reservas_aves_e_pagamentos.sql` — duplicado/complementar; NÃO executar junto com 01.
 5. `04_functions_triggers.sql` — inventário de funções/triggers; NÃO executar nesta etapa.
-6. `POLICY_AUDIT.md` — auditoria individual e matriz de acesso.
+6. `POLICY_AUDIT.md` — auditoria individual, matriz e riscos.
 
-## Achados de segurança corrigidos
+## Privacidade e papéis
 
-- A antiga policy pública de `perfil_criador` foi restringida a titular/admin autenticado; vitrine pública deve usar `perfis_comerciais_publicos`.
-- A tabela legada `aves_perdidas` passou a aceitar leitura/inserção apenas do titular autenticado.
-- Policies de proprietário/admin que estavam em `TO PUBLIC` passaram a `TO authenticated`; leituras realmente públicas usam `TO anon, authenticated`.
-- GRANTs foram regenerados a partir das policies, sem privilégios anônimos para tabelas de proprietário.
-- Quatro IDs bigint que estavam sem identity foram corrigidos.
+- A policy pública direta de `anuncios` usa `USING(false)`; anon não recebe SELECT direto. A vitrine usa `listar_anuncios_publicos()`, que retorna sete chaves explícitas.
+- Perfil comercial usa `listar_perfis_comerciais_publicos()`; WhatsApp exige consentimento comercial explícito, sem fallback para telefone pessoal.
+- `is_admin_or_master()` reconhece usuário em `admins` OU `master_admins`. A UI Master continua com autenticação própria via Edge Function.
+- Triggers legados de notificação podem ainda endereçar apenas `admins`; revisar em etapa específica.
 
 ## Pendências que bloqueiam execução
 
-- Confirmar owners, default ACLs, memberships e herança de roles no banco DEV.
-- Revisar 47 funções SECURITY DEFINER e 14 triggers antes de instalar.
-- Validar Data API e os grants de service_role em tabelas auxiliares não revogadas explicitamente.
-- Confirmar campos no JSON de anúncios públicos.
-- Verificar anti-abuso/rate-limit no formulário público de campanhas.
-- Reengajamento exige seed de settings/Vault e infra; não funciona somente com 01/03.
+- Owners, default ACLs, memberships, herança e BYPASSRLS precisam validação por catálogo no DEV.
+- Revisar 63 funções/14 triggers originais e quatro helpers/RPCs novos.
+- Implementar CAPTCHA/rate limit/deduplicação no envio anônimo de campanhas.
+- Validar acesso dos arquivos de Storage usados em anúncios.
+- Testar Data API e JWTs após autorização específica.
+- Reengajamento exige Vault/cron/pg_net e secrets, todos adiados.
 
 ## Segurança operacional
 
-Nenhum SQL foi executado em qualquer projeto Supabase. Não copiar dados reais. Não alterar Production, Vercel, deploy, main ou custos. Qualquer futura execução exige autorização separada e preflight no projeto correto.
+Nenhum SQL executado. Nenhum projeto Supabase consultado ou alterado nesta conferência. Não alterar Production, Vercel, deploy, main ou custos. Qualquer execução futura exige autorização separada.

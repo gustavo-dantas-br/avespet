@@ -110,8 +110,8 @@ export async function updateAnuncioStatus(id, status) {
   if (error) throw error;
 }
 
-// Nomes/whatsapp dos criadores - usado no painel de aprovacao pra identificar
-// quem publicou cada anuncio. A tabela perfil_criador ja tem leitura publica.
+// Nomes/contato comercial dos criadores via RPC de campos permitidos.
+// O WhatsApp só é retornado quando há consentimento comercial explícito.
 export async function listPerfisPublicos() {
   const { data, error } = await supabase.rpc("listar_perfis_comerciais_publicos");
   if (error) throw error;

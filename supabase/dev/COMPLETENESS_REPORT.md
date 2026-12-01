@@ -2,7 +2,7 @@
 
 ## Estado
 
-**Revisão estática concluída na branch `dev-redesign-avespet`. Nenhum SQL executado.**
+**Revisão estática concluída na branch `dev-redesign-avespet`. Nenhum SQL executado ou banco consultado.**
 
 ## Classificação
 
@@ -12,38 +12,43 @@
 | 15 FKs internas | APROVADO | zero referências antecipadas |
 | 49 índices | APROVADO | todos após tabelas |
 | RLS 49/49 | APROVADO | flags presentes no script |
-| Auditoria individual 88 policies | APROVADO COM ATENÇÃO | expressões e destinatários documentados em POLICY_AUDIT.md |
-| Destinatários de policies | APROVADO | zero TO PUBLIC; roles explícitas |
-| Perfil público | APROVADO COM ATENÇÃO | perfil completo restrito; projeção sanitizada pública |
-| Tabela legada aves_perdidas | APROVADO | titular autenticado; sem anon |
-| Inserção pública de campanhas | ATENÇÃO | limites de campos, mas anti-abuso precisa validação |
-| JSON de anúncios públicos | ATENÇÃO | conferir conteúdo de data antes de Data API |
-| Policies administrativas | ATENÇÃO | confirmar papel admins versus master_admins |
+| 88 policies preservadas | APROVADO | mesmos nomes em relação ao baseline estático |
+| Privacidade de anuncios.data | APROVADO ESTATICAMENTE | SELECT anon direto revogado; RPC retorna allowlist de sete chaves |
+| Perfil público | APROVADO COM ATENÇÃO | RPC separada; WhatsApp somente com consentimento |
+| admins/master_admins | APROVADO PARA RLS | helper reconhece ambos; notificações legadas ainda podem ser admins-only |
+| Quatro identity columns | APROVADO ESTATICAMENTE | alinhadas às migrations de origem |
+| Seed IA | APROVADO COM RESSALVA | insere false em banco vazio; não altera linha preexistente |
+| Inserção pública de campanhas | ATENÇÃO | limites de campos, sem rate limit/CAPTCHA |
 | Owners/default ACLs/herança | BLOQUEADO | requer catálogos efetivos do banco |
 | Sequences identity | APROVADO ESTATICAMENTE | 4 identity e grants USAGE service_role |
-| Extensões | BLOQUEADO PARA FUNÇÕES/INFRA | não são instaladas pelos scripts centrais |
-| Duplicidade de reservas | ATENÇÃO | 2 tabelas e 7 índices repetidos; DDL semanticamente equivalente, 02 redundante |
-| 14 tabelas sem policies | APROVADO COM ATENÇÃO | RLS ON, sem anon/auth; grants internos pontuais |
-| 47 SECURITY DEFINER/14 triggers | BLOQUEADO | auditoria própria ainda necessária |
+| Extensões e funções/triggers | BLOQUEADO | auditoria e instalação separadas |
 | Teste banco vazio/JWT/advisors | BLOQUEADO | nenhum SQL ou teste de banco executado |
 
-## Correções feitas nesta revisão
+## Evidências de preservação
 
-- Restringidas policies de perfil completo e tabela legada de aves perdidas.
-- Convertidas policies de proprietário/admin de `TO PUBLIC` para `TO authenticated`; policies realmente públicas explicitam anon/authenticated.
-- Recalculados GRANTs por papel e operação.
-- Acesso às 14 tabelas internas fechado por padrão, com privilégios service_role pontuais conforme uso localizado.
-- Quatro colunas bigint receberam identity e grants de sequence.
-- Seed idempotente de configuração IA incluído com liberação temporária false.
-- Criado `POLICY_AUDIT.md` com as 88 policies e matriz 49 tabelas.
+- Comparação do baseline `210f19228121d9a1cc885eb842966eb9133f9ef1` com o HEAD: 49 tabelas antes/depois, nenhum nome removido; 88 policies antes/depois, nenhum nome removido.
+- A policy de leitura pública direta de anúncios continua presente com `USING(false)`; a leitura pública foi transferida para RPC allowlist e o frontend foi atualizado para usar a RPC.
+- A consulta pública de perfil foi transferida para RPC com campos explícitos. O fallback para telefone pessoal legado foi removido intencionalmente; WhatsApp comercial depende de consentimento.
+- Nenhuma função, tabela ou policy foi apagada nesta revisão final. As mudanças de comportamento descritas são restrições de privacidade e autorização, com caminho público alternativo.
+- Não houve teste funcional executado, então compatibilidade de ponta a ponta ainda precisa de testes no ambiente isolado após autorização futura.
+
+## Correções de segurança já presentes na branch
+
+- Policies administrativas comuns passaram a usar `is_admin_or_master()`.
+- A RPC pública de anúncios retorna apenas sete campos allowlist.
+- A RPC de perfil público só retorna WhatsApp comercial com consentimento.
+- As quatro colunas bigint foram alinhadas às migrations identity.
+- O seed de IA é idempotente e preserva configuração existente.
 
 ## Pendências críticas
 
-1. Owners, default ACLs, memberships e herança só podem ser confirmados consultando catálogos no banco DEV — ainda não autorizado.
-2. Funções SECURITY DEFINER e triggers precisam revisão separada.
-3. Extensões/infra e seed Vault do reengajamento permanecem adiados.
-4. Não executar `02_reservas_aves_e_pagamentos.sql` após `01_schema_base.sql`.
+1. Owners, default ACLs, memberships e herança só podem ser confirmados consultando catálogos do banco DEV — não autorizado.
+2. Revisar funções SECURITY DEFINER/triggers e quatro novas RPCs/helpers.
+3. Implementar proteção antiabuso no formulário de campanhas antes de exposição ampla.
+4. Validar os objetos de Storage referidos por `foto`.
+5. Testar com JWT anon, titular, outro criador, admin e Master em ambiente isolado, após autorização separada.
+6. Não executar `02_reservas_aves_e_pagamentos.sql` após `01_schema_base.sql`.
 
 ## Preservação
 
-Nenhum SQL executado. Nenhum projeto Supabase criado ou alterado. Nenhuma variável Vercel, deploy, merge, main ou produção modificada. Nenhum dado de negócio acessado.
+Nenhum SQL executado. Nenhum projeto Supabase consultado ou alterado. Nenhuma variável Vercel, deploy, merge, main ou produção modificada.

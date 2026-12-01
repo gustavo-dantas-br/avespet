@@ -1,41 +1,41 @@
 # Inventário estrutural — Avespet
 
 **Branch:** `dev-redesign-avespet`  
-**Projeto-alvo futuro:** `avespet-dev` (`tmwzpwcrcnmmfpocoaqt`). Nenhuma execução SQL está autorizada por este inventário.  
-**Fonte:** snapshot estrutural e revisão estática de repositório; nenhum dado de negócio foi consultado/exportado.
+**Fonte:** schema e código versionados; nenhuma consulta ao Supabase nesta conferência.  
+**Execução SQL:** não autorizada.
 
-## Contagens verificadas
+## Contagens
 
 - 49 tabelas públicas, nomes únicos.
 - 49 índices explícitos, todos depois das tabelas.
-- 15 FKs internas ao schema public; nenhuma referência antecipada e nenhum ciclo identificado.
-- 88 policies, todas auditadas individualmente em [POLICY_AUDIT.md](./POLICY_AUDIT.md).
-- RLS habilitado nas 49/49 tabelas.
-- Zero policy com destinatário pseudo-role `PUBLIC`; os papéis são explícitos.
-- 14 tabelas sem policies; permanecem fechadas a anon/authenticated.
-- Quatro colunas ID corrigidas para identity e quatro sequences com USAGE concedido apenas a service_role.
-- 63 funções (47 SECURITY DEFINER) e 14 triggers inventariados em arquivo separado, fora da primeira etapa.
+- 15 FKs internas ao schema public; nenhuma referência antecipada.
+- 88 policies preservadas e auditadas individualmente.
+- RLS habilitado em 49/49 tabelas.
+- Nenhuma policy usa pseudo-role `PUBLIC`.
+- 14 tabelas sem policies permanecem fechadas para anon/authenticated.
+- Quatro identity columns alinhadas às migrations.
+- 63 funções e 14 triggers inventariados em `04_functions_triggers.sql`; mais quatro helpers/RPCs SECURITY DEFINER definidos em `03_security_rls.sql`.
 
-## Matriz de acesso
+## Matriz e privacidade
 
-A matriz completa por tabela, papel e operação está em [POLICY_AUDIT.md](./POLICY_AUDIT.md). Resumo: anon tem SELECT em anúncios aprovados, artigos publicados, pacotes publicados, stories publicados e projeção comercial sanitizada; anon tem INSERT apenas no formulário de solicitação de campanha. authenticated tem as permissões de proprietário/admin previstas pelas policies. service_role recebe privilégios específicos nas tabelas internas, não um GRANT ALL genérico.
+A matriz completa está em [POLICY_AUDIT.md](./POLICY_AUDIT.md). A vitrine de anúncios não lê `anuncios.data` diretamente: a RPC allowlist retorna sete campos e o SELECT anon na tabela está revogado. O perfil comercial é projetado por RPC; WhatsApp depende de consentimento.
 
-## RLS e tabelas sem policies
+## Papéis
 
-Todas as 49 tabelas ficam com RLS. As 14 sem policies são tabelas internas/operacionais e não recebem GRANT para anon ou authenticated. Acesso de backend é concedido somente onde o código/migrations indicam uso. `platform_feature_rollout` não tem uso encontrado e fica sem grants.
+`is_admin_or_master()` reconhece identidades em `admins` ou `master_admins` nas policies comuns. A UI Master valida sua autorização por Edge Function. Triggers de notificação legados ainda podem direcionar alertas somente a `admins`.
 
-## Owners, ACLs e roles
+## Sequences
 
-Os arquivos não definem owners nem ALTER DEFAULT PRIVILEGES. O owner será o papel executor do DDL; privilégios padrão e memberships/herança de roles dependem dos catálogos do banco e permanecem bloqueadores para uma futura execução. Ver [POLICY_AUDIT.md](./POLICY_AUDIT.md).
+Identity columns: `email_reengagement_delivery.id`, `master_audit_log.id`, `master_support_events.id`, `campaign_order_events.id`. As quatro migrations de origem também usam GENERATED ALWAYS AS IDENTITY. O schema-base anterior tinha bigint NOT NULL sem default/identity. Grants USAGE são restritos a service_role.
 
-## Sequences e extensões
+## IA
 
-Identity columns: `email_reengagement_delivery.id`, `master_audit_log.id`, `master_support_events.id`, `campaign_order_events.id`. Não há SERIAL ou CREATE SEQUENCE explícito. Nenhum CREATE EXTENSION está nos scripts centrais. pgcrypto/Vault/net/pg_cron/storage são dependências de funções e infraestrutura adiadas.
+Seed: `INSERT ... ON CONFLICT (id) DO NOTHING`. Banco vazio cria singleton com `liberacao_temporaria=false`; linha existente é preservada, inclusive se já estiver liberada.
 
 ## Reservas
 
-`reservas_aves` e `reserva_pagamentos` aparecem em `01_schema_base.sql` e também em `02_reservas_aves_e_pagamentos.sql`, com duplicidade textual; as diferenças observadas são aliases de tipo equivalentes (`timestamptz`/`timestamp with time zone`), qualificação `public` e formatação. As 7 definições de índice do arquivo 02 já existem no 01. Não foi identificada divergência semântica no DDL das duas tabelas. Executar somente o schema-base; o arquivo 02 é referência complementar, não uma segunda etapa.
+`reservas_aves` e `reserva_pagamentos` aparecem em 01 e 02; as definições e sete índices são duplicados. Executar somente o schema-base.
 
 ## Limites
 
-DDL, ACLs e policies foram avaliados estaticamente. Não houve execução em banco vazio, teste JWT, advisor, consulta a owners/default ACLs ou validação Data API. Não declarar pacote pronto para aplicação até resolver os bloqueadores do relatório de auditoria.
+Não houve execução em banco vazio, teste JWT, advisor, consulta a owners/default ACLs, validação Data API ou teste de Storage. O formulário anônimo de campanhas não tem rate limit/CAPTCHA identificado. Não declarar pacote pronto para aplicação.
