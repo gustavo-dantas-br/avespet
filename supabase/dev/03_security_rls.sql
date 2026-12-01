@@ -58,17 +58,17 @@ ALTER TABLE public.reserva_pagamentos ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.campaign_order_events ENABLE ROW LEVEL SECURITY;
 
 -- Policies (88 definições originais)
-CREATE POLICY "admin atualiza status dos achados" ON public.achados_anilha AS PERMISSIVE FOR UPDATE TO public
+CREATE POLICY "admin atualiza status dos achados" ON public.achados_anilha AS PERMISSIVE FOR UPDATE TO authenticated
 USING ((EXISTS ( SELECT 1
    FROM admins
   WHERE (admins.user_id = auth.uid()))));
 
-CREATE POLICY "admin ve os achados" ON public.achados_anilha AS PERMISSIVE FOR SELECT TO public
+CREATE POLICY "admin ve os achados" ON public.achados_anilha AS PERMISSIVE FOR SELECT TO authenticated
 USING ((EXISTS ( SELECT 1
    FROM admins
   WHERE (admins.user_id = auth.uid()))));
 
-CREATE POLICY "admin ve a propria linha" ON public.admins AS PERMISSIVE FOR SELECT TO public
+CREATE POLICY "admin ve a propria linha" ON public.admins AS PERMISSIVE FOR SELECT TO authenticated
 USING ((auth.uid() = user_id));
 
 CREATE POLICY agenda_tarefas_delete_owner ON public.agenda_tarefas AS PERMISSIVE FOR DELETE TO authenticated
@@ -84,7 +84,7 @@ CREATE POLICY agenda_tarefas_update_owner ON public.agenda_tarefas AS PERMISSIVE
 USING ((( SELECT auth.uid() AS uid) = user_id))
 WITH CHECK ((( SELECT auth.uid() AS uid) = user_id));
 
-CREATE POLICY "admin aprova ou rejeita qualquer anuncio" ON public.anuncios AS PERMISSIVE FOR UPDATE TO public
+CREATE POLICY "admin aprova ou rejeita qualquer anuncio" ON public.anuncios AS PERMISSIVE FOR UPDATE TO authenticated
 USING ((EXISTS ( SELECT 1
    FROM admins
   WHERE (admins.user_id = auth.uid()))))
@@ -92,7 +92,7 @@ WITH CHECK ((EXISTS ( SELECT 1
    FROM admins
   WHERE (admins.user_id = auth.uid()))));
 
-CREATE POLICY "admin ve todos os anuncios" ON public.anuncios AS PERMISSIVE FOR SELECT TO public
+CREATE POLICY "admin ve todos os anuncios" ON public.anuncios AS PERMISSIVE FOR SELECT TO authenticated
 USING ((EXISTS ( SELECT 1
    FROM admins
   WHERE (admins.user_id = auth.uid()))));
@@ -100,7 +100,7 @@ USING ((EXISTS ( SELECT 1
 CREATE POLICY "qualquer um pode ver anuncios aprovados" ON public.anuncios AS PERMISSIVE FOR SELECT TO public
 USING (((ativo = true) AND (status = 'aprovado'::text)));
 
-CREATE POLICY "usuario gerencia seus proprios anuncios" ON public.anuncios AS PERMISSIVE FOR ALL TO public
+CREATE POLICY "usuario gerencia seus proprios anuncios" ON public.anuncios AS PERMISSIVE FOR ALL TO authenticated
 USING ((auth.uid() = user_id))
 WITH CHECK ((auth.uid() = user_id));
 
@@ -127,7 +127,7 @@ WITH CHECK (((( SELECT auth.uid() AS uid) IS NOT NULL) AND (( SELECT auth.uid() 
 CREATE POLICY "usuario consulta seus proprios anuncios de aves perdidas" ON public.anuncios_aves_perdidas AS PERMISSIVE FOR SELECT TO authenticated
 USING (((( SELECT auth.uid() AS uid) IS NOT NULL) AND (( SELECT auth.uid() AS uid) = user_id)));
 
-CREATE POLICY "admin escreve artigos" ON public.artigos AS PERMISSIVE FOR ALL TO public
+CREATE POLICY "admin escreve artigos" ON public.artigos AS PERMISSIVE FOR ALL TO authenticated
 USING ((EXISTS ( SELECT 1
    FROM admins
   WHERE (admins.user_id = auth.uid()))))
@@ -135,7 +135,7 @@ WITH CHECK ((EXISTS ( SELECT 1
    FROM admins
   WHERE (admins.user_id = auth.uid()))));
 
-CREATE POLICY "admin le todos os artigos" ON public.artigos AS PERMISSIVE FOR SELECT TO public
+CREATE POLICY "admin le todos os artigos" ON public.artigos AS PERMISSIVE FOR SELECT TO authenticated
 USING ((EXISTS ( SELECT 1
    FROM admins
   WHERE (admins.user_id = auth.uid()))));
@@ -174,94 +174,94 @@ USING ((EXISTS ( SELECT 1
    FROM admins
   WHERE (admins.user_id = ( SELECT auth.uid() AS uid)))));
 
-CREATE POLICY "usuario atualiza suas proprias aves" ON public.aves AS PERMISSIVE FOR UPDATE TO public
+CREATE POLICY "usuario atualiza suas proprias aves" ON public.aves AS PERMISSIVE FOR UPDATE TO authenticated
 USING ((auth.uid() = user_id));
 
-CREATE POLICY "usuario insere suas proprias aves" ON public.aves AS PERMISSIVE FOR INSERT TO public
+CREATE POLICY "usuario insere suas proprias aves" ON public.aves AS PERMISSIVE FOR INSERT TO authenticated
 WITH CHECK ((auth.uid() = user_id));
 
-CREATE POLICY "usuario remove suas proprias aves" ON public.aves AS PERMISSIVE FOR DELETE TO public
+CREATE POLICY "usuario remove suas proprias aves" ON public.aves AS PERMISSIVE FOR DELETE TO authenticated
 USING ((auth.uid() = user_id));
 
-CREATE POLICY "usuario ve suas proprias aves" ON public.aves AS PERMISSIVE FOR SELECT TO public
+CREATE POLICY "usuario ve suas proprias aves" ON public.aves AS PERMISSIVE FOR SELECT TO authenticated
 USING ((auth.uid() = user_id));
 
-CREATE POLICY "Permitir inserção de aves perdidas" ON public.aves_perdidas AS PERMISSIVE FOR INSERT TO public
-WITH CHECK (true);
+CREATE POLICY "Permitir inserção de aves perdidas" ON public.aves_perdidas AS PERMISSIVE FOR INSERT TO authenticated
+WITH CHECK ((auth.uid() IS NOT NULL) AND (auth.uid() = user_id));
 
-CREATE POLICY "Permitir leitura pública de aves perdidas" ON public.aves_perdidas AS PERMISSIVE FOR SELECT TO public
-USING (true);
+CREATE POLICY "Permitir leitura pública de aves perdidas" ON public.aves_perdidas AS PERMISSIVE FOR SELECT TO authenticated
+USING (auth.uid() = user_id);
 
 CREATE POLICY "catalogo publicado somente leitura" ON public.campaign_packages AS PERMISSIVE FOR SELECT TO anon, authenticated
 USING (is_published);
 
-CREATE POLICY "usuario atualiza seus proprios clientes" ON public.clientes AS PERMISSIVE FOR UPDATE TO public
+CREATE POLICY "usuario atualiza seus proprios clientes" ON public.clientes AS PERMISSIVE FOR UPDATE TO authenticated
 USING ((auth.uid() = user_id));
 
-CREATE POLICY "usuario insere seus proprios clientes" ON public.clientes AS PERMISSIVE FOR INSERT TO public
+CREATE POLICY "usuario insere seus proprios clientes" ON public.clientes AS PERMISSIVE FOR INSERT TO authenticated
 WITH CHECK ((auth.uid() = user_id));
 
-CREATE POLICY "usuario remove seus proprios clientes" ON public.clientes AS PERMISSIVE FOR DELETE TO public
+CREATE POLICY "usuario remove seus proprios clientes" ON public.clientes AS PERMISSIVE FOR DELETE TO authenticated
 USING ((auth.uid() = user_id));
 
-CREATE POLICY "usuario ve seus proprios clientes" ON public.clientes AS PERMISSIVE FOR SELECT TO public
+CREATE POLICY "usuario ve seus proprios clientes" ON public.clientes AS PERMISSIVE FOR SELECT TO authenticated
 USING ((auth.uid() = user_id));
 
-CREATE POLICY "criador consulta propria assinatura" ON public.creator_subscriptions AS PERMISSIVE FOR SELECT TO public
+CREATE POLICY "criador consulta propria assinatura" ON public.creator_subscriptions AS PERMISSIVE FOR SELECT TO authenticated
 USING ((auth.uid() = user_id));
 
-CREATE POLICY "usuario atualiza suas proprias despesas" ON public.despesas AS PERMISSIVE FOR UPDATE TO public
+CREATE POLICY "usuario atualiza suas proprias despesas" ON public.despesas AS PERMISSIVE FOR UPDATE TO authenticated
 USING ((auth.uid() = user_id));
 
-CREATE POLICY "usuario insere suas proprias despesas" ON public.despesas AS PERMISSIVE FOR INSERT TO public
+CREATE POLICY "usuario insere suas proprias despesas" ON public.despesas AS PERMISSIVE FOR INSERT TO authenticated
 WITH CHECK ((auth.uid() = user_id));
 
-CREATE POLICY "usuario remove suas proprias despesas" ON public.despesas AS PERMISSIVE FOR DELETE TO public
+CREATE POLICY "usuario remove suas proprias despesas" ON public.despesas AS PERMISSIVE FOR DELETE TO authenticated
 USING ((auth.uid() = user_id));
 
-CREATE POLICY "usuario ve suas proprias despesas" ON public.despesas AS PERMISSIVE FOR SELECT TO public
+CREATE POLICY "usuario ve suas proprias despesas" ON public.despesas AS PERMISSIVE FOR SELECT TO authenticated
 USING ((auth.uid() = user_id));
 
 CREATE POLICY email_news_preferences_own_select ON public.email_news_preferences AS PERMISSIVE FOR SELECT TO authenticated
 USING ((( SELECT auth.uid() AS uid) = user_id));
 
-CREATE POLICY "usuario atualiza seus proprios fornecedores" ON public.fornecedores AS PERMISSIVE FOR UPDATE TO public
+CREATE POLICY "usuario atualiza seus proprios fornecedores" ON public.fornecedores AS PERMISSIVE FOR UPDATE TO authenticated
 USING ((auth.uid() = user_id));
 
-CREATE POLICY "usuario insere seus proprios fornecedores" ON public.fornecedores AS PERMISSIVE FOR INSERT TO public
+CREATE POLICY "usuario insere seus proprios fornecedores" ON public.fornecedores AS PERMISSIVE FOR INSERT TO authenticated
 WITH CHECK ((auth.uid() = user_id));
 
-CREATE POLICY "usuario remove seus proprios fornecedores" ON public.fornecedores AS PERMISSIVE FOR DELETE TO public
+CREATE POLICY "usuario remove seus proprios fornecedores" ON public.fornecedores AS PERMISSIVE FOR DELETE TO authenticated
 USING ((auth.uid() = user_id));
 
-CREATE POLICY "usuario ve seus proprios fornecedores" ON public.fornecedores AS PERMISSIVE FOR SELECT TO public
+CREATE POLICY "usuario ve seus proprios fornecedores" ON public.fornecedores AS PERMISSIVE FOR SELECT TO authenticated
 USING ((auth.uid() = user_id));
 
-CREATE POLICY "usuario atualiza suas proprias indicacoes" ON public.indicacoes AS PERMISSIVE FOR UPDATE TO public
+CREATE POLICY "usuario atualiza suas proprias indicacoes" ON public.indicacoes AS PERMISSIVE FOR UPDATE TO authenticated
 USING ((auth.uid() = user_id));
 
-CREATE POLICY "usuario insere suas proprias indicacoes" ON public.indicacoes AS PERMISSIVE FOR INSERT TO public
+CREATE POLICY "usuario insere suas proprias indicacoes" ON public.indicacoes AS PERMISSIVE FOR INSERT TO authenticated
 WITH CHECK ((auth.uid() = user_id));
 
-CREATE POLICY "usuario remove suas proprias indicacoes" ON public.indicacoes AS PERMISSIVE FOR DELETE TO public
+CREATE POLICY "usuario remove suas proprias indicacoes" ON public.indicacoes AS PERMISSIVE FOR DELETE TO authenticated
 USING ((auth.uid() = user_id));
 
-CREATE POLICY "usuario ve suas proprias indicacoes" ON public.indicacoes AS PERMISSIVE FOR SELECT TO public
+CREATE POLICY "usuario ve suas proprias indicacoes" ON public.indicacoes AS PERMISSIVE FOR SELECT TO authenticated
 USING ((auth.uid() = user_id));
 
 CREATE POLICY "master consulta sua propria permissao" ON public.master_admins AS PERMISSIVE FOR SELECT TO authenticated
 USING ((user_id = ( SELECT auth.uid() AS uid)));
 
-CREATE POLICY "usuario atualiza suas proprias mutacoes" ON public.mutacoes AS PERMISSIVE FOR UPDATE TO public
+CREATE POLICY "usuario atualiza suas proprias mutacoes" ON public.mutacoes AS PERMISSIVE FOR UPDATE TO authenticated
 USING ((auth.uid() = user_id));
 
-CREATE POLICY "usuario insere suas proprias mutacoes" ON public.mutacoes AS PERMISSIVE FOR INSERT TO public
+CREATE POLICY "usuario insere suas proprias mutacoes" ON public.mutacoes AS PERMISSIVE FOR INSERT TO authenticated
 WITH CHECK ((auth.uid() = user_id));
 
-CREATE POLICY "usuario remove suas proprias mutacoes" ON public.mutacoes AS PERMISSIVE FOR DELETE TO public
+CREATE POLICY "usuario remove suas proprias mutacoes" ON public.mutacoes AS PERMISSIVE FOR DELETE TO authenticated
 USING ((auth.uid() = user_id));
 
-CREATE POLICY "usuario ve suas proprias mutacoes" ON public.mutacoes AS PERMISSIVE FOR SELECT TO public
+CREATE POLICY "usuario ve suas proprias mutacoes" ON public.mutacoes AS PERMISSIVE FOR SELECT TO authenticated
 USING ((auth.uid() = user_id));
 
 CREATE POLICY notificacoes_select_proprias ON public.notificacoes AS PERMISSIVE FOR SELECT TO authenticated
@@ -283,20 +283,20 @@ WITH CHECK (((user_id = ( SELECT auth.uid() AS uid)) AND ((audience = 'cliente':
    FROM master_admins m
   WHERE (m.user_id = ( SELECT auth.uid() AS uid)))))))));
 
-CREATE POLICY "usuario gerencia seus proprios registros de perdida" ON public.perdidas AS PERMISSIVE FOR ALL TO public
+CREATE POLICY "usuario gerencia seus proprios registros de perdida" ON public.perdidas AS PERMISSIVE FOR ALL TO authenticated
 USING ((auth.uid() = user_id))
 WITH CHECK ((auth.uid() = user_id));
 
-CREATE POLICY "qualquer um pode ver o perfil publico" ON public.perfil_criador AS PERMISSIVE FOR SELECT TO public
-USING (true);
+CREATE POLICY "qualquer um pode ver o perfil publico" ON public.perfil_criador AS PERMISSIVE FOR SELECT TO authenticated
+USING ((auth.uid() = user_id) OR EXISTS (SELECT 1 FROM admins a WHERE a.user_id = auth.uid()) OR EXISTS (SELECT 1 FROM master_admins m WHERE m.user_id = auth.uid()));
 
-CREATE POLICY "usuario atualiza seu proprio perfil" ON public.perfil_criador AS PERMISSIVE FOR UPDATE TO public
+CREATE POLICY "usuario atualiza seu proprio perfil" ON public.perfil_criador AS PERMISSIVE FOR UPDATE TO authenticated
 USING ((auth.uid() = user_id));
 
-CREATE POLICY "usuario insere seu proprio perfil" ON public.perfil_criador AS PERMISSIVE FOR INSERT TO public
+CREATE POLICY "usuario insere seu proprio perfil" ON public.perfil_criador AS PERMISSIVE FOR INSERT TO authenticated
 WITH CHECK ((auth.uid() = user_id));
 
-CREATE POLICY "usuario ve seu proprio perfil" ON public.perfil_criador AS PERMISSIVE FOR SELECT TO public
+CREATE POLICY "usuario ve seu proprio perfil" ON public.perfil_criador AS PERMISSIVE FOR SELECT TO authenticated
 USING ((auth.uid() = user_id));
 
 CREATE POLICY "admin consulta dados privados" ON public.perfil_criador_privado AS PERMISSIVE FOR SELECT TO authenticated
@@ -319,22 +319,22 @@ USING ((EXISTS ( SELECT 1
    FROM anuncios a
   WHERE ((a.user_id = perfis_comerciais_publicos.user_id) AND (a.ativo = true) AND (a.status = 'aprovado'::text)))));
 
-CREATE POLICY "criador consulta proprios pagamentos" ON public.platform_payment_records AS PERMISSIVE FOR SELECT TO public
+CREATE POLICY "criador consulta proprios pagamentos" ON public.platform_payment_records AS PERMISSIVE FOR SELECT TO authenticated
 USING ((auth.uid() = user_id));
 
 CREATE POLICY "planos ativos visiveis" ON public.platform_plans AS PERMISSIVE FOR SELECT TO authenticated
 USING ((is_active = true));
 
-CREATE POLICY "usuario atualiza suas proprias posturas" ON public.posturas AS PERMISSIVE FOR UPDATE TO public
+CREATE POLICY "usuario atualiza suas proprias posturas" ON public.posturas AS PERMISSIVE FOR UPDATE TO authenticated
 USING ((auth.uid() = user_id));
 
-CREATE POLICY "usuario insere suas proprias posturas" ON public.posturas AS PERMISSIVE FOR INSERT TO public
+CREATE POLICY "usuario insere suas proprias posturas" ON public.posturas AS PERMISSIVE FOR INSERT TO authenticated
 WITH CHECK ((auth.uid() = user_id));
 
-CREATE POLICY "usuario remove suas proprias posturas" ON public.posturas AS PERMISSIVE FOR DELETE TO public
+CREATE POLICY "usuario remove suas proprias posturas" ON public.posturas AS PERMISSIVE FOR DELETE TO authenticated
 USING ((auth.uid() = user_id));
 
-CREATE POLICY "usuario ve suas proprias posturas" ON public.posturas AS PERMISSIVE FOR SELECT TO public
+CREATE POLICY "usuario ve suas proprias posturas" ON public.posturas AS PERMISSIVE FOR SELECT TO authenticated
 USING ((auth.uid() = user_id));
 
 CREATE POLICY "Users can read own push subscriptions" ON public.push_subscriptions AS PERMISSIVE FOR SELECT TO authenticated
@@ -412,7 +412,7 @@ USING (((user_id = ( SELECT auth.uid() AS uid)) OR (EXISTS ( SELECT 1
    FROM master_admins m
   WHERE (m.user_id = ( SELECT auth.uid() AS uid))))));
 
-CREATE POLICY "admin le as visitas" ON public.visitas_diarias AS PERMISSIVE FOR SELECT TO public
+CREATE POLICY "admin le as visitas" ON public.visitas_diarias AS PERMISSIVE FOR SELECT TO authenticated
 USING ((EXISTS ( SELECT 1
    FROM admins
   WHERE (admins.user_id = auth.uid()))));
