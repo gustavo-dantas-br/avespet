@@ -1,5 +1,6 @@
 import React from "react";
 import { Link } from "../roteador";
+import { useSEO } from "../seo";
 import ReencontrosHome from "./ReencontrosHome";
 
 const FOTOS = {
@@ -9,55 +10,69 @@ const FOTOS = {
 };
 
 const GALERIA_PSITACIDEOS = [
-  { nome: "Ring Neck", detalhe: "Verde e tons naturais", foto: FOTOS.ringneck, alt: "Ring Neck verde em fotografia de alta definição" },
-  { nome: "Calopsita", detalhe: "Lutino e cara-branca", foto: FOTOS.calopsita, alt: "Calopsita clara com bochechas alaranjadas" },
-  { nome: "Agapórnis", detalhe: "Cores vibrantes", foto: "https://images.unsplash.com/photo-1518001589401-1743b61d1def?auto=format&fit=crop&w=1400&q=90", alt: "Casal de agapórnis coloridos em um galho" },
-  { nome: "Periquito-australiano", detalhe: "Azul, verde e amarelo", foto: "https://images.pexels.com/photos/12565371/pexels-photo-12565371.jpeg?auto=compress&cs=tinysrgb&w=1400", alt: "Periquito australiano verde e amarelo" },
-  { nome: "Arara", detalhe: "Azul e amarelo", foto: FOTOS.arara, alt: "Arara azul e amarela em ambiente natural" },
-  { nome: "Jandaia / Conure", detalhe: "Amarelo, laranja e verde", foto: "https://images.pexels.com/photos/32923339/pexels-photo-32923339.jpeg?auto=compress&cs=tinysrgb&w=1400", alt: "Jandaia do sol colorida em galho" },
+  { nome: "Ring Neck", detalhe: "Cores e personalidade", foto: FOTOS.ringneck, alt: "Ring Neck verde em um galho" },
+  { nome: "Calopsita", detalhe: "Companhia e encanto", foto: FOTOS.calopsita, alt: "Calopsita em destaque" },
+  { nome: "Agapórnis", detalhe: "Pequenos e vibrantes", foto: "https://images.unsplash.com/photo-1518001589401-1743b61d1def?auto=format&fit=crop&w=1400&q=90", alt: "Agapórnis coloridos em um galho" },
+  { nome: "Periquito-australiano", detalhe: "Uma variedade de cores", foto: "https://images.pexels.com/photos/12565371/pexels-photo-12565371.jpeg?auto=compress&cs=tinysrgb&w=1400", alt: "Periquito australiano verde e amarelo" },
+  { nome: "Arara", detalhe: "Beleza em grande escala", foto: FOTOS.arara, alt: "Arara azul e amarela" },
+  { nome: "Jandaia", detalhe: "Energia e cores intensas", foto: "https://images.pexels.com/photos/32923339/pexels-photo-32923339.jpeg?auto=compress&cs=tinysrgb&w=1400", alt: "Jandaia do sol colorida" },
 ];
 
 const verde = "#174B3B";
+const verdeEscuro = "#123A2E";
 const verdeClaro = "#E8F1E9";
 const tinta = "#1D2B25";
 const texto = "#63736A";
+const borda = "#E1E9E2";
 
-function Tag({ children }) {
-  return <span className="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold" style={{ background: verdeClaro, color: verde }}>{children}</span>;
+function Tag({ children, escura = false }) {
+  return <span className="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold" style={{ background: escura ? "rgba(255,255,255,.12)" : verdeClaro, color: escura ? "#DCEBDD" : verde }}>{children}</span>;
 }
 
-function TituloSecao({ etiqueta, titulo, descricao, claro = false }) {
+function TituloSecao({ etiqueta, titulo, descricao, claro = false, centralizado = false }) {
   return (
-    <div className="max-w-2xl mb-8">
-      {etiqueta && <div className="mb-3"><Tag>{etiqueta}</Tag></div>}
-      <h2 className="text-3xl md:text-4xl font-bold tracking-tight" style={{ color: claro ? "#F4F7F2" : tinta, fontFamily: "'Fraunces', Georgia, serif", lineHeight: 1.12 }}>{titulo}</h2>
+    <div className={"mb-8 max-w-2xl " + (centralizado ? "mx-auto text-center" : "")}>
+      {etiqueta && <div className="mb-3"><Tag escura={claro}>{etiqueta}</Tag></div>}
+      <h2 className="text-3xl font-bold tracking-tight md:text-4xl" style={{ color: claro ? "#F4F7F2" : tinta, fontFamily: "'Fraunces', Georgia, serif", lineHeight: 1.12 }}>{titulo}</h2>
       {descricao && <p className="mt-3 text-base leading-7" style={{ color: claro ? "#C4D5CA" : texto }}>{descricao}</p>}
     </div>
   );
 }
 
-function Acao({ children, onClick, href, secundaria = false }) {
-  const style = secundaria
-    ? { background: "#FFFFFF", color: verde, border: "1px solid #D7E3D9" }
-    : { background: verde, color: "#FFFFFF", border: "1px solid " + verde };
-  const classes = "inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-semibold transition hover:-translate-y-0.5";
+function Acao({ children, onClick, href, secundaria = false, clara = false, larga = false }) {
+  const style = clara
+    ? { background: "#FFFFFF", color: verde, border: "1px solid #FFFFFF" }
+    : secundaria
+      ? { background: "transparent", color: verde, border: "1px solid #C9D9CC" }
+      : { background: verde, color: "#FFFFFF", border: "1px solid " + verde };
+  const classes = "inline-flex items-center justify-center rounded-xl px-5 py-3.5 text-sm font-semibold transition duration-200 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 " + (larga ? "w-full sm:w-auto" : "");
   if (href) return <Link para={href} className={classes} style={style}>{children}</Link>;
   return <button type="button" onClick={onClick} className={classes} style={style}>{children}</button>;
 }
 
-function CartaoServico({ foto, alt, etiqueta, titulo, descricao, href, acao }) {
+function CartaoServico({ foto, alt, etiqueta, titulo, descricao, href, acao, numero }) {
   return (
-    <article className="overflow-hidden rounded-2xl bg-white" style={{ border: "1px solid #E3EAE4", boxShadow: "0 12px 34px rgba(22,58,42,.06)" }}>
-      <div className="aspect-[16/10] overflow-hidden bg-slate-100">
-        <img src={foto} alt={alt} loading="lazy" className="h-full w-full object-cover transition duration-500 hover:scale-105" />
+    <article className="group overflow-hidden rounded-2xl bg-white transition duration-300 hover:-translate-y-1" style={{ border: "1px solid " + borda, boxShadow: "0 12px 34px rgba(22,58,42,.045)" }}>
+      <div className="relative aspect-[16/10] overflow-hidden bg-slate-100">
+        <img src={foto} alt={alt} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+        <span className="absolute left-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-white text-sm font-bold shadow-sm" style={{ color: verde }}>{numero}</span>
       </div>
       <div className="p-5 md:p-6">
         <div className="mb-3"><Tag>{etiqueta}</Tag></div>
         <h3 className="text-xl font-bold" style={{ color: tinta }}>{titulo}</h3>
         <p className="mt-2 min-h-[72px] text-sm leading-6" style={{ color: texto }}>{descricao}</p>
-        <Link para={href} className="mt-4 inline-flex items-center gap-2 text-sm font-bold" style={{ color: verde }}>{acao} <span aria-hidden="true">→</span></Link>
+        <Link para={href} className="mt-4 inline-flex items-center gap-2 text-sm font-bold focus-visible:outline focus-visible:outline-2" style={{ color: verde }}>{acao}<span aria-hidden="true">→</span></Link>
       </div>
     </article>
+  );
+}
+
+function Beneficio({ titulo, descricao, icone }) {
+  return (
+    <div className="flex gap-3 rounded-xl bg-white p-4" style={{ border: "1px solid " + borda }}>
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-sm font-bold" style={{ background: verdeClaro, color: verde }} aria-hidden="true">{icone}</span>
+      <div><h3 className="text-sm font-bold" style={{ color: tinta }}>{titulo}</h3><p className="mt-1 text-sm leading-5" style={{ color: texto }}>{descricao}</p></div>
+    </div>
   );
 }
 
@@ -66,6 +81,12 @@ export default function Inicio({ BuscaAnilha, VitrinePublica, GuiasEmDestaque, o
   const [galeriaPausada, setGaleriaPausada] = React.useState(false);
   const [interacaoGaleria, setInteracaoGaleria] = React.useState(false);
   const [movimentoReduzido, setMovimentoReduzido] = React.useState(false);
+
+  useSEO({
+    titulo: "Cuidado, reencontro e gestão para quem ama aves",
+    descricao: "Cadastre aves perdidas gratuitamente, consulte anilhas, encontre criadores e organize seu criatório. Conheça o Avespet.",
+    caminho: "/",
+  });
 
   React.useEffect(() => {
     const preferencia = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -78,99 +99,102 @@ export default function Inicio({ BuscaAnilha, VitrinePublica, GuiasEmDestaque, o
   React.useEffect(() => {
     const galeria = galeriaRef.current;
     if (!galeria || galeriaPausada || interacaoGaleria || movimentoReduzido) return undefined;
-
     const avancarGaleria = () => {
       const primeiroCartao = galeria.querySelector("article");
       if (!primeiroCartao) return;
-
       const distancia = primeiroCartao.getBoundingClientRect().width + 16;
       const chegouAoFim = galeria.scrollLeft + galeria.clientWidth >= galeria.scrollWidth - 8;
-
-      galeria.scrollTo({
-        left: chegouAoFim ? 0 : galeria.scrollLeft + distancia,
-        behavior: "smooth",
-      });
+      galeria.scrollTo({ left: chegouAoFim ? 0 : galeria.scrollLeft + distancia, behavior: "smooth" });
     };
-
-    const intervalo = window.setInterval(avancarGaleria, 6500);
+    const intervalo = window.setInterval(avancarGaleria, 7000);
     return () => window.clearInterval(intervalo);
   }, [galeriaPausada, interacaoGaleria, movimentoReduzido]);
 
-  const rolarGaleria = (distancia) => galeriaRef.current?.scrollBy({
-    left: distancia,
-    behavior: movimentoReduzido ? "auto" : "smooth",
-  });
-
-  const irPara = (id) => document.getElementById(id)?.scrollIntoView({
-    behavior: movimentoReduzido ? "auto" : "smooth",
-    block: "start",
-  });
+  const rolarGaleria = (distancia) => galeriaRef.current?.scrollBy({ left: distancia, behavior: movimentoReduzido ? "auto" : "smooth" });
+  const irPara = (id) => document.getElementById(id)?.scrollIntoView({ behavior: movimentoReduzido ? "auto" : "smooth", block: "start" });
 
   return (
-    <div className="pb-16" style={{ background: "#F5F7F3", color: tinta }}>
-      <section className="mx-auto grid max-w-7xl items-center gap-10 px-5 pb-14 pt-10 md:grid-cols-[1.02fr_.98fr] md:px-8 md:pb-20 md:pt-16">
-        <div>
-          <div className="mb-5 flex items-center gap-2"><span className="h-2 w-2 rounded-full" style={{ background: "#6EAA7C" }} /><span className="text-xs font-bold uppercase tracking-[.18em]" style={{ color: verde }}>Avespet • cuidado, conexão e gestão</span></div>
-          <h1 className="max-w-2xl text-4xl font-bold tracking-tight md:text-6xl" style={{ color: tinta, fontFamily: "'Fraunces', Georgia, serif", lineHeight: 1.04 }}>
-            Tudo para quem vive o <span style={{ color: verde }}>universo das aves.</span>
-          </h1>
-          <p className="mt-6 max-w-xl text-base leading-7 md:text-lg" style={{ color: texto }}>
-            Proteja sua ave, encontre aves perdidas, conheça criadores e organize seu criatório em um só lugar.
-          </p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Acao onClick={() => irPara("tutores")}>Sou tutor / apaixonado por aves</Acao>
-            <Acao secundaria onClick={() => irPara("criadores")}>Sou criador</Acao>
+    <div className="pb-12" style={{ background: "#F7F9F6", color: tinta }}>
+      <section className="relative overflow-hidden" style={{ background: "#F0F5EF" }}>
+        <div className="pointer-events-none absolute -right-24 -top-28 h-96 w-96 rounded-full" style={{ background: "rgba(126,170,132,.13)" }} />
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 py-12 md:grid-cols-[1.04fr_.96fr] md:px-8 md:py-20">
+          <div className="relative z-10">
+            <div className="mb-5 inline-flex items-center gap-2 rounded-full border px-3 py-2 text-xs font-bold tracking-wide" style={{ color: verde, background: "#FFFFFF", borderColor: "#DCE8DD" }}>
+              <span className="h-2 w-2 rounded-full" style={{ background: "#6EAA7C" }} />
+              CUIDADO • CONEXÃO • ORGANIZAÇÃO
+            </div>
+            <h1 className="max-w-2xl text-4xl font-bold tracking-tight md:text-6xl" style={{ color: tinta, fontFamily: "'Fraunces', Georgia, serif", lineHeight: 1.04 }}>
+              Uma plataforma para <span style={{ color: verde }}>cuidar, encontrar e criar</span> aves com mais organização.
+            </h1>
+            <p className="mt-6 max-w-xl text-base leading-7 md:text-lg" style={{ color: texto }}>
+              Do cuidado com sua companheira ao dia a dia do criatório: o Avespet conecta tutores, pessoas que encontram aves e criadores em um só lugar.
+            </p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <Acao onClick={() => irPara("tutores")}>Quero proteger minha ave</Acao>
+              <Acao secundaria onClick={() => irPara("criadores")}>Conhecer a área do criador</Acao>
+            </div>
+            <div className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium" style={{ color: "#53675A" }}>
+              <span>✓ Cadastro gratuito de ave perdida</span><span>✓ Consulta pública de anilhas</span><span>✓ Gestão para criadores</span>
+            </div>
           </div>
-          <div className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium" style={{ color: texto }}>
-            <span>✓ Cadastro gratuito</span><span>✓ Consulta pública de anilhas</span><span>✓ Ferramentas para criadores</span>
+
+          <div className="relative mx-auto w-full max-w-xl">
+            <div className="absolute -inset-3 rounded-[2rem] rotate-2" style={{ background: "#DCE9DC" }} />
+            <div className="relative overflow-hidden rounded-[1.7rem] bg-white p-3 shadow-xl" style={{ border: "1px solid #DCE7DE" }}>
+              <div className="mb-3 flex items-center justify-between gap-3 px-2 pt-1">
+                <div><div className="text-[11px] font-bold uppercase tracking-[.16em]" style={{ color: verde }}>Universo Avespet</div><div className="mt-1 text-lg font-bold" style={{ color: tinta }}>Aves que inspiram cuidado</div></div>
+                <div className="flex gap-2">
+                  <button type="button" aria-label="Ver aves anteriores" onClick={() => rolarGaleria(-290)} className="h-9 w-9 rounded-full border bg-white text-lg" style={{ borderColor: borda, color: verde }}>‹</button>
+                  <button type="button" aria-label="Ver próximas aves" onClick={() => rolarGaleria(290)} className="h-9 w-9 rounded-full border bg-white text-lg" style={{ borderColor: borda, color: verde }}>›</button>
+                </div>
+              </div>
+              <div
+                ref={galeriaRef}
+                onMouseEnter={() => setInteracaoGaleria(true)}
+                onMouseLeave={() => setInteracaoGaleria(false)}
+                onFocusCapture={() => setInteracaoGaleria(true)}
+                onBlurCapture={() => setInteracaoGaleria(false)}
+                onTouchStart={() => setInteracaoGaleria(true)}
+                onTouchEnd={() => setInteracaoGaleria(false)}
+                className="flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth pb-2"
+                style={{ scrollbarWidth: "thin" }}
+                aria-label="Galeria de aves" aria-live="off"
+              >
+                {GALERIA_PSITACIDEOS.map((ave, index) => (
+                  <article key={ave.nome} className="w-[88%] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[76%]">
+                    <div className="relative h-[300px] overflow-hidden bg-[#E8F1E9] sm:h-[360px]">
+                      <img src={ave.foto} alt={ave.alt} loading={index === 0 ? "eager" : "lazy"} fetchPriority={index === 0 ? "high" : "auto"} decoding="async" className="h-full w-full object-cover" />
+                      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-5 pb-5 pt-16">
+                        <div className="text-xl font-bold text-white">{ave.nome}</div><div className="mt-1 text-sm text-white/90">{ave.detalhe}</div>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+              <div className="flex items-center justify-between px-2 pb-1 pt-2">
+                <span className="text-xs" style={{ color: texto }}>Conheça a diversidade das aves</span>
+                <button type="button" onClick={() => setGaleriaPausada((pausada) => !pausada)} disabled={movimentoReduzido} aria-pressed={galeriaPausada} className="text-xs font-semibold underline disabled:opacity-50" style={{ color: verde }}>
+                  {movimentoReduzido ? "Movimento reduzido" : galeriaPausada ? "Retomar galeria" : "Pausar galeria"}
+                </button>
+              </div>
+            </div>
           </div>
         </div>
-        <div className="mx-auto w-full max-w-xl">
-          <div className="mb-4 flex items-center justify-between gap-3">
-            <div>
-              <div className="text-xs font-bold uppercase tracking-[.16em]" style={{ color: verde }}>Galeria Avespet</div>
-              <div className="mt-1 text-lg font-bold" style={{ color: tinta }}>A beleza dos psitacídeos</div>
-            </div>
-            <div className="flex flex-wrap items-center justify-end gap-2">
-              <button type="button" aria-label="Ver aves anteriores" onClick={() => rolarGaleria(-290)} className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-lg shadow-sm" style={{ border: "1px solid #DCE7DE", color: verde }}>‹</button>
-              <button type="button" aria-label="Ver próximas aves" onClick={() => rolarGaleria(290)} className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-lg shadow-sm" style={{ border: "1px solid #DCE7DE", color: verde }}>›</button>
-              <button
-                type="button"
-                onClick={() => setGaleriaPausada((pausada) => !pausada)}
-                disabled={movimentoReduzido}
-                aria-pressed={galeriaPausada}
-                className="rounded-full bg-white px-3 py-2 text-xs font-semibold shadow-sm disabled:cursor-not-allowed disabled:opacity-60"
-                style={{ border: "1px solid #DCE7DE", color: verde }}
-              >
-                {movimentoReduzido ? "Movimento reduzido" : galeriaPausada ? "Retomar" : "Pausar"}
-              </button>
-            </div>
+      </section>
+
+      <section className="px-5 py-12 md:px-8 md:py-16">
+        <div className="mx-auto max-w-7xl">
+          <TituloSecao etiqueta="Dois caminhos, uma comunidade" titulo="O que você veio fazer por aqui?" descricao="Encontre o caminho certo para sua relação com as aves: proteção e reencontro ou organização e evolução da criação." />
+          <div className="grid gap-5 md:grid-cols-2">
+            <button type="button" onClick={() => irPara("tutores")} className="group flex items-start gap-4 rounded-2xl bg-white p-6 text-left transition hover:-translate-y-1 md:p-8" style={{ border: "1px solid " + borda, boxShadow: "0 12px 32px rgba(22,58,42,.04)" }}>
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-xl" style={{ background: verdeClaro, color: verde }} aria-hidden="true">♡</span>
+              <span><span className="block text-xl font-bold" style={{ color: tinta }}>Sou tutor ou apaixonado por aves</span><span className="mt-2 block text-sm leading-6" style={{ color: texto }}>Cadastre sua ave, divulgue uma busca ou consulte a identificação de uma ave encontrada.</span><span className="mt-4 inline-flex text-sm font-bold" style={{ color: verde }}>Conhecer recursos para tutores →</span></span>
+            </button>
+            <button type="button" onClick={() => irPara("criadores")} className="group flex items-start gap-4 rounded-2xl bg-white p-6 text-left transition hover:-translate-y-1 md:p-8" style={{ border: "1px solid " + borda, boxShadow: "0 12px 32px rgba(22,58,42,.04)" }}>
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-xl" style={{ background: verdeClaro, color: verde }} aria-hidden="true">⌂</span>
+              <span><span className="block text-xl font-bold" style={{ color: tinta }}>Sou criador de aves</span><span className="mt-2 block text-sm leading-6" style={{ color: texto }}>Organize seu plantel, acompanhe a reprodução, registre informações e divulgue aves disponíveis.</span><span className="mt-4 inline-flex text-sm font-bold" style={{ color: verde }}>Conhecer recursos para criadores →</span></span>
+            </button>
           </div>
-          <div
-            ref={galeriaRef}
-            onMouseEnter={() => setInteracaoGaleria(true)}
-            onMouseLeave={() => setInteracaoGaleria(false)}
-            onFocusCapture={() => setInteracaoGaleria(true)}
-            onBlurCapture={() => setInteracaoGaleria(false)}
-            onTouchStart={() => setInteracaoGaleria(true)}
-            onTouchEnd={() => setInteracaoGaleria(false)}
-            className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-4"
-            style={{ scrollbarWidth: "thin" }}
-            aria-label="Galeria de psitacídeos" aria-live="off"
-          >
-            {GALERIA_PSITACIDEOS.map((ave, index) => (
-              <article key={ave.nome} className="w-[78%] shrink-0 snap-start overflow-hidden rounded-[1.6rem] bg-white shadow-lg sm:w-[62%] md:w-[72%]" style={{ border: "1px solid #E3EAE4" }}>
-                <div className="relative h-[330px] overflow-hidden bg-[#E8F1E9]">
-                  <img src={ave.foto} alt={ave.alt} loading={index === 0 ? "eager" : "lazy"} fetchPriority={index === 0 ? "high" : "auto"} className="h-full w-full object-cover" />
-                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/65 to-transparent px-5 pb-5 pt-14">
-                    <div className="text-xl font-bold text-white">{ave.nome}</div>
-                    <div className="mt-1 text-sm text-white/90">{ave.detalhe}</div>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
-          <p className="mt-1 text-xs" style={{ color: texto }}>Uma pequena amostra da diversidade e das cores do universo dos psitacídeos.</p>
         </div>
       </section>
 
@@ -178,98 +202,83 @@ export default function Inicio({ BuscaAnilha, VitrinePublica, GuiasEmDestaque, o
 
       <section id="tutores" className="scroll-mt-8 px-5 py-14 md:px-8 md:py-20">
         <div className="mx-auto max-w-7xl">
-          <TituloSecao etiqueta="Para tutores e apaixonados por aves" titulo="Sua ave já está cadastrada?" descricao="Se ela escapar e alguém a encontrar, a identificação pode fazer toda a diferença. Cadastre sua ave e, se ela desaparecer, registre a busca com o número da anilha para que quem a encontrar possa consultar o anúncio e facilitar o reencontro." />
+          <TituloSecao etiqueta="Para tutores e apaixonados por aves" titulo="Proteção começa antes do desaparecimento." descricao="Mantenha as informações da sua ave organizadas. Se ela desaparecer, um registro com identificação e divulgação pode ajudar a aproximar quem procura de quem encontrou." />
           <div className="grid gap-5 md:grid-cols-3">
-            <CartaoServico foto={FOTOS.calopsita} alt="Calopsita em galho" etiqueta="Proteção" titulo="Cadastre e proteja sua ave" descricao="Mantenha os dados de identificação organizados. Se ela desaparecer, publique a busca e informe a anilha." href="/aves-perdidas" acao="Ver aves perdidas" />
-            <CartaoServico foto={FOTOS.ringneck} alt="Ring Neck verde" etiqueta="Reencontro" titulo="Encontrou uma ave?" descricao="Consulte o número da anilha. Se houver um registro de desaparecimento, o Avespet ajuda a aproximar quem encontrou de quem procura." href="/achei-uma-ave" acao="Consultar anilha" />
-            <CartaoServico foto={FOTOS.arara} alt="Arara azul e amarela" etiqueta="Divulgação" titulo="Amplie sua busca" descricao="Solicite uma campanha regional para divulgar o desaparecimento e alcançar mais pessoas na região." href="/campanha-ave-perdida" acao="Conhecer campanhas" />
+            <CartaoServico numero="01" foto={FOTOS.calopsita} alt="Calopsita em um galho" etiqueta="Cadastro gratuito" titulo="Cadastre sua ave" descricao="Registre as informações de identificação e deixe os dados importantes organizados para uma eventual necessidade." href="/aves-perdidas" acao="Cadastrar ou buscar" />
+            <CartaoServico numero="02" foto={FOTOS.ringneck} alt="Ring Neck verde" etiqueta="Consulta pública" titulo="Encontrou uma ave?" descricao="Consulte o número da anilha e verifique se existe um registro de desaparecimento no Avespet." href="/achei-uma-ave" acao="Consultar anilha" />
+            <CartaoServico numero="03" foto={FOTOS.arara} alt="Arara azul e amarela" etiqueta="Divulgação regional" titulo="Amplie sua busca" descricao="Conheça a opção de campanha regional para ampliar a divulgação do desaparecimento da sua ave." href="/campanha-ave-perdida" acao="Conhecer campanhas" />
           </div>
           <div className="mt-7 flex flex-col items-start justify-between gap-4 rounded-2xl p-6 md:flex-row md:items-center md:p-8" style={{ background: verdeClaro }}>
-            <div className="max-w-2xl">
-              <h3 className="text-xl font-bold" style={{ color: verde }}>Não espere sua ave desaparecer para se preparar.</h3>
-              <p className="mt-2 text-sm leading-6" style={{ color: "#4E6758" }}>Crie sua conta gratuitamente e conheça os recursos de identificação e proteção do Avespet.</p>
-            </div>
+            <div className="max-w-2xl"><h3 className="text-xl font-bold" style={{ color: verde }}>Não espere sua ave desaparecer para se preparar.</h3><p className="mt-2 text-sm leading-6" style={{ color: "#4E6758" }}>Crie sua conta gratuitamente e conheça os recursos de identificação e proteção do Avespet.</p></div>
             <Acao onClick={onEntrar}>Criar minha conta gratuita</Acao>
           </div>
         </div>
       </section>
 
       <section className="px-5 py-12 md:px-8 md:py-16">
-        <div className="mx-auto max-w-7xl rounded-[2rem] px-5 py-10 md:px-10 md:py-14" style={{ background: "#173E32" }}>
-          <div className="grid items-center gap-8 md:grid-cols-[.8fr_1.2fr]">
-            <div>
-              <TituloSecao etiqueta="Busca pública" titulo="Encontrou uma ave? Consulte a anilha." descricao="Digite a identificação e veja se existe um registro de ave desaparecida. Se não encontrar, você também pode avisar nossa equipe." claro />
-              <Link para="/achei-uma-ave" className="inline-flex rounded-xl px-5 py-3 text-sm font-bold" style={{ background: "#DDEBDD", color: verde }}>Abrir consulta de anilha →</Link>
-            </div>
-            <div className="rounded-2xl p-4 md:p-6" style={{ background: "rgba(255,255,255,.07)", border: "1px solid rgba(255,255,255,.14)" }}>
-              <BuscaAnilha />
-            </div>
+        <div className="mx-auto grid max-w-7xl items-center gap-8 rounded-[2rem] px-5 py-9 md:grid-cols-[.85fr_1.15fr] md:px-10 md:py-12" style={{ background: verdeEscuro }}>
+          <div>
+            <TituloSecao etiqueta="Identificação e reencontro" titulo="Encontrou uma ave? A anilha pode ajudar." descricao="Consulte a identificação e verifique se existe um registro público de ave desaparecida. Se não localizar um anúncio, veja como avisar nossa equipe." claro />
+            <Link para="/achei-uma-ave" className="inline-flex rounded-xl px-5 py-3 text-sm font-bold" style={{ background: "#E1EEE1", color: verde }}>Entender como funciona →</Link>
+          </div>
+          <div className="rounded-2xl p-4 md:p-6" style={{ background: "rgba(255,255,255,.07)", border: "1px solid rgba(255,255,255,.14)" }}>
+            <BuscaAnilha />
           </div>
         </div>
       </section>
 
       <section id="criadores" className="scroll-mt-8 px-5 py-14 md:px-8 md:py-20">
         <div className="mx-auto grid max-w-7xl items-center gap-10 md:grid-cols-[.9fr_1.1fr]">
-          <div className="overflow-hidden rounded-[2rem] shadow-xl">
-            <img src={FOTOS.arara} alt="Arara em destaque" loading="lazy" className="h-[360px] w-full object-cover md:h-[480px]" />
+          <div className="relative overflow-hidden rounded-[2rem] shadow-xl">
+            <img src={FOTOS.arara} alt="Arara em ambiente natural" loading="lazy" decoding="async" className="h-[340px] w-full object-cover md:h-[470px]" />
+            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/65 to-transparent p-6 pt-20"><span className="text-sm font-semibold text-white">Acompanhe cada etapa da sua criação.</span></div>
           </div>
           <div>
-            <TituloSecao etiqueta="Para criadores" titulo="Seu criatório organizado. Sua criação em evolução." descricao="Tenha em um só lugar as informações do seu plantel e as ferramentas para acompanhar a rotina do criatório, do nascimento à venda." />
-            <div className="mb-7 grid grid-cols-2 gap-3">
-              {["Cadastro e histórico do plantel", "Genética e árvore genealógica", "Reprodução e acompanhamento", "Financeiro e despesas", "Clientes e fornecedores", "Anúncios e pós-venda"].map((item) => <div key={item} className="rounded-xl bg-white p-3 text-sm font-semibold" style={{ border: "1px solid #E3EAE4", color: "#3E5548" }}>✓ {item}</div>)}
+            <TituloSecao etiqueta="Para criadores" titulo="Seu criatório organizado. Sua criação em evolução." descricao="Reúna as informações do plantel e acompanhe a rotina do criatório com ferramentas que ajudam da organização à divulgação." />
+            <div className="mb-7 grid gap-3 sm:grid-cols-2">
+              <Beneficio icone="01" titulo="Plantel e histórico" descricao="Cadastro e acompanhamento das aves." />
+              <Beneficio icone="02" titulo="Genética" descricao="Informações genéticas e árvore genealógica." />
+              <Beneficio icone="03" titulo="Reprodução" descricao="Registros e acompanhamento reprodutivo." />
+              <Beneficio icone="04" titulo="Financeiro" descricao="Organização de despesas e movimentações." />
+              <Beneficio icone="05" titulo="Relacionamento" descricao="Clientes e fornecedores organizados." />
+              <Beneficio icone="06" titulo="Vendas" descricao="Anúncios e acompanhamento pós-venda." />
             </div>
-            <div className="flex flex-wrap gap-3">
-              <Acao onClick={onEntrar}>Criar conta gratuita</Acao>
-              <Acao href="/aves-a-venda" secundaria>Ver aves anunciadas</Acao>
-            </div>
-            <p className="mt-3 text-xs" style={{ color: texto }}>Comece gratuitamente. Recursos e serviços adicionais poderão ter planos próprios.</p>
+            <div className="flex flex-wrap gap-3"><Acao onClick={onEntrar}>Criar conta gratuita</Acao><Acao href="/aves-a-venda" secundaria>Ver aves anunciadas</Acao></div>
+            <p className="mt-3 text-xs" style={{ color: texto }}>Comece gratuitamente. Recursos e serviços adicionais podem ter condições próprias.</p>
           </div>
         </div>
       </section>
 
-      <section className="px-5 py-14 md:px-8 md:py-20" style={{ background: "#EAF1EB" }}>
+      <section className="px-5 py-14 md:px-8 md:py-20" style={{ background: "#EDF3ED" }}>
         <div className="mx-auto max-w-7xl">
-          <TituloSecao etiqueta="Vitrine pública" titulo="Aves disponíveis para conhecer" descricao="Veja anúncios publicados por criadores cadastrados no Avespet." />
+          <TituloSecao etiqueta="Vitrine pública" titulo="Aves disponíveis para conhecer" descricao="Explore anúncios publicados por criadores cadastrados no Avespet." />
           <VitrinePublica />
-          <div className="mt-7 text-center"><Link para="/aves-a-venda" className="text-sm font-bold" style={{ color: verde }}>Explorar todas as aves à venda →</Link></div>
+          <div className="mt-7 text-center"><Link para="/aves-a-venda" className="inline-flex rounded-xl border bg-white px-5 py-3 text-sm font-bold" style={{ borderColor: "#D5E2D7", color: verde }}>Explorar todas as aves à venda →</Link></div>
         </div>
       </section>
 
       <section className="px-5 py-14 md:px-8 md:py-20">
         <div className="mx-auto max-w-7xl">
-          <TituloSecao etiqueta="Aprenda e compartilhe" titulo="Conteúdo para cuidar melhor das suas aves" descricao="Guias e vídeos para quem está começando ou quer aprofundar seus conhecimentos." />
+          <TituloSecao etiqueta="Aprenda e compartilhe" titulo="Conhecimento para cuidar melhor." descricao="Guias e vídeos para quem está começando ou quer aprofundar seus conhecimentos sobre aves." />
           <GuiasEmDestaque />
         </div>
       </section>
 
-
-      <section id="historias" className="px-5 py-14 md:px-8 md:py-20">
+      <section id="historias" className="px-5 py-14 md:px-8 md:py-20" style={{ background: "#F0F5EF" }}>
         <div className="mx-auto max-w-7xl">
-          <TituloSecao etiqueta="Experiências na comunidade" titulo="Histórias que fazem a diferença" descricao="O Avespet nasceu para apoiar quem cuida, cria e ama aves. Veja algumas formas como a plataforma pode ajudar no dia a dia." />
+          <TituloSecao etiqueta="Uma comunidade em construção" titulo="Mais cuidado, informação e conexão." descricao="O Avespet reúne recursos para apoiar quem cuida, encontra e cria aves. Conheça os pilares que orientam a plataforma." centralizado />
           <div className="grid gap-4 md:grid-cols-3">
-            {[
-              { titulo: "Mais organização no criatório", texto: "Plantel, histórico, reprodução e informações importantes reunidos em um só lugar.", tema: "Gestão do plantel" },
-              { titulo: "Apoio quando uma ave desaparece", texto: "Consulta de anilha e divulgação ajudam a aproximar quem encontrou de quem está procurando.", tema: "Proteção e reencontro" },
-              { titulo: "Conhecimento compartilhado", texto: "Guias e vídeos ajudam tutores e criadores a aprender e cuidar melhor das aves.", tema: "Aprendizado" },
-            ].map((item) => (
-              <article key={item.tema} className="rounded-2xl bg-white p-6" style={{ border: "1px solid #DCE7DE", boxShadow: "0 10px 28px rgba(22,58,42,.05)" }}>
-                <div className="mb-4 inline-flex rounded-full px-3 py-1 text-xs font-bold" style={{ background: verdeClaro, color: verde }}>Como o Avespet ajuda</div>
-                <h3 className="text-xl font-bold" style={{ color: tinta, fontFamily: "'Fraunces', Georgia, serif" }}>{item.titulo}</h3>
-                <p className="mt-3 text-sm leading-6" style={{ color: texto }}>{item.texto}</p>
-              </article>
-            ))}
+            <article className="rounded-2xl bg-white p-6" style={{ border: "1px solid " + borda }}><div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl font-bold" style={{ background: verdeClaro, color: verde }}>01</div><h3 className="text-xl font-bold" style={{ color: tinta, fontFamily: "'Fraunces', Georgia, serif" }}>Organização para criadores</h3><p className="mt-3 text-sm leading-6" style={{ color: texto }}>Informações do plantel, reprodução e rotina reunidas para facilitar o acompanhamento da criação.</p></article>
+            <article className="rounded-2xl bg-white p-6" style={{ border: "1px solid " + borda }}><div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl font-bold" style={{ background: verdeClaro, color: verde }}>02</div><h3 className="text-xl font-bold" style={{ color: tinta, fontFamily: "'Fraunces', Georgia, serif" }}>Apoio ao reencontro</h3><p className="mt-3 text-sm leading-6" style={{ color: texto }}>Cadastro de aves perdidas e consulta pública de anilhas para ajudar a conectar pessoas.</p></article>
+            <article className="rounded-2xl bg-white p-6" style={{ border: "1px solid " + borda }}><div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl font-bold" style={{ background: verdeClaro, color: verde }}>03</div><h3 className="text-xl font-bold" style={{ color: tinta, fontFamily: "'Fraunces', Georgia, serif" }}>Conhecimento acessível</h3><p className="mt-3 text-sm leading-6" style={{ color: texto }}>Conteúdos e ferramentas para apoiar decisões e incentivar boas práticas no cuidado com as aves.</p></article>
           </div>
-          <p className="mt-5 text-center text-xs" style={{ color: texto }}>Em breve: relatos e avaliações de usuários, publicados com autorização dos participantes.</p>
         </div>
       </section>
 
-      <section className="px-5 pb-4 md:px-8">
-        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-5 rounded-[2rem] p-7 md:flex-row md:items-center md:p-10" style={{ background: "#173E32" }}>
-          <div>
-            <h2 className="text-2xl font-bold md:text-3xl" style={{ color: "#FFFFFF", fontFamily: "'Fraunces', Georgia, serif" }}>Faça parte do universo Avespet.</h2>
-            <p className="mt-2 text-sm" style={{ color: "#C4D5CA" }}>Crie sua conta gratuitamente e descubra tudo o que a plataforma oferece.</p>
-          </div>
-          <Acao onClick={onEntrar} secundaria>Começar gratuitamente</Acao>
+      <section className="px-5 pb-5 pt-2 md:px-8">
+        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 rounded-[2rem] p-7 md:flex-row md:items-center md:p-10" style={{ background: verdeEscuro }}>
+          <div><div className="mb-3"><Tag escura>Faça parte</Tag></div><h2 className="text-2xl font-bold md:text-3xl" style={{ color: "#FFFFFF", fontFamily: "'Fraunces', Georgia, serif" }}>O universo das aves fica melhor quando estamos conectados.</h2><p className="mt-2 max-w-xl text-sm leading-6" style={{ color: "#C4D5CA" }}>Crie sua conta gratuitamente e descubra os recursos do Avespet para cuidar, encontrar e criar aves.</p></div>
+          <Acao onClick={onEntrar} clara>Começar gratuitamente</Acao>
         </div>
       </section>
     </div>
