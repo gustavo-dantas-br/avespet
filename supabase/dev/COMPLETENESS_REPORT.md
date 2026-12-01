@@ -22,7 +22,7 @@
 | Owners/default ACLs/herança | BLOQUEADO | requer catálogos efetivos do banco |
 | Sequences identity | APROVADO ESTATICAMENTE | 4 identity e grants USAGE service_role |
 | Extensões | BLOQUEADO PARA FUNÇÕES/INFRA | não são instaladas pelos scripts centrais |
-| Duplicidade de reservas | ATENÇÃO | tabelas repetidas em 01 e 02 com diferenças |
+| Duplicidade de reservas | ATENÇÃO | 2 tabelas e 7 índices repetidos; DDL semanticamente equivalente, 02 redundante |
 | 14 tabelas sem policies | APROVADO COM ATENÇÃO | RLS ON, sem anon/auth; grants internos pontuais |
 | 47 SECURITY DEFINER/14 triggers | BLOQUEADO | auditoria própria ainda necessária |
 | Teste banco vazio/JWT/advisors | BLOQUEADO | nenhum SQL ou teste de banco executado |
