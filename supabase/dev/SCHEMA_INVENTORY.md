@@ -34,7 +34,7 @@ Identity columns: `email_reengagement_delivery.id`, `master_audit_log.id`, `mast
 
 ## Reservas
 
-`reservas_aves` e `reserva_pagamentos` aparecem em `01_schema_base.sql` e também em `02_reservas_aves_e_pagamentos.sql`, com duplicidade textual; as diferenças observadas são aliases de tipo equivalentes (`timestamptz`/`timestamp with time zone`), qualificação `public` e formatação. As 7 definições de índice do arquivo 02 já existem no 01. Não foi identificada divergência semântica no DDL das duas tabelas.. Executar somente o schema-base; o arquivo 02 é referência complementar, não uma segunda etapa.
+`reservas_aves` e `reserva_pagamentos` aparecem em `01_schema_base.sql` e também em `02_reservas_aves_e_pagamentos.sql`, com duplicidade textual; as diferenças observadas são aliases de tipo equivalentes (`timestamptz`/`timestamp with time zone`), qualificação `public` e formatação. As 7 definições de índice do arquivo 02 já existem no 01. Não foi identificada divergência semântica no DDL das duas tabelas. Executar somente o schema-base; o arquivo 02 é referência complementar, não uma segunda etapa.
 
 ## Limites
 
