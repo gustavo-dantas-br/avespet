@@ -25,6 +25,9 @@ export function aplicarSEO({ titulo, descricao, caminho, tipo = "website" }) {
   definirMeta("property", "og:description", desc);
   definirMeta("property", "og:type", tipo);
   definirMeta("property", "og:site_name", NOME_SITE);
+  definirMeta("name", "twitter:card", "summary_large_image");
+  definirMeta("name", "twitter:title", tituloCompleto);
+  definirMeta("name", "twitter:description", desc);
   if (caminho) {
     const url = window.location.origin + caminho;
     definirMeta("property", "og:url", url);
