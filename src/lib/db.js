@@ -113,15 +113,16 @@ export async function updateAnuncioStatus(id, status) {
 // Nomes/whatsapp dos criadores - usado no painel de aprovacao pra identificar
 // quem publicou cada anuncio. A tabela perfil_criador ja tem leitura publica.
 export async function listPerfisPublicos() {
-  // Transição: manter a vitrine antiga até o vendedor legado autorizar o contato.
-  // Remover esta consulta na Fase 3, antes de restringir a tabela privada.
-  const { data, error } = await supabase.from("perfil_criador").select("user_id, data");
+  const { data, error } = await supabase.rpc("listar_perfis_comerciais_publicos");
   if (error) throw error;
-  return (data || []).map((r) => {
-    const p = r.data || {};
-    return { userId: r.user_id, nomeCriatorio: p.nomeCriatorio, cidade: p.cidade, uf: p.uf, logoUrl: p.logoUrl,
-      whatsapp: p.autorizaWhatsappComercial === true ? p.whatsappComercial : (Object.prototype.hasOwnProperty.call(p, "autorizaWhatsappComercial") ? "" : p.whatsapp) };
-  });
+  return (data || []).map((r) => ({
+    userId: r.user_id,
+    nomeCriatorio: r.nome_criatorio,
+    cidade: r.cidade,
+    uf: r.uf,
+    logoUrl: r.logo_url,
+    whatsapp: r.whatsapp || "",
+  }));
 }
 
 export async function listPerfisAdmin() {
@@ -190,15 +191,16 @@ export async function buscarPerdidaPorAnilha(anilha) {
 
 // ---------- Vitrine publica de anuncios + metricas (Fase 8F) ----------
 export async function listAnunciosPublicos() {
-  const { data, error } = await supabase
-    .from("anuncios")
-    .select("id, user_id, ave_id, ativo, status, data, visualizacoes, cliques")
-    .eq("ativo", true)
-    .eq("status", "aprovado");
+  const { data, error } = await supabase.rpc("listar_anuncios_publicos");
   if (error) throw error;
   return (data || []).map((r) => ({
-    ...r.data, id: r.id, userId: r.user_id, aveId: r.ave_id,
-    ativo: r.ativo, status: r.status, visualizacoes: r.visualizacoes, cliques: r.cliques,
+    ...r.data,
+    id: r.id,
+    userId: r.user_id,
+    ativo: r.ativo,
+    status: r.status,
+    visualizacoes: r.visualizacoes,
+    cliques: r.cliques,
   }));
 }
 
