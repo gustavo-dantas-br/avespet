@@ -417,60 +417,73 @@ USING ((EXISTS ( SELECT 1
    FROM admins
   WHERE (admins.user_id = auth.uid()))));
 
--- ACLs: privilégios CRUD necessários por role/tabela; sem TRUNCATE, REFERENCES ou TRIGGER.
-GRANT SELECT ON TABLE public.admins TO anon;
-GRANT SELECT ON TABLE public.admins TO authenticated;
-GRANT SELECT ON TABLE public.ave_perdida_reencontros TO authenticated;
-GRANT SELECT ON TABLE public.campaign_packages TO anon;
-GRANT SELECT ON TABLE public.campaign_packages TO authenticated;
-GRANT SELECT ON TABLE public.creator_subscriptions TO anon;
-GRANT SELECT ON TABLE public.creator_subscriptions TO authenticated;
-GRANT SELECT ON TABLE public.email_news_preferences TO authenticated;
-GRANT SELECT ON TABLE public.master_admins TO authenticated;
-GRANT SELECT ON TABLE public.perfis_comerciais_publicos TO anon;
-GRANT SELECT ON TABLE public.perfis_comerciais_publicos TO authenticated;
-GRANT SELECT ON TABLE public.platform_payment_records TO anon;
-GRANT SELECT ON TABLE public.platform_payment_records TO authenticated;
-GRANT SELECT ON TABLE public.platform_plans TO authenticated;
-GRANT SELECT ON TABLE public.support_ticket_messages TO authenticated;
-GRANT SELECT ON TABLE public.support_tickets TO authenticated;
-GRANT SELECT ON TABLE public.visitas_diarias TO anon;
-GRANT SELECT ON TABLE public.visitas_diarias TO authenticated;
+-- ACLs explícitas: RLS permanece como controle por linha.
+GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
+
+-- Tabelas internas: revogar acessos genéricos e conceder somente o necessário.
+REVOKE ALL ON TABLE public.avespet_ia_config, public.avespet_ia_consumo, public.creator_entitlement_overrides, public.email_reengagement_delivery, public.email_reengagement_settings, public.email_user_activity, public.master_audit_log, public.master_notifications, public.master_support_cases, public.master_support_events, public.platform_feature_rollout, public.aves_perdidas_emails_aprovacao, public.campaign_order_operations, public.campaign_order_events FROM PUBLIC, anon, authenticated, service_role;
+
+GRANT SELECT ON TABLE public.anuncios TO anon;
+GRANT SELECT ON TABLE public.artigos TO anon;
 GRANT SELECT, INSERT ON TABLE public.aves_perdidas TO anon;
-GRANT SELECT, INSERT ON TABLE public.aves_perdidas TO authenticated;
+GRANT SELECT ON TABLE public.campaign_packages TO anon;
+GRANT SELECT ON TABLE public.perfil_criador TO anon;
+GRANT SELECT ON TABLE public.reunion_editorial_stories TO anon;
+GRANT SELECT ON TABLE public.perfis_comerciais_publicos TO anon;
+GRANT INSERT ON TABLE public.solicitacoes_campanhas_aves TO anon;
+GRANT SELECT ON TABLE public.admins TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.agenda_tarefas TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.anuncios TO authenticated;
 GRANT SELECT, INSERT, UPDATE ON TABLE public.anuncios_aves_perdidas TO authenticated;
-GRANT SELECT, INSERT, UPDATE ON TABLE public.perfil_criador TO anon;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.artigos TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.aves TO authenticated;
+GRANT SELECT, INSERT ON TABLE public.aves_perdidas TO authenticated;
+GRANT SELECT ON TABLE public.campaign_packages TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.clientes TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.despesas TO authenticated;
+GRANT SELECT ON TABLE public.email_news_preferences TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.fornecedores TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.indicacoes TO authenticated;
+GRANT SELECT ON TABLE public.master_admins TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.mutacoes TO authenticated;
+GRANT SELECT, UPDATE ON TABLE public.notificacoes TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.perdidas TO authenticated;
 GRANT SELECT, INSERT, UPDATE ON TABLE public.perfil_criador TO authenticated;
 GRANT SELECT, INSERT, UPDATE ON TABLE public.perfil_criador_privado TO authenticated;
-GRANT SELECT, INSERT, UPDATE ON TABLE public.reunion_editorial_stories TO anon;
-GRANT SELECT, INSERT, UPDATE ON TABLE public.reunion_editorial_stories TO authenticated;
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.agenda_tarefas TO authenticated;
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.anuncios TO anon;
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.anuncios TO authenticated;
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.artigos TO anon;
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.artigos TO authenticated;
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.ave_cuidados_registros TO authenticated;
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.aves TO anon;
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.aves TO authenticated;
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.clientes TO anon;
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.clientes TO authenticated;
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.despesas TO anon;
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.despesas TO authenticated;
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.fornecedores TO anon;
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.fornecedores TO authenticated;
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.indicacoes TO anon;
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.indicacoes TO authenticated;
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.mutacoes TO anon;
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.mutacoes TO authenticated;
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.perdidas TO anon;
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.perdidas TO authenticated;
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.posturas TO anon;
+GRANT SELECT ON TABLE public.platform_plans TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.posturas TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.push_subscriptions TO authenticated;
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.reserva_pagamentos TO authenticated;
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.reservas_aves TO authenticated;
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.solicitacoes_campanhas_aves TO anon;
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.solicitacoes_campanhas_aves TO authenticated;
-GRANT SELECT, UPDATE ON TABLE public.achados_anilha TO anon;
+GRANT SELECT, INSERT, UPDATE ON TABLE public.reunion_editorial_stories TO authenticated;
+GRANT SELECT ON TABLE public.support_tickets TO authenticated;
+GRANT SELECT ON TABLE public.visitas_diarias TO authenticated;
 GRANT SELECT, UPDATE ON TABLE public.achados_anilha TO authenticated;
-GRANT SELECT, UPDATE ON TABLE public.notificacoes TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.ave_cuidados_registros TO authenticated;
+GRANT SELECT ON TABLE public.ave_perdida_reencontros TO authenticated;
+GRANT SELECT ON TABLE public.creator_subscriptions TO authenticated;
+GRANT SELECT ON TABLE public.perfis_comerciais_publicos TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.reservas_aves TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.solicitacoes_campanhas_aves TO authenticated;
+GRANT SELECT ON TABLE public.support_ticket_messages TO authenticated;
+GRANT SELECT ON TABLE public.platform_payment_records TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.reserva_pagamentos TO authenticated;
+
+-- Edge Functions/RPCs confiáveis: privilégios mínimos observados no código e migrations.
+GRANT SELECT ON TABLE public.avespet_ia_config TO service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.creator_entitlement_overrides TO service_role;
+GRANT SELECT, INSERT, UPDATE ON TABLE public.email_reengagement_delivery TO service_role;
+GRANT SELECT, UPDATE ON TABLE public.email_reengagement_settings TO service_role;
+GRANT SELECT ON TABLE public.email_user_activity TO service_role;
+GRANT INSERT ON TABLE public.master_audit_log TO service_role;
+GRANT SELECT, INSERT, UPDATE ON TABLE public.master_notifications TO service_role;
+GRANT SELECT, INSERT, UPDATE ON TABLE public.master_support_cases TO service_role;
+GRANT SELECT, INSERT ON TABLE public.master_support_events TO service_role;
+GRANT SELECT, INSERT, UPDATE ON TABLE public.aves_perdidas_emails_aprovacao TO service_role;
+GRANT SELECT, INSERT, UPDATE ON TABLE public.campaign_order_operations TO service_role;
+GRANT SELECT, INSERT ON TABLE public.campaign_order_events TO service_role;
+GRANT SELECT (id, actor_user_id, action, created_at, resource_type, resource_id) ON TABLE public.master_audit_log TO service_role;
+
+-- Sequences identity: uso somente pelo backend confiável.
+GRANT USAGE ON SEQUENCE public.email_reengagement_delivery_id_seq TO service_role;
+GRANT USAGE ON SEQUENCE public.master_audit_log_id_seq TO service_role;
+GRANT USAGE ON SEQUENCE public.master_support_events_id_seq TO service_role;
+GRANT USAGE ON SEQUENCE public.campaign_order_events_id_seq TO service_role;
