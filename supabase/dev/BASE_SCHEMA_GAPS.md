@@ -1,28 +1,32 @@
-# Revisão do schema-base — branch dev-redesign-avespet
+# Lacunas e riscos — revisão estática final
 
-## Resultado da revisão estática
+## Corrigido na branch
 
-O snapshot contém 49 tabelas `public`, incluindo `aves`, `reservas_aves` e `reserva_pagamentos`. A ordem foi corrigida para criar tabelas antes dos índices e respeitar as dependências internas de FKs.
+1. RLS nas 49 tabelas.
+2. Destinatários `TO PUBLIC` removidos; papéis explícitos.
+3. Policy pública de perfil completo restrita a titular/admin autenticado.
+4. Tabela legada `aves_perdidas` restrita a titular autenticado.
+5. GRANTs anon/authenticated recalculados por operação/policy.
+6. GRANTs service_role pontuais para 12 tabelas internas com uso identificado; nenhuma concessão genérica.
+7. Quatro colunas bigint corrigidas para identity; sequences com USAGE restrito.
+8. Seed idempotente da configuração de IA criado, mantendo o recurso fechado.
 
-## Correções e controles
+## Atenção
 
-1. 49 tabelas ordenadas topologicamente; nenhuma dependência cíclica interna detectada.
-2. 15 FKs internas a `public` verificadas; zero referências a tabelas ainda não criadas.
-3. 49 índices movidos para depois de todas as tabelas e declarados com `IF NOT EXISTS`.
-4. 88 policies originais preservadas sem remoção ou simplificação.
-5. RLS habilitado em todas as 49 tabelas. Nenhuma tabela foi isentada: todas contêm ou podem conter dados privados, operacionais, administrativos ou configurações sensíveis.
-6. As 14 tabelas sem policy permanecem bloqueadas para `anon`/`authenticated`; não foram inventadas policies para desbloqueá-las.
-7. GRANTs limitados a SELECT/INSERT/UPDATE/DELETE, por role e tabela, conforme operações das policies. Quando a policy usa `TO PUBLIC`, os GRANTs são atribuídos somente a `anon` e `authenticated`, não ao pseudo-role PUBLIC. Sem GRANT explícito para `service_role`.
+- Nove policies UPDATE não declaram WITH CHECK; PostgreSQL usa USING como verificação padrão, mas explicitar melhora legibilidade.
+- Todas as 88 policies são PERMISSIVE; políticas simultâneas são combinadas por OR.
+- Inserção anônima de solicitação de campanha tem validações de conteúdo/tamanho, mas RLS não implementa rate limit/captcha.
+- JSON `anuncios.data` é público para anúncios ativos/aprovados; verificar ausência de telefone/e-mail/endereço privado.
+- Algumas policies administrativas verificam `admins`, enquanto outras áreas usam `master_admins`; confirmar que o conjunto de contas Master está mapeado.
+- `reservas_aves` e `reserva_pagamentos` aparecem nos scripts 01 e 02 com diferenças; 02 não deve ser executado.
+- `email_reengagement_settings` não tem seed no schema-base; a configuração depende de Vault e cron, adiados.
+- Owners/default ACLs/role inheritance não são declarados nos scripts.
 
-## Limitações e riscos restantes
+## Bloqueado
 
-- Validação estática não substitui execução e teste em banco vazio; nenhum SQL foi executado.
-- Policies preservadas podem conter condições amplas ou legadas. Sua segurança efetiva requer revisão semântica individual de `USING` e `WITH CHECK`, além de teste por role.
-- Grants globais/default privileges, ownership, sequences, extensões e objetos gerenciados pelo Supabase precisam revisão.
-- 63 funções, 47 SECURITY DEFINER e 14 triggers exigem análise individual separada.
-- Schemas de infraestrutura, cron, pg_net, Vault, secrets e integrações externas permanecem fora do escopo.
-- O snapshot não substitui o histórico original de migrations.
+- Aplicação do SQL sem consulta aos catálogos de owners, default privileges, memberships e ACLs efetivas.
+- Instalação de funções/triggers: 47 SECURITY DEFINER e 14 triggers precisam auditoria própria de search_path, EXECUTE, autorização e dependências.
+- Extensões/schemas opcionais (pgcrypto, Vault, net, pg_cron, storage) não são instalados nesta etapa.
+- Testes JWT/Data API/advisors não foram executados.
 
-## Segurança
-
-Nenhuma policy foi removida, fundida ou generalizada. Nenhum dado de negócio foi consultado ou exportado. Não há DROP, TRUNCATE ou DELETE nos scripts centrais.
+Consulte `POLICY_AUDIT.md` para as 88 expressões USING/WITH CHECK, destinatários e matriz de acesso.
