@@ -109,6 +109,9 @@ CREATE TABLE IF NOT EXISTS public.avespet_ia_config (  id boolean NOT NULL DEFAU
   CONSTRAINT avespet_ia_config_limite_usuario_mes_check CHECK (((limite_usuario_mes >= 1) AND (limite_usuario_mes <= 3000))),
   CONSTRAINT avespet_ia_config_pkey PRIMARY KEY (id));
 
+
+-- Seed técnico idempotente: o controle de IA permanece fechado por padrão.
+INSERT INTO public.avespet_ia_config (id) VALUES (true) ON CONFLICT (id) DO NOTHING;
 CREATE TABLE IF NOT EXISTS public.avespet_ia_consumo (  escopo text NOT NULL,
   janela text NOT NULL,
   quantidade integer NOT NULL DEFAULT 0,
@@ -197,7 +200,7 @@ CREATE TABLE IF NOT EXISTS public.email_news_preferences (  user_id uuid NOT NUL
   CONSTRAINT email_news_preferences_unsubscribe_token_key UNIQUE (unsubscribe_token),
   CONSTRAINT email_news_preferences_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE);
 
-CREATE TABLE IF NOT EXISTS public.email_reengagement_delivery (  id bigint NOT NULL,
+CREATE TABLE IF NOT EXISTS public.email_reengagement_delivery (  id bigint GENERATED ALWAYS AS IDENTITY NOT NULL,
   user_id uuid NOT NULL,
   episode_at timestamp with time zone NOT NULL,
   status text NOT NULL,
@@ -253,7 +256,7 @@ CREATE TABLE IF NOT EXISTS public.master_admins (  user_id uuid NOT NULL,
   CONSTRAINT master_admins_pkey PRIMARY KEY (user_id),
   CONSTRAINT master_admins_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE);
 
-CREATE TABLE IF NOT EXISTS public.master_audit_log (  id bigint NOT NULL,
+CREATE TABLE IF NOT EXISTS public.master_audit_log (  id bigint GENERATED ALWAYS AS IDENTITY NOT NULL,
   actor_user_id uuid NOT NULL,
   action text NOT NULL,
   resource_type text,
@@ -299,7 +302,7 @@ CREATE TABLE IF NOT EXISTS public.master_support_cases (  id uuid NOT NULL DEFAU
   CONSTRAINT master_support_cases_status_check CHECK ((status = ANY (ARRAY['novo'::text, 'em_andamento'::text, 'aguardando'::text, 'concluido'::text]))),
   CONSTRAINT master_support_cases_updated_by_fkey FOREIGN KEY (updated_by) REFERENCES auth.users(id) ON DELETE RESTRICT);
 
-CREATE TABLE IF NOT EXISTS public.master_support_events (  id bigint NOT NULL,
+CREATE TABLE IF NOT EXISTS public.master_support_events (  id bigint GENERATED ALWAYS AS IDENTITY NOT NULL,
   source text NOT NULL,
   source_id uuid NOT NULL,
   event_type text NOT NULL,
@@ -680,7 +683,7 @@ CREATE TABLE IF NOT EXISTS public.reserva_pagamentos (  id uuid NOT NULL DEFAULT
   CONSTRAINT reserva_pagamentos_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE,
   CONSTRAINT reserva_pagamentos_valor_check CHECK ((valor > (0)::numeric)));
 
-CREATE TABLE IF NOT EXISTS public.campaign_order_events (  id bigint NOT NULL,
+CREATE TABLE IF NOT EXISTS public.campaign_order_events (  id bigint GENERATED ALWAYS AS IDENTITY NOT NULL,
   order_id uuid NOT NULL,
   actor_id uuid NOT NULL,
   event_type text NOT NULL,
