@@ -2,10 +2,10 @@
 -- Aplicar somente após 01_schema_base.sql no projeto avespet-dev.
 -- RLS habilitado em todas as 49 tabelas public. Tabelas sem policy ficam fechadas
 -- para anon/authenticated por padrão; não criar policies genéricas para elas.
--- Policies originais preservadas, sem simplificação ou remoção.
+-- As 88 policies são mantidas; checks administrativos legados aceitam admins OU master_admins.
 -- GRANTs CRUD mínimos para os papéis de aplicação efetivamente abrangidos pelas policies.
 -- Quando uma policy usa PUBLIC, o GRANT é limitado a anon e authenticated (não a PUBLIC).
--- Nenhum GRANT explícito é concedido a service_role.
+-- GRANTs explícitos e pontuais são concedidos a service_role somente nas tabelas internas listadas ao final.
 
 ALTER TABLE public.admins ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.agenda_tarefas ENABLE ROW LEVEL SECURITY;
@@ -58,15 +58,95 @@ ALTER TABLE public.reserva_pagamentos ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.campaign_order_events ENABLE ROW LEVEL SECURITY;
 
 -- Policies (88 definições originais)
+
+-- Helpers de autorização e projeções públicas. SECURITY DEFINER com search_path vazio;
+-- retornam apenas booleanos/campos explicitamente permitidos.
+CREATE OR REPLACE FUNCTION public.is_admin_or_master()
+RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = ''
+AS $fn$
+  SELECT
+    EXISTS (SELECT 1 FROM public.admins a WHERE a.user_id = (SELECT auth.uid()))
+    OR EXISTS (SELECT 1 FROM public.master_admins m WHERE m.user_id = (SELECT auth.uid()));
+$fn$;
+REVOKE ALL ON FUNCTION public.is_admin_or_master() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.is_admin_or_master() TO authenticated;
+
+CREATE OR REPLACE FUNCTION public.tem_anuncio_publicado(p_user_id uuid)
+RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = ''
+AS $fn$
+  SELECT EXISTS (
+    SELECT 1 FROM public.anuncios a
+    WHERE a.user_id = p_user_id AND a.ativo IS TRUE AND a.status = 'aprovado'
+  );
+$fn$;
+REVOKE ALL ON FUNCTION public.tem_anuncio_publicado(uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.tem_anuncio_publicado(uuid) TO anon, authenticated;
+
+-- Vitrine: nunca devolve o JSONB integral. Campos livres/identificadores privados
+-- ficam fora da projeção; contato comercial vem da RPC de perfil com consentimento.
+CREATE OR REPLACE FUNCTION public.listar_anuncios_publicos()
+RETURNS TABLE (
+  id uuid, user_id uuid, ativo boolean, status text,
+  visualizacoes integer, cliques integer, data jsonb
+)
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = ''
+AS $fn$
+  SELECT
+    a.id, a.user_id, a.ativo, a.status, a.visualizacoes, a.cliques,
+    pg_catalog.jsonb_build_object(
+      'nomeAve', a.data -> 'nomeAve',
+      'especie', a.data -> 'especie',
+      'corMutacao', a.data -> 'corMutacao',
+      'sexo', a.data -> 'sexo',
+      'nascimento', a.data -> 'nascimento',
+      'foto', a.data -> 'foto',
+      'preco', a.data -> 'preco'
+    ) AS data
+  FROM public.anuncios a
+  WHERE a.ativo IS TRUE AND a.status = 'aprovado'
+  ORDER BY a.criado_em DESC;
+$fn$;
+REVOKE ALL ON FUNCTION public.listar_anuncios_publicos() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.listar_anuncios_publicos() TO anon, authenticated;
+
+-- Perfil público com WhatsApp somente mediante consentimento comercial explícito.
+-- Não há fallback para o telefone pessoal legado.
+CREATE OR REPLACE FUNCTION public.listar_perfis_comerciais_publicos()
+RETURNS TABLE (
+  user_id uuid, nome_criatorio text, cidade text, uf text, logo_url text, whatsapp text
+)
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = ''
+AS $fn$
+  SELECT
+    p.user_id,
+    COALESCE(p.data ->> 'nomeCriatorio', ''),
+    COALESCE(p.data ->> 'cidade', ''),
+    COALESCE(p.data ->> 'uf', ''),
+    COALESCE(p.data ->> 'logoUrl', ''),
+    CASE
+      WHEN p.data -> 'autorizaWhatsappComercial' = 'true'::jsonb
+       AND pg_catalog.regexp_replace(COALESCE(p.data ->> 'whatsappComercial', ''), '[^0-9]', '', 'g')
+           ~ '^(55)?[1-9][0-9]9?[0-9]{8}$'
+      THEN pg_catalog.regexp_replace(COALESCE(p.data ->> 'whatsappComercial', ''), '[^0-9]', '', 'g')
+      ELSE ''
+    END
+  FROM public.perfil_criador p
+  WHERE public.tem_anuncio_publicado(p.user_id);
+$fn$;
+REVOKE ALL ON FUNCTION public.listar_perfis_comerciais_publicos() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.listar_perfis_comerciais_publicos() TO anon, authenticated;
+
 CREATE POLICY "admin atualiza status dos achados" ON public.achados_anilha AS PERMISSIVE FOR UPDATE TO authenticated
-USING ((EXISTS ( SELECT 1
-   FROM admins
-  WHERE (admins.user_id = auth.uid()))));
+USING ((public.is_admin_or_master()));
 
 CREATE POLICY "admin ve os achados" ON public.achados_anilha AS PERMISSIVE FOR SELECT TO authenticated
-USING ((EXISTS ( SELECT 1
-   FROM admins
-  WHERE (admins.user_id = auth.uid()))));
+USING ((public.is_admin_or_master()));
 
 CREATE POLICY "admin ve a propria linha" ON public.admins AS PERMISSIVE FOR SELECT TO authenticated
 USING ((auth.uid() = user_id));
@@ -85,37 +165,26 @@ USING ((( SELECT auth.uid() AS uid) = user_id))
 WITH CHECK ((( SELECT auth.uid() AS uid) = user_id));
 
 CREATE POLICY "admin aprova ou rejeita qualquer anuncio" ON public.anuncios AS PERMISSIVE FOR UPDATE TO authenticated
-USING ((EXISTS ( SELECT 1
-   FROM admins
-  WHERE (admins.user_id = auth.uid()))))
-WITH CHECK ((EXISTS ( SELECT 1
-   FROM admins
-  WHERE (admins.user_id = auth.uid()))));
+USING ((public.is_admin_or_master()))
+WITH CHECK ((public.is_admin_or_master()));
 
 CREATE POLICY "admin ve todos os anuncios" ON public.anuncios AS PERMISSIVE FOR SELECT TO authenticated
-USING ((EXISTS ( SELECT 1
-   FROM admins
-  WHERE (admins.user_id = auth.uid()))));
+USING ((public.is_admin_or_master()));
 
+-- A vitrine pública usa a RPC allowlist; acesso direto ao JSONB é negado.
 CREATE POLICY "qualquer um pode ver anuncios aprovados" ON public.anuncios AS PERMISSIVE FOR SELECT TO anon, authenticated
-USING (((ativo = true) AND (status = 'aprovado'::text)));
+USING (false);
 
 CREATE POLICY "usuario gerencia seus proprios anuncios" ON public.anuncios AS PERMISSIVE FOR ALL TO authenticated
 USING ((auth.uid() = user_id))
 WITH CHECK ((auth.uid() = user_id));
 
 CREATE POLICY "admin consulta todos anuncios de aves perdidas" ON public.anuncios_aves_perdidas AS PERMISSIVE FOR SELECT TO authenticated
-USING ((EXISTS ( SELECT 1
-   FROM admins a
-  WHERE (a.user_id = auth.uid()))));
+USING ((public.is_admin_or_master()));
 
 CREATE POLICY "admin modera anuncios de aves perdidas" ON public.anuncios_aves_perdidas AS PERMISSIVE FOR UPDATE TO authenticated
-USING ((EXISTS ( SELECT 1
-   FROM admins a
-  WHERE (a.user_id = auth.uid()))))
-WITH CHECK ((EXISTS ( SELECT 1
-   FROM admins a
-  WHERE (a.user_id = auth.uid()))));
+USING ((public.is_admin_or_master()))
+WITH CHECK ((public.is_admin_or_master()));
 
 CREATE POLICY "tutor atualiza sua ave perdida para revisao" ON public.anuncios_aves_perdidas AS PERMISSIVE FOR UPDATE TO authenticated
 USING (((user_id = ( SELECT auth.uid() AS uid)) AND (status = ANY (ARRAY['pendente'::text, 'aprovado'::text, 'rejeitado'::text]))))
@@ -128,17 +197,11 @@ CREATE POLICY "usuario consulta seus proprios anuncios de aves perdidas" ON publ
 USING (((( SELECT auth.uid() AS uid) IS NOT NULL) AND (( SELECT auth.uid() AS uid) = user_id)));
 
 CREATE POLICY "admin escreve artigos" ON public.artigos AS PERMISSIVE FOR ALL TO authenticated
-USING ((EXISTS ( SELECT 1
-   FROM admins
-  WHERE (admins.user_id = auth.uid()))))
-WITH CHECK ((EXISTS ( SELECT 1
-   FROM admins
-  WHERE (admins.user_id = auth.uid()))));
+USING ((public.is_admin_or_master()))
+WITH CHECK ((public.is_admin_or_master()));
 
 CREATE POLICY "admin le todos os artigos" ON public.artigos AS PERMISSIVE FOR SELECT TO authenticated
-USING ((EXISTS ( SELECT 1
-   FROM admins
-  WHERE (admins.user_id = auth.uid()))));
+USING ((public.is_admin_or_master()));
 
 CREATE POLICY "qualquer um le artigos publicados" ON public.artigos AS PERMISSIVE FOR SELECT TO anon, authenticated
 USING ((publicado = true));
@@ -170,9 +233,7 @@ CREATE POLICY "tutor consulta seu reencontro" ON public.ave_perdida_reencontros 
 USING ((user_id = ( SELECT auth.uid() AS uid)));
 
 CREATE POLICY "admin ve todas as aves" ON public.aves AS PERMISSIVE FOR SELECT TO authenticated
-USING ((EXISTS ( SELECT 1
-   FROM admins
-  WHERE (admins.user_id = ( SELECT auth.uid() AS uid)))));
+USING ((public.is_admin_or_master()));
 
 CREATE POLICY "usuario atualiza suas proprias aves" ON public.aves AS PERMISSIVE FOR UPDATE TO authenticated
 USING ((auth.uid() = user_id));
@@ -300,9 +361,7 @@ CREATE POLICY "usuario ve seu proprio perfil" ON public.perfil_criador AS PERMIS
 USING ((auth.uid() = user_id));
 
 CREATE POLICY "admin consulta dados privados" ON public.perfil_criador_privado AS PERMISSIVE FOR SELECT TO authenticated
-USING ((EXISTS ( SELECT 1
-   FROM admins
-  WHERE (admins.user_id = auth.uid()))));
+USING ((public.is_admin_or_master()));
 
 CREATE POLICY "criador atualiza seus dados privados" ON public.perfil_criador_privado AS PERMISSIVE FOR UPDATE TO authenticated
 USING ((auth.uid() = user_id))
@@ -315,9 +374,7 @@ CREATE POLICY "criador ve seus dados privados" ON public.perfil_criador_privado 
 USING ((auth.uid() = user_id));
 
 CREATE POLICY "vitrine somente vendedor aprovado" ON public.perfis_comerciais_publicos AS PERMISSIVE FOR SELECT TO anon, authenticated
-USING ((EXISTS ( SELECT 1
-   FROM anuncios a
-  WHERE ((a.user_id = perfis_comerciais_publicos.user_id) AND (a.ativo = true) AND (a.status = 'aprovado'::text)))));
+USING (public.tem_anuncio_publicado(user_id));
 
 CREATE POLICY "criador consulta proprios pagamentos" ON public.platform_payment_records AS PERMISSIVE FOR SELECT TO authenticated
 USING ((auth.uid() = user_id));
@@ -390,12 +447,8 @@ CREATE POLICY editorial_public_read ON public.reunion_editorial_stories AS PERMI
 USING (((state = 'scheduled'::text) AND (publish_at <= now())));
 
 CREATE POLICY "admins gerenciam campanhas" ON public.solicitacoes_campanhas_aves AS PERMISSIVE FOR ALL TO authenticated
-USING ((EXISTS ( SELECT 1
-   FROM admins a
-  WHERE (a.user_id = auth.uid()))))
-WITH CHECK ((EXISTS ( SELECT 1
-   FROM admins a
-  WHERE (a.user_id = auth.uid()))));
+USING ((public.is_admin_or_master()))
+WITH CHECK ((public.is_admin_or_master()));
 
 CREATE POLICY "publico solicita campanha" ON public.solicitacoes_campanhas_aves AS PERMISSIVE FOR INSERT TO anon, authenticated
 WITH CHECK (((status = 'solicitada'::text) AND (valor IS NULL) AND (observacoes_admin = ''::text) AND ((char_length(TRIM(BOTH FROM nome_contato)) >= 2) AND (char_length(TRIM(BOTH FROM nome_contato)) <= 100)) AND ((char_length(TRIM(BOTH FROM whatsapp)) >= 8) AND (char_length(TRIM(BOTH FROM whatsapp)) <= 20)) AND ((char_length(TRIM(BOTH FROM cidade)) >= 2) AND (char_length(TRIM(BOTH FROM cidade)) <= 80)) AND (char_length(TRIM(BOTH FROM uf)) = 2) AND ((char_length(TRIM(BOTH FROM area_alvo)) >= 2) AND (char_length(TRIM(BOTH FROM area_alvo)) <= 240)) AND (char_length(COALESCE(descricao_ave, ''::text)) <= 1000) AND ((email IS NULL) OR (char_length(email) <= 150))));
@@ -413,9 +466,7 @@ USING (((user_id = ( SELECT auth.uid() AS uid)) OR (EXISTS ( SELECT 1
   WHERE (m.user_id = ( SELECT auth.uid() AS uid))))));
 
 CREATE POLICY "admin le as visitas" ON public.visitas_diarias AS PERMISSIVE FOR SELECT TO authenticated
-USING ((EXISTS ( SELECT 1
-   FROM admins
-  WHERE (admins.user_id = auth.uid()))));
+USING ((public.is_admin_or_master()));
 
 -- ACLs explícitas: RLS controla o acesso por linha; GRANT controla acesso ao objeto.
 GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
@@ -423,7 +474,7 @@ GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
 -- Tabelas internas sem policies: acesso negado às roles públicas e ao service_role por padrão.
 REVOKE ALL ON TABLE public.avespet_ia_config, public.avespet_ia_consumo, public.creator_entitlement_overrides, public.email_reengagement_delivery, public.email_reengagement_settings, public.email_user_activity, public.master_audit_log, public.master_notifications, public.master_support_cases, public.master_support_events, public.platform_feature_rollout, public.aves_perdidas_emails_aprovacao, public.campaign_order_operations, public.campaign_order_events FROM PUBLIC, anon, authenticated, service_role;
 
-GRANT SELECT ON TABLE public.anuncios TO anon;
+REVOKE ALL ON TABLE public.anuncios FROM PUBLIC, anon;
 GRANT SELECT ON TABLE public.artigos TO anon;
 GRANT SELECT ON TABLE public.campaign_packages TO anon;
 GRANT SELECT ON TABLE public.reunion_editorial_stories TO anon;
