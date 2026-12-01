@@ -1,32 +1,29 @@
-# Ordem de instalação proposta — Supabase DEV
+# Ordem de execução proposta — NÃO AUTORIZADA
 
-**Projeto-alvo futuro:** `avespet-dev` / `tmwzpwcrcnmmfpocoaqt`.
-**Branch:** `dev-redesign-avespet`.
-**Status:** plano técnico para avaliação; não autoriza execução SQL.
+Este arquivo é plano técnico, não permissão de executar SQL.
 
-## Etapas propostas (sujeitas a autorização separada)
+## Pré-condições bloqueadoras
 
-1. Preflight somente leitura: confirmar projeto, schemas, tabelas e migrations.
-2. `01_schema_base.sql`: criar 49 tabelas em ordem topológica e depois os 49 índices.
-3. Verificar tabelas, FKs, constraints e índices.
-4. `03_security_rls.sql`: habilitar RLS nas 49 tabelas, aplicar as 88 policies preservadas e os GRANTs mínimos.
-5. Conferir flags RLS, policies, ACLs e advisors.
-6. Testar Data API e painel Preview com usuário exclusivo de DEV.
+1. Confirmar no DEV owners, ACLs padrão, memberships/herança de roles e privilégios efetivos.
+2. Revisar as 47 funções SECURITY DEFINER e 14 triggers.
+3. Confirmar dependências de extensões, Data API e schemas gerenciados.
+4. Validar campos públicos do JSON de anúncios e controles anti-abuso do formulário de campanhas.
+5. Confirmar que nenhuma outra conversa/commit alterou a branch após esta revisão.
 
-## Arquivos adiados
+## Sequência conceitual após eventual autorização separada
 
-- `02_reservas_aves_e_pagamentos.sql`: evidência complementar redundante; não executar após `01_schema_base.sql`.
-- `04_functions_triggers.sql`: não aplicar nesta etapa. Revisar individualmente 63 funções (47 SECURITY DEFINER) e 14 triggers.
-- `supabase/infra`: não instalar; cron, pg_net, Vault, dispatch, push, e-mail, health checks e webhooks permanecem desligados.
+1. Preflight somente leitura.
+2. `01_schema_base.sql`: 49 tabelas, 15 FKs internas, 49 índices e seed fechado IA.
+3. Validar constraints, FKs, indexes, identity sequences e seed.
+4. `03_security_rls.sql`: RLS 49/49, 88 policies e GRANTs específicos.
+5. Validar owners, policies, ACLs, memberships, Data API e advisors.
+6. Testar com JWT anon, titular, outro criador, admin e Master.
+7. Testar Preview somente após aprovar a etapa de instalação.
 
-## Verificações estáticas
+## Não executar
 
-- 49 tabelas; 49 índices.
-- 15 FKs internas a `public`; zero referências antecipadas; zero ciclos detectados.
-- 88 policies; RLS ON em 49/49 tabelas.
-- 14 tabelas sem policy permanecem sem GRANTs de aplicação.
-- `auth.users` é dependência gerenciada pelo Supabase.
+- `02_reservas_aves_e_pagamentos.sql`: duplica duas tabelas/índices do schema-base.
+- `04_functions_triggers.sql`: fora da primeira etapa.
+- SQL de infra, Vault, cron, pg_net, push, e-mail, webhooks ou secrets.
 
-## Recuperação
-
-Os scripts centrais não contêm DROP, TRUNCATE ou DELETE. Em caso de erro numa eventual execução autorizada, interromper, inspecionar o estado real e corrigir o script antes de qualquer repetição. Não usar comandos destrutivos para forçar rollback.
+Nenhuma execução SQL está autorizada no momento.
