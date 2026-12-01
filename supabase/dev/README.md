@@ -1,41 +1,45 @@
 # Supabase de desenvolvimento — Avespet
 
-**Ambiente-alvo futuro:** `avespet-dev` (ref `tmwzpwcrcnmmfpocoaqt`, região `sa-east-1`).
-**Branch:** `dev-redesign-avespet`.
+**Branch:** `dev-redesign-avespet`.  
+**Projeto-alvo futuro:** `avespet-dev`.  
+**Status:** revisão estática; SQL não executado.
 
-## Estado do pacote (estático; ainda não aplicado)
+## Pacote
 
-- 49 tabelas `public`, ordenadas por dependências de FKs.
-- 49 índices criados após todas as tabelas.
-- 88 policies originais preservadas.
-- RLS habilitado para as 49 tabelas, sem exceções.
-- GRANTs CRUD específicos por tabela e role; policies destinadas a `PUBLIC` não resultam em GRANT a `PUBLIC`, mas em privilégios limitados a `anon` e `authenticated`.
-- 14 tabelas sem policies não recebem GRANTs de aplicação e permanecem fechadas.
-- 63 funções e 14 triggers inventariados em arquivo separado; não fazem parte da primeira instalação.
+- 49 tabelas e 49 índices em ordem; 15 FKs internas sem referência antecipada.
+- 88 policies preservadas em quantidade e auditadas individualmente.
+- RLS em 49/49 tabelas.
+- Nenhum destinatário pseudo-role `PUBLIC`; uso explícito de `anon`/ `authenticated`.
+- GRANTs CRUD limitados por papel/tabela; 14 tabelas internas fechadas a roles públicas.
+- Quatro identity sequences com USAGE concedido somente a service_role.
+- Seed idempotente de `avespet_ia_config` incluído, mantendo IA desligada por padrão.
 
 ## Arquivos e ordem conceitual
 
 1. `00_preflight_base.sql` — somente leitura.
-2. `01_schema_base.sql` — 49 tabelas em ordem topológica e 49 índices após as relações.
-3. `03_security_rls.sql` — RLS, 88 policies e GRANTs mínimos.
-4. `02_reservas_aves_e_pagamentos.sql` — documentação redundante; não executar, pois as duas tabelas e índices já estão em `01_schema_base.sql`.
-5. `04_functions_triggers.sql` — inventário não executável nesta fase; depende de revisão específica.
+2. `01_schema_base.sql` — 49 tabelas, FKs, 49 índices e seed fechado de configuração IA.
+3. `03_security_rls.sql` — RLS, 88 policies e ACLs explícitas.
+4. `02_reservas_aves_e_pagamentos.sql` — duplicado/complementar; NÃO executar junto com 01.
+5. `04_functions_triggers.sql` — inventário de funções/triggers; NÃO executar nesta etapa.
+6. `POLICY_AUDIT.md` — auditoria individual e matriz de acesso.
 
-## Princípios de segurança
+## Achados de segurança corrigidos
 
-- Nenhuma execução SQL está autorizada por este pacote.
-- Nunca apontar scripts para produção.
-- Não copiar usuários, registros, contatos, fotos, tokens ou outros dados reais.
-- Não criar policies genéricas para tabelas sem policy no snapshot.
-- Não conceder privilégios a `PUBLIC` quando `anon` e `authenticated` são os papéis de aplicação necessários.
-- Não conceder GRANT explícito a `service_role`; não ampliar privilégios além de CRUD.
-- Não instalar schemas de infraestrutura, cron, pg_net, Vault, webhooks, push, e-mail ou chamadas externas.
-- Não fazer deploy, merge, alterar `main` ou variáveis da Vercel.
+- A antiga policy pública de `perfil_criador` foi restringida a titular/admin autenticado; vitrine pública deve usar `perfis_comerciais_publicos`.
+- A tabela legada `aves_perdidas` passou a aceitar leitura/inserção apenas do titular autenticado.
+- Policies de proprietário/admin que estavam em `TO PUBLIC` passaram a `TO authenticated`; leituras realmente públicas usam `TO anon, authenticated`.
+- GRANTs foram regenerados a partir das policies, sem privilégios anônimos para tabelas de proprietário.
+- Quatro IDs bigint que estavam sem identity foram corrigidos.
 
-## Recuperação e validação futura
+## Pendências que bloqueiam execução
 
-Os scripts não contêm DROP, TRUNCATE ou DELETE. Uma eventual execução futura exigirá autorização separada, preflight, aplicação por etapas e inspeção do estado real após cada etapa. Se houver falha, interromper; não tentar rollback destrutivo automático.
+- Confirmar owners, default ACLs, memberships e herança de roles no banco DEV.
+- Revisar 47 funções SECURITY DEFINER e 14 triggers antes de instalar.
+- Validar Data API e os grants de service_role em tabelas auxiliares não revogadas explicitamente.
+- Confirmar campos no JSON de anúncios públicos.
+- Verificar anti-abuso/rate-limit no formulário público de campanhas.
+- Reengajamento exige seed de settings/Vault e infra; não funciona somente com 01/03.
 
-## Critérios para uma futura avaliação
+## Segurança operacional
 
-Conferir 49 tabelas, 49 índices, constraints/FKs, 49 flags RLS, 88 policies, ACLs por role, advisors e comportamento real da Data API. A conclusão só poderá ser declarada após validação em ambiente isolado.
+Nenhum SQL foi executado em qualquer projeto Supabase. Não copiar dados reais. Não alterar Production, Vercel, deploy, main ou custos. Qualquer futura execução exige autorização separada e preflight no projeto correto.
