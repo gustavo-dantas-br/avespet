@@ -140,7 +140,7 @@ export default function Inicio({ BuscaAnilha, VitrinePublica, GuiasEmDestaque, o
 
           <div className="relative mx-auto w-full max-w-xl">
             <div className="absolute -inset-3 rounded-[2rem] rotate-2" style={{ background: "#DCE9DC" }} />
-            <div className="relative overflow-hidden rounded-[1.7rem] bg-white p-3 shadow-xl" style={{ border: "1px solid #DCE7DE" }}>
+            <div className="relative overflow-hidden rounded-[1.7rem] bg-white p-3 shadow-xl" style={{ border: "1px solid #DCE7DE" }} onMouseEnter={() => setInteracaoGaleria(true)} onMouseLeave={() => setInteracaoGaleria(false)} onFocusCapture={() => setInteracaoGaleria(true)} onBlurCapture={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setInteracaoGaleria(false); }} onTouchStart={() => setInteracaoGaleria(true)} onTouchEnd={() => setInteracaoGaleria(false)}>
               <div className="mb-3 flex items-center justify-between gap-3 px-2 pt-1">
                 <div><div className="text-[11px] font-bold uppercase tracking-[.16em]" style={{ color: verde }}>Universo Avespet</div><div className="mt-1 text-lg font-bold" style={{ color: tinta }}>Aves que inspiram cuidado</div></div>
                 <div className="flex gap-2">
@@ -150,13 +150,7 @@ export default function Inicio({ BuscaAnilha, VitrinePublica, GuiasEmDestaque, o
               </div>
               <div
                 ref={galeriaRef}
-                onMouseEnter={() => setInteracaoGaleria(true)}
-                onMouseLeave={() => setInteracaoGaleria(false)}
-                onFocusCapture={() => setInteracaoGaleria(true)}
-                onBlurCapture={() => setInteracaoGaleria(false)}
-                onTouchStart={() => setInteracaoGaleria(true)}
-                onTouchEnd={() => setInteracaoGaleria(false)}
-                className="flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth pb-2"
+                className={"flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 " + (movimentoReduzido ? "" : "scroll-smooth")} role="region" aria-roledescription="carrossel"
                 style={{ scrollbarWidth: "thin" }}
                 aria-label="Galeria de aves" aria-live="off"
               >
