@@ -76,6 +76,98 @@ function Beneficio({ titulo, descricao, icone }) {
   );
 }
 
+
+function PreviaSistema() {
+  const metricas = [
+    { label: "Total de aves", value: "128", detalhe: "Registros do criatório" },
+    { label: "No plantel", value: "86", detalhe: "Aves ativas" },
+    { label: "Casais", value: "24", detalhe: "Pares organizados" },
+    { label: "À venda", value: "12", detalhe: "Disponíveis" },
+  ];
+  const modulos = ["Visão geral", "Meu plantel", "Reprodução", "Genética", "Financeiro"];
+  const aves = [
+    { nome: "Mel", especie: "Ring Neck · Verde", status: "No plantel", cor: "#DDEDE0" },
+    { nome: "Safira", especie: "Ring Neck · Azul", status: "À venda", cor: "#DCEAF4" },
+    { nome: "Luna", especie: "Calopsita · Arlequim", status: "No plantel", cor: "#F5EBD8" },
+  ];
+  return (
+    <section className="px-5 py-14 md:px-8 md:py-20" style={{ background: "#FFFFFF" }}>
+      <div className="mx-auto grid max-w-7xl items-center gap-9 lg:grid-cols-[.72fr_1.28fr]">
+        <div>
+          <div className="mb-3"><Tag>Conheça o sistema por dentro</Tag></div>
+          <h2 className="text-3xl font-bold tracking-tight md:text-4xl" style={{ color: tinta, fontFamily: "'Fraunces', Georgia, serif", lineHeight: 1.12 }}>
+            Muito mais que uma vitrine. <span style={{ color: verde }}>Um sistema para cuidar de toda a criação.</span>
+          </h2>
+          <p className="mt-4 text-base leading-7" style={{ color: texto }}>
+            No painel do Avespet, o criador acompanha o plantel, organiza casais, registra posturas, consulta informações genéticas e controla a movimentação financeira em um só lugar.
+          </p>
+          <div className="mt-6 space-y-3">
+            {[
+              ["Plantel organizado", "Cadastros, identificação, status e histórico de cada ave."],
+              ["Reprodução acompanhada", "Casais, posturas, ovos, previsões e nascimentos."],
+              ["Gestão em um só painel", "Indicadores e informações para acompanhar o criatório."],
+            ].map(([titulo, descricao]) => (
+              <div key={titulo} className="flex gap-3">
+                <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-bold" style={{ background: verdeClaro, color: verde }}>✓</span>
+                <div><h3 className="text-sm font-bold" style={{ color: tinta }}>{titulo}</h3><p className="mt-1 text-sm leading-5" style={{ color: texto }}>{descricao}</p></div>
+              </div>
+            ))}
+          </div>
+          <div className="mt-7"><Acao onClick={() => document.getElementById("criadores")?.scrollIntoView({ behavior: "smooth", block: "start" })}>Explorar recursos para criadores</Acao></div>
+        </div>
+
+        <div className="overflow-hidden rounded-[1.5rem] bg-white" style={{ border: "1px solid #D9E5DC", boxShadow: "0 24px 70px rgba(22,58,42,.13)" }}>
+          <div className="flex items-center justify-between gap-3 border-b px-4 py-3 md:px-5" style={{ borderColor: borda, background: "#FBFDFC" }}>
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg text-xs font-black text-white" style={{ background: verde }}>A</div>
+              <div><div className="text-sm font-bold" style={{ color: tinta }}>Avespet</div><div className="text-[10px]" style={{ color: texto }}>Painel do criador</div></div>
+            </div>
+            <span className="rounded-full px-2.5 py-1 text-[10px] font-semibold" style={{ background: verdeClaro, color: verde }}>PRÉVIA ILUSTRATIVA · DADOS FICTÍCIOS</span>
+          </div>
+          <div className="grid min-h-[360px] grid-cols-[112px_1fr] sm:grid-cols-[150px_1fr]">
+            <aside className="border-r p-2.5 sm:p-3" style={{ borderColor: borda, background: "#F7FAF7" }}>
+              <div className="mb-3 px-2 text-[9px] font-bold uppercase tracking-wider" style={{ color: "#829187" }}>Menu</div>
+              {modulos.map((modulo, index) => (
+                <div key={modulo} className="mb-1 flex items-center gap-1.5 rounded-lg px-2 py-2 text-[10px] font-semibold sm:gap-2 sm:px-2.5 sm:text-xs" style={{ background: index === 0 ? verdeClaro : "transparent", color: index === 0 ? verde : "#65756B" }}>
+                  <span className="text-xs" aria-hidden="true">{["▦", "♧", "◷", "✧", "＄"][index]}</span><span className="truncate">{modulo}</span>
+                </div>
+              ))}
+              <div className="mt-5 rounded-lg p-2" style={{ background: "#EAF2EA" }}>
+                <div className="text-[9px] font-bold" style={{ color: verde }}>Seu criatório</div>
+                <div className="mt-1 text-[9px] leading-4" style={{ color: "#65756B" }}>Informações reunidas em um só lugar.</div>
+              </div>
+            </aside>
+            <div className="min-w-0 p-3 sm:p-5">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div><div className="text-base font-bold sm:text-lg" style={{ color: tinta }}>Visão geral</div><div className="mt-1 text-[10px] sm:text-xs" style={{ color: texto }}>Acompanhe os principais números do seu criatório.</div></div>
+                <span className="rounded-lg border px-2 py-1 text-[9px] font-semibold sm:text-[10px]" style={{ borderColor: borda, color: verde }}>Painel demonstrativo</span>
+              </div>
+              <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {metricas.map((m) => <div key={m.label} className="min-w-0 rounded-xl border p-2.5 sm:p-3" style={{ borderColor: borda, background: "#FFFFFF" }}><div className="truncate text-[9px] font-semibold sm:text-[10px]" style={{ color: texto }}>{m.label}</div><div className="mt-1 text-xl font-bold sm:text-2xl" style={{ color: verde }}>{m.value}</div><div className="mt-1 hidden truncate text-[9px] sm:block" style={{ color: "#819087" }}>{m.detalhe}</div></div>)}
+              </div>
+              <div className="mt-3 rounded-xl border p-3 sm:p-4" style={{ borderColor: borda }}>
+                <div className="flex items-center justify-between gap-2"><div className="text-xs font-bold sm:text-sm" style={{ color: tinta }}>Próximas ações do criatório</div><span className="text-[9px] font-semibold" style={{ color: verde }}>Agenda</span></div>
+                <div className="mt-3 space-y-2">
+                  {["Acompanhar previsão de eclosão", "Conferir registros de sexagem"].map((item) => <div key={item} className="flex items-center gap-2 rounded-lg p-2" style={{ background: "#F7FAF7" }}><span className="h-2 w-2 shrink-0 rounded-full" style={{ background: "#C18A24" }} /><span className="text-[10px] sm:text-xs" style={{ color: "#52665A" }}>{item}</span></div>)}
+                </div>
+              </div>
+              <div className="mt-3 rounded-xl border p-3 sm:p-4" style={{ borderColor: borda }}>
+                <div className="flex items-center justify-between gap-2"><div className="text-xs font-bold sm:text-sm" style={{ color: tinta }}>Aves cadastradas recentemente</div><span className="text-[9px] font-semibold" style={{ color: verde }}>Meu plantel →</span></div>
+                <div className="mt-2 divide-y" style={{ borderColor: borda }}>
+                  {aves.map((ave) => <div key={ave.nome} className="flex items-center gap-2.5 py-2"><span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-bold" style={{ background: ave.cor, color: verde }}>♧</span><div className="min-w-0 flex-1"><div className="text-[10px] font-bold sm:text-xs" style={{ color: tinta }}>{ave.nome}</div><div className="truncate text-[9px] sm:text-[10px]" style={{ color: texto }}>{ave.especie}</div></div><span className="rounded-full px-2 py-1 text-[8px] font-semibold sm:text-[9px]" style={{ background: ave.status === "À venda" ? "#FFF5E4" : verdeClaro, color: ave.status === "À venda" ? "#8B641D" : verde }}>{ave.status}</span></div>)}
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="border-t px-4 py-2.5 text-center text-[9px] sm:text-[10px]" style={{ borderColor: borda, background: "#FBFDFC", color: "#718176" }}>
+            Interface demonstrativa baseada nos módulos existentes do Avespet. Os dados exibidos são fictícios.
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export default function Inicio({ BuscaAnilha, VitrinePublica, GuiasEmDestaque, onEntrar }) {
   const galeriaRef = React.useRef(null);
   const [galeriaPausada, setGaleriaPausada] = React.useState(false);
@@ -175,6 +267,8 @@ export default function Inicio({ BuscaAnilha, VitrinePublica, GuiasEmDestaque, o
           </div>
         </div>
       </section>
+
+      <PreviaSistema />
 
       <section className="px-5 py-12 md:px-8 md:py-16">
         <div className="mx-auto max-w-7xl">
