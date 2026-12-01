@@ -55,10 +55,11 @@ const navigation = [
 ];
 
 const metrics = [
-  { label: "Contas cadastradas", key: "auth_users", icon: Users, tint: "#eaf1ff", color: "#4169a8", hint: "Usuários registrados na plataforma" },
-  { label: "Aves cadastradas", key: "aves", icon: Bird, tint: "#e8f5ee", color: "#27845b", hint: "Registros de aves" },
-  { label: "Anúncios publicados", key: "anuncios", icon: Megaphone, tint: "#fff3e5", color: "#b8792b", hint: "Anúncios de aves" },
-  { label: "Aves perdidas", key: "anuncios_aves_perdidas", icon: Activity, tint: "#f2edff", color: "#7955b3", hint: "Anúncios de localização" },
+  { label: "Contas cadastradas", key: "auth_users", icon: Users, tint: "#e8f5ee", color: "#176b45", hint: "Usuários registrados no Supabase Auth" },
+  { label: "Perfis de criadores", key: "perfil_criador", icon: Users, tint: "#edf7f0", color: "#287a50", hint: "Perfis cadastrados; não equivale a contas Auth" },
+  { label: "Aves cadastradas", key: "aves", icon: Bird, tint: "#e8f5ee", color: "#176b45", hint: "Registros de aves" },
+  { label: "Anúncios publicados", key: "anuncios", icon: Megaphone, tint: "#f0f6f1", color: "#397b55", hint: "Registros de anúncios de aves" },
+  { label: "Aves perdidas", key: "anuncios_aves_perdidas", icon: Activity, tint: "#eef5f0", color: "#4a8060", hint: "Anúncios de localização" },
 ];
 
 const comingSoon = {
@@ -91,7 +92,7 @@ function VisitsChart({ visits = [], loading }) {
     <article className="rounded-2xl border bg-white p-5 sm:p-6" style={{ borderColor: "#e9edf2", boxShadow: "0 2px 10px rgba(21,36,56,.025)" }}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2 text-slate-800"><span className="flex h-9 w-9 items-center justify-center rounded-xl" style={{ background: "#edf3fb", color: "#42658e" }}><Eye size={18} /></span><h2 className="font-semibold">Acessos ao site</h2></div>
+          <div className="flex items-center gap-2 text-slate-800"><span className="flex h-9 w-9 items-center justify-center rounded-xl" style={{ background: "#eaf5ee", color: "#176b45" }}><Eye size={18} /></span><h2 className="font-semibold">Acessos ao site</h2></div>
           <p className="mt-2 text-sm text-slate-500">Visitas registradas nos últimos 14 dias</p>
         </div>
         <div className="text-right"><p className="text-2xl font-bold tracking-tight text-slate-900 tabular-nums">{loading ? "—" : number(total)}</p><p className="text-xs text-slate-400">visitas no período</p></div>
@@ -104,7 +105,7 @@ function VisitsChart({ visits = [], loading }) {
               return <div key={day.date} className="group/bar flex h-full min-w-0 flex-1 flex-col justify-end">
                 <div className="relative flex h-full items-end">
                   <div className="absolute bottom-full left-1/2 z-10 mb-2 hidden -translate-x-1/2 whitespace-nowrap rounded-lg bg-slate-900 px-2 py-1 text-[11px] text-white shadow-lg group-hover/bar:block">{number(day.total)} visitas</div>
-                  <div className="w-full rounded-t-md transition-all duration-300 hover:opacity-75" style={{ height: height + "%", background: "linear-gradient(180deg,#6d91bd 0%,#345779 100%)" }} />
+                  <div className="w-full rounded-t-md transition-all duration-300 hover:opacity-75" style={{ height: height + "%", background: "linear-gradient(180deg,#55a878 0%,#176b45 100%)" }} />
                 </div>
               </div>;
             })}
@@ -139,6 +140,7 @@ export default function MasterApp({ user, onLogout }) {
   const [analytics, setAnalytics] = useState(null);
   const [summaryLoading, setSummaryLoading] = useState(true);
   const [summaryError, setSummaryError] = useState("");
+  const [summaryUpdatedAt, setSummaryUpdatedAt] = useState(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [supportDraft, setSupportDraft] = useState(null);
   const [supportUnread, setSupportUnread] = useState(0);
@@ -158,6 +160,7 @@ export default function MasterApp({ user, onLogout }) {
       } else {
         setSummary(data?.counts || {});
         setAnalytics(data?.analytics || null);
+        setSummaryUpdatedAt(new Date());
       }
     } catch {
       setSummary(null);
@@ -255,20 +258,20 @@ export default function MasterApp({ user, onLogout }) {
           {activeSection === "overview" ? (
             <>
               <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
-                <div><p className="text-[10px] font-bold uppercase tracking-[.2em]" style={{ color: "#a27b2e" }}>Central de gestão</p><h1 className="mt-2 text-[26px] font-bold tracking-tight text-slate-900 sm:text-[32px]">Visão geral</h1><p className="mt-1.5 max-w-2xl text-sm text-slate-500">Acompanhe o crescimento, a atividade e a saúde operacional do Avespet em um só lugar.</p></div>
-                <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-500"><CalendarDays size={15} /><span>Atualizado {new Date().toLocaleDateString("pt-BR")}</span></div>
+                <div><p className="text-[10px] font-bold uppercase tracking-[.2em]" style={{ color: "#176b45" }}>Central de gestão</p><h1 className="mt-2 text-[26px] font-bold tracking-tight text-slate-900 sm:text-[32px]">Visão geral</h1><p className="mt-1.5 max-w-2xl text-sm text-slate-500">Acompanhe os principais indicadores e a operação do Avespet em um só lugar.</p></div>
+                <div className="flex items-center gap-2 rounded-xl border border-emerald-100 bg-white px-3 py-2 text-xs text-slate-500"><CalendarDays size={15} className="text-emerald-700" /><span>{summaryUpdatedAt ? "Dados atualizados às " + summaryUpdatedAt.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : "Aguardando atualização dos dados"}</span></div>
               </div>
 
               {summaryError && <div role="alert" className="mb-5 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"><LockKeyhole size={18} className="mt-0.5 shrink-0" /><div><p className="font-semibold">Indicadores indisponíveis</p><p className="mt-1">{summaryError} A área administrativa permanece protegida enquanto os dados são verificados.</p></div></div>}
 
-              <section className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-4">
+              <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
                 {metrics.map((item) => <MetricCard key={item.key} item={item} value={summary?.[item.key]} loading={summaryLoading} />)}
               </section>
 
               <section className="mt-5 grid gap-5 2xl:grid-cols-[1.65fr_1fr]">
                 <VisitsChart visits={analytics?.visits || []} loading={summaryLoading} />
-                <div className="rounded-2xl p-5 sm:p-6" style={{ background: "linear-gradient(135deg,#1b304b 0%,#294766 100%)", boxShadow: "0 8px 24px rgba(24,43,69,.12)" }}>
-                  <div className="flex items-center justify-between"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-[#e4c77f]"><Activity size={19} /></span><span className="rounded-full border border-white/15 px-2.5 py-1 text-[10px] font-semibold text-slate-200">RESUMO DA PLATAFORMA</span></div>
+                <div className="rounded-2xl p-5 sm:p-6" style={{ background: "linear-gradient(135deg,#155c3d 0%,#247a50 100%)", boxShadow: "0 8px 24px rgba(24,43,69,.12)" }}>
+                  <div className="flex items-center justify-between"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-[#e4c77f]"><Activity size={19} /></span><span className="rounded-full border border-white/20 px-2.5 py-1 text-[10px] font-semibold text-emerald-50">RESUMO DA PLATAFORMA</span></div>
                   <p className="mt-6 text-sm text-slate-300">Visitas registradas no período</p><p className="mt-1 text-4xl font-bold tracking-tight text-white tabular-nums">{summaryLoading ? "—" : number(analytics?.totalVisits)}</p>
                   <div className="my-5 h-px bg-white/15" />
                   <div className="flex items-center justify-between gap-3"><div><p className="text-xs text-slate-300">Contas administrativas</p><p className="mt-1 text-2xl font-bold text-white tabular-nums">{summaryLoading ? "—" : number(summary?.admins)}</p></div><span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-[#e4c77f]"><ShieldCheck size={20} /></span></div>
