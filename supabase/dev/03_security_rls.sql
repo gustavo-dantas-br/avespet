@@ -97,7 +97,7 @@ USING ((EXISTS ( SELECT 1
    FROM admins
   WHERE (admins.user_id = auth.uid()))));
 
-CREATE POLICY "qualquer um pode ver anuncios aprovados" ON public.anuncios AS PERMISSIVE FOR SELECT TO public
+CREATE POLICY "qualquer um pode ver anuncios aprovados" ON public.anuncios AS PERMISSIVE FOR SELECT TO anon, authenticated
 USING (((ativo = true) AND (status = 'aprovado'::text)));
 
 CREATE POLICY "usuario gerencia seus proprios anuncios" ON public.anuncios AS PERMISSIVE FOR ALL TO authenticated
@@ -140,7 +140,7 @@ USING ((EXISTS ( SELECT 1
    FROM admins
   WHERE (admins.user_id = auth.uid()))));
 
-CREATE POLICY "qualquer um le artigos publicados" ON public.artigos AS PERMISSIVE FOR SELECT TO public
+CREATE POLICY "qualquer um le artigos publicados" ON public.artigos AS PERMISSIVE FOR SELECT TO anon, authenticated
 USING ((publicado = true));
 
 CREATE POLICY ave_cuidados_delete ON public.ave_cuidados_registros AS PERMISSIVE FOR DELETE TO authenticated
@@ -417,17 +417,15 @@ USING ((EXISTS ( SELECT 1
    FROM admins
   WHERE (admins.user_id = auth.uid()))));
 
--- ACLs explícitas: RLS permanece como controle por linha.
+-- ACLs explícitas: RLS controla o acesso por linha; GRANT controla acesso ao objeto.
 GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
 
--- Tabelas internas: revogar acessos genéricos e conceder somente o necessário.
+-- Tabelas internas sem policies: acesso negado às roles públicas e ao service_role por padrão.
 REVOKE ALL ON TABLE public.avespet_ia_config, public.avespet_ia_consumo, public.creator_entitlement_overrides, public.email_reengagement_delivery, public.email_reengagement_settings, public.email_user_activity, public.master_audit_log, public.master_notifications, public.master_support_cases, public.master_support_events, public.platform_feature_rollout, public.aves_perdidas_emails_aprovacao, public.campaign_order_operations, public.campaign_order_events FROM PUBLIC, anon, authenticated, service_role;
 
 GRANT SELECT ON TABLE public.anuncios TO anon;
 GRANT SELECT ON TABLE public.artigos TO anon;
-GRANT SELECT, INSERT ON TABLE public.aves_perdidas TO anon;
 GRANT SELECT ON TABLE public.campaign_packages TO anon;
-GRANT SELECT ON TABLE public.perfil_criador TO anon;
 GRANT SELECT ON TABLE public.reunion_editorial_stories TO anon;
 GRANT SELECT ON TABLE public.perfis_comerciais_publicos TO anon;
 GRANT INSERT ON TABLE public.solicitacoes_campanhas_aves TO anon;
@@ -467,7 +465,7 @@ GRANT SELECT ON TABLE public.support_ticket_messages TO authenticated;
 GRANT SELECT ON TABLE public.platform_payment_records TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.reserva_pagamentos TO authenticated;
 
--- Edge Functions/RPCs confiáveis: privilégios mínimos observados no código e migrations.
+-- Edge Functions/RPCs confiáveis: menor privilégio observado no código e nas migrations.
 GRANT SELECT ON TABLE public.avespet_ia_config TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.creator_entitlement_overrides TO service_role;
 GRANT SELECT, INSERT, UPDATE ON TABLE public.email_reengagement_delivery TO service_role;
@@ -482,7 +480,7 @@ GRANT SELECT, INSERT, UPDATE ON TABLE public.campaign_order_operations TO servic
 GRANT SELECT, INSERT ON TABLE public.campaign_order_events TO service_role;
 GRANT SELECT (id, actor_user_id, action, created_at, resource_type, resource_id) ON TABLE public.master_audit_log TO service_role;
 
--- Sequences identity: uso somente pelo backend confiável.
+-- Sequences identity: acesso somente ao backend confiável.
 GRANT USAGE ON SEQUENCE public.email_reengagement_delivery_id_seq TO service_role;
 GRANT USAGE ON SEQUENCE public.master_audit_log_id_seq TO service_role;
 GRANT USAGE ON SEQUENCE public.master_support_events_id_seq TO service_role;
