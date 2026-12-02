@@ -2,7 +2,7 @@
 
 > **STATUS: RASCUNHO INTERNO — NÃO PUBLICAR COMO VERSÃO VIGENTE.**
 >
-> Este texto foi preparado como base de trabalho para o Avespet. Antes de ser apresentado aos usuários ou usado como condição de cadastro, precisa ser revisado e aprovado juridicamente, além de receber os dados completos do responsável pela plataforma e ser conferido com os fluxos, preços e integrações efetivamente ativos.
+> Este texto foi preparado como base de trabalho para o Avespet. Antes de ser apresentado aos usuários ou usado como condição de cadastro, precisa ser revisado e aprovado juridicamente, e ser conferido com os fluxos, preços e integrações efetivamente ativos.
 
 **Versão:** minuta 0.1  
 **Data do rascunho:** 02/12/2026  
@@ -14,10 +14,10 @@
 O Avespet é uma plataforma digital destinada a auxiliar criadores e responsáveis por aves na organização de informações de plantel e no acesso a funcionalidades relacionadas à divulgação de aves, anúncios, aves perdidas, conteúdo educativo e ferramentas digitais.
 
 **Dados que precisam ser preenchidos antes da publicação:**
-- Razão social ou nome completo do responsável legal pela operação: **[PREENCHER]**
-- CPF/CNPJ: **[PREENCHER]**
-- Endereço para comunicações legais: **[PREENCHER]**
-- E-mail oficial para assuntos jurídicos e privacidade: **[PREENCHER]**
+- Razão social: **NEBULA CLW LTDA**
+- CNPJ: **67.073.285/0001-61**
+- Endereço para comunicações legais: **Rua Celestino Marinelli, 10 — Parque São Domingos, São Paulo/SP — CEP 05126-120**
+- E-mail para assuntos jurídicos e privacidade: **contato@nebulaclw.com**
 - Canal oficial de suporte: confirmar o canal e horário efetivamente oferecidos.
 
 Neste documento, “Avespet” significa a plataforma e seu responsável legal, após a identificação acima ser completada.
@@ -139,7 +139,7 @@ O Avespet não controla integralmente a conduta de usuários, a veracidade de co
 
 Dúvidas, solicitações e reclamações poderão ser encaminhadas pelos canais oficiais exibidos na plataforma. Os canais, horários e prazos de atendimento devem ser confirmados e informados de forma clara.
 
-**E-mail oficial:** [PREENCHER]  
+**E-mail para assuntos jurídicos, privacidade e contato institucional:** contato@nebulaclw.com  
 **Canal de suporte:** [CONFIRMAR URL, disponibilidade e horário]
 
 ## 15. Lei aplicável e solução de conflitos
@@ -156,8 +156,8 @@ A versão vigente deverá indicar data de publicação, número da versão e can
 
 ## Checklist obrigatório antes da publicação
 
-- [ ] Inserir razão social/nome completo, CPF/CNPJ e endereço do responsável legal.
-- [ ] Confirmar e-mail e canais reais de suporte.
+- [x] Inserir razão social, CNPJ e endereço do responsável legal, conforme dados fornecidos pelo responsável.
+- [ ] Confirmar se contato@nebulaclw.com também será o canal de suporte ao usuário e informar canais, disponibilidade e horário de atendimento.
 - [ ] Conferir a Política de Privacidade publicada em `/privacidade` e sua correspondência com o serviço atual.
 - [ ] Validar planos, limites, preços, renovação, cancelamento, reembolso e meios de pagamento.
 - [ ] Validar regras de anúncios, moderação, Aves Perdidas e intermediação de contatos.
