@@ -86,11 +86,34 @@ O Avespet mantém categorias distintas de oferta, que não devem ser confundidas
 
 ### 7.1. Planos da plataforma
 
-O catálogo técnico atualmente documentado contém as modalidades Gratuito, Essencial e Profissional. O estado operacional registrado para o catálogo é: **somente o plano Gratuito está ativo; Essencial e Profissional permanecem inativos, provisórios e não contratáveis**. Não há checkout, processamento de pagamentos, atribuição automática de assinaturas ou cobrança recorrente implementados no fluxo documentado.
+O Avespet poderá disponibilizar diferentes modalidades de acesso para atender criadores em etapas distintas de sua atividade. A estratégia da plataforma combina uma modalidade gratuita de entrada, destinada ao cadastro e à gestão inicial do plantel, com modalidades pagas que poderão liberar ferramentas de gestão e produtividade mais avançadas.
 
-A oferta gratuita foi planejada com cadastro básico e referência de até 10 aves, podendo ter recursos limitados em comparação com modalidades futuras. Esse limite não deve ser apresentado como bloqueio já aplicado a todas as contas existentes: a documentação técnica registra que o limite foi configurado como referência de catálogo, sem imposição de novo bloqueio aos criadores da produção naquela implementação.
+**Plano Gratuito**
 
-As funcionalidades pagas — como genética avançada, reprodução, financeiro, campanhas e pós-venda — somente poderão ser anunciadas como incluídas em plano quando estiverem efetivamente habilitadas, com condições e limites descritos na oferta apresentada ao usuário.
+A modalidade Gratuito tem como finalidade permitir que o criador conheça a plataforma, mantenha seu perfil e organize o início de seu plantel. A configuração comercial planejada prevê limite de até **10 aves** e acesso às funcionalidades básicas de:
+- cadastro e manutenção do perfil do criador;
+- painel e indicadores básicos;
+- cadastro e gestão básica do plantel;
+- recursos básicos de anúncios, conforme as regras e a disponibilidade da plataforma.
+
+O acesso gratuito não significa acesso irrestrito a todos os módulos, ferramentas ou capacidades do Avespet. Recursos avançados poderão ser reservados às modalidades pagas. Ao atingir o limite de aves ou tentar utilizar uma funcionalidade não incluída, o usuário poderá receber aviso para conhecer as modalidades disponíveis, sem que isso autorize cobrança automática ou contratação sem manifestação expressa.
+
+**Planos Essencial e Profissional**
+
+As modalidades Essencial e Profissional estão previstas para oferecer recursos adicionais mediante assinatura, com benefícios e limites próprios que deverão ser apresentados claramente antes de sua disponibilização. A divisão funcional planejada é:
+
+- **Essencial:** ferramentas avançadas de gestão, incluindo árvore genealógica, calculadora genética, reprodução, financeiro, clientes e fornecedores e reservas.
+- **Profissional:** recursos do Essencial e, adicionalmente, ferramentas de pós-venda e relatórios avançados.
+
+A lista acima registra a direção comercial planejada, não uma declaração de que esses planos já estejam disponíveis ou contratáveis. Os nomes, benefícios finais, limites de uso, preços, periodicidade, forma de pagamento, renovação e condições de cancelamento deverão ser confirmados e exibidos na oferta vigente antes da ativação comercial.
+
+**Disponibilidade atual e ativação futura**
+
+Na documentação técnica consultada para esta minuta, somente o plano Gratuito consta como ativo no catálogo; Essencial e Profissional permanecem inativos e provisórios. Não há checkout, processamento de pagamentos, atribuição automática de assinaturas ou cobrança recorrente implementados no fluxo documentado.
+
+O limite de até 10 aves é a regra comercial planejada para o Gratuito, mas sua aplicação efetiva deverá ser conferida na implementação e comunicada aos usuários antes de produzir bloqueios. Não se deve tratar esse limite como já aplicado a todas as contas existentes sem validação técnica e comunicação adequada.
+
+A Avespet IA não é incluída como benefício garantido de qualquer plano nesta versão dos Termos. Sua disponibilidade, franquias e eventual inclusão em modalidades específicas permanecem sujeitas a definição e a aviso próprio.
 
 ### 7.2. Pacotes de divulgação de Aves Perdidas
 
@@ -180,7 +203,7 @@ A versão vigente deverá indicar data de publicação, número da versão e can
 - [x] Inserir razão social, CNPJ e endereço do responsável legal, conforme dados fornecidos pelo responsável.
 - [x] Registrar o canal de suporte ao usuário informado: suporte@avespet.com.br.
 - [ ] Conferir a Política de Privacidade publicada em `/privacidade` e sua correspondência com o serviço atual.
-- [x] Registrar o estado técnico documentado: somente Gratuito ativo; Essencial/Profissional inativos; sem checkout, pagamentos ou assinaturas automáticas.\n- [ ] Confirmar se o limite de 10 aves será aplicado a novas contas e em que data; não afirmar que já bloqueia contas existentes.\n- [ ] Validar planos, limites, preços, renovação, cancelamento, reembolso e meios de pagamento antes de ativar qualquer cobrança.\n- [ ] Conferir catálogo dinâmico de pacotes de Aves Perdidas e os detalhes efetivamente exibidos em cada oferta.
+- [x] Registrar o estado técnico documentado: somente Gratuito ativo; Essencial/Profissional inativos; sem checkout, pagamentos ou assinaturas automáticas.\n- [x] Registrar a divisão comercial planejada: Gratuito (até 10 aves, perfil, painel e plantel básicos); Essencial (genética, reprodução, financeiro, clientes/fornecedores e reservas); Profissional (Essencial + pós-venda e relatórios avançados).\n- [ ] Confirmar implementação, data de início e comunicação do limite de 10 aves; não afirmar que já bloqueia contas existentes.\n- [ ] Validar planos, limites, preços, renovação, cancelamento, reembolso e meios de pagamento antes de ativar qualquer cobrança.\n- [ ] Conferir catálogo dinâmico de pacotes de Aves Perdidas e os detalhes efetivamente exibidos em cada oferta.
 - [ ] Validar regras de anúncios, moderação, Aves Perdidas e intermediação de contatos.
 - [ ] Validar o funcionamento e os avisos de privacidade da Avespet IA.
 - [ ] Definir procedimento de aceite, registro da versão aceita e comunicação de alterações.
