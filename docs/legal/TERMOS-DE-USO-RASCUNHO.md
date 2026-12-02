@@ -18,7 +18,7 @@ O Avespet é uma plataforma digital destinada a auxiliar criadores e responsáve
 - CNPJ: **67.073.285/0001-61**
 - Endereço para comunicações legais: **Rua Celestino Marinelli, 10 — Parque São Domingos, São Paulo/SP — CEP 05126-120**
 - E-mail para assuntos jurídicos e privacidade: **contato@nebulaclw.com**
-- Canal oficial de suporte: confirmar o canal e horário efetivamente oferecidos.
+- Canal oficial de suporte ao usuário: **suporte@avespet.com.br**.
 
 Neste documento, “Avespet” significa a plataforma e seu responsável legal, após a identificação acima ser completada.
 
@@ -140,7 +140,7 @@ O Avespet não controla integralmente a conduta de usuários, a veracidade de co
 Dúvidas, solicitações e reclamações poderão ser encaminhadas pelos canais oficiais exibidos na plataforma. Os canais, horários e prazos de atendimento devem ser confirmados e informados de forma clara.
 
 **E-mail para assuntos jurídicos, privacidade e contato institucional:** contato@nebulaclw.com  
-**Canal de suporte:** [CONFIRMAR URL, disponibilidade e horário]
+**E-mail de suporte ao usuário:** suporte@avespet.com.br
 
 ## 15. Lei aplicável e solução de conflitos
 
@@ -157,7 +157,7 @@ A versão vigente deverá indicar data de publicação, número da versão e can
 ## Checklist obrigatório antes da publicação
 
 - [x] Inserir razão social, CNPJ e endereço do responsável legal, conforme dados fornecidos pelo responsável.
-- [ ] Confirmar se contato@nebulaclw.com também será o canal de suporte ao usuário e informar canais, disponibilidade e horário de atendimento.
+- [x] Registrar o canal de suporte ao usuário informado: suporte@avespet.com.br.
 - [ ] Conferir a Política de Privacidade publicada em `/privacidade` e sua correspondência com o serviço atual.
 - [ ] Validar planos, limites, preços, renovação, cancelamento, reembolso e meios de pagamento.
 - [ ] Validar regras de anúncios, moderação, Aves Perdidas e intermediação de contatos.
