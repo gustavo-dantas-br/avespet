@@ -106,3 +106,13 @@ Obter o texto integral da Política de Privacidade atualmente publicada e confro
 - LGPD — Lei nº 13.709/2018: https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm
 - ANPD — Direitos dos titulares: https://www.gov.br/anpd/pt-br/assuntos/titular-de-dados/direito-dos-titulares
 - ANPD — Agentes de tratamento e encarregado: https://www.gov.br/anpd/pt-br/assuntos/agentes-de-tratamento
+
+
+## 8. Ressalva adicional — contatos públicos e fluxos legados
+
+A revisão identificou mais de um fluxo de consulta pública:
+- A RPC de perfis comerciais retorna WhatsApp apenas quando existe autorização comercial explícita, e a interface do perfil informa que compradores poderão entrar em contato diretamente.
+- O cliente também possui uma busca pública por anilha que consome RPCs de anúncios/perdas e mapeia um campo `whatsapp` no resultado. A presença desse campo no cliente não prova, isoladamente, que a RPC o exponha em todos os casos; é necessário conferir a definição efetiva das funções e as permissões no banco de desenvolvimento.
+- Há também o fluxo de ave encontrada que informa ao usuário que seus dados de contato ficam reservados ao suporte e são intermediados.
+
+**Ação antes da publicação:** testar e documentar separadamente cada RPC pública de consulta por anilha e cada vitrine, confirmando exatamente quais campos são devolvidos. Não declarar genericamente que nenhum WhatsApp de criador é público: nos anúncios comerciais, o WhatsApp pode ser divulgado após autorização explícita. Também não declarar que o contato de todas as ocorrências de ave perdida é sempre privado sem verificar as RPCs legadas.
