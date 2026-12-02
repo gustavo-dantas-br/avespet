@@ -168,7 +168,7 @@ function PreviaSistema() {
   );
 }
 
-export default function Inicio({ BuscaAnilha, VitrinePublica, GuiasEmDestaque, onEntrar }) {
+export default function Inicio({ BuscaAnilha, VitrinePublica, GuiasEmDestaque, onEntrar, onCadastrar }) {
   const galeriaRef = React.useRef(null);
   const [galeriaPausada, setGaleriaPausada] = React.useState(false);
   const [interacaoGaleria, setInteracaoGaleria] = React.useState(false);
@@ -298,7 +298,7 @@ export default function Inicio({ BuscaAnilha, VitrinePublica, GuiasEmDestaque, o
           </div>
           <div className="mt-7 flex flex-col items-start justify-between gap-4 rounded-2xl p-6 md:flex-row md:items-center md:p-8" style={{ background: verdeClaro }}>
             <div className="max-w-2xl"><h3 className="text-xl font-bold" style={{ color: verde }}>Não espere sua ave desaparecer para se preparar.</h3><p className="mt-2 text-sm leading-6" style={{ color: "#4E6758" }}>Crie sua conta gratuitamente e conheça os recursos de identificação e proteção do Avespet.</p></div>
-            <Acao onClick={onEntrar}>Criar minha conta gratuita</Acao>
+            <Acao onClick={onCadastrar}>Criar minha conta gratuita</Acao>
           </div>
         </div>
       </section>
@@ -331,7 +331,7 @@ export default function Inicio({ BuscaAnilha, VitrinePublica, GuiasEmDestaque, o
               <Beneficio icone="05" titulo="Relacionamento" descricao="Clientes e fornecedores organizados." />
               <Beneficio icone="06" titulo="Vendas" descricao="Anúncios e acompanhamento pós-venda." />
             </div>
-            <div className="flex flex-wrap gap-3"><Acao onClick={onEntrar}>Criar conta gratuita</Acao><Acao href="/aves-a-venda" secundaria>Ver aves anunciadas</Acao></div>
+            <div className="flex flex-wrap gap-3"><Acao onClick={onCadastrar}>Criar conta gratuita</Acao><Acao href="/aves-a-venda" secundaria>Ver aves anunciadas</Acao></div>
             <p className="mt-3 text-xs" style={{ color: texto }}>Comece gratuitamente. Recursos e serviços adicionais podem ter condições próprias.</p>
           </div>
         </div>
@@ -366,7 +366,7 @@ export default function Inicio({ BuscaAnilha, VitrinePublica, GuiasEmDestaque, o
       <section className="px-5 pb-5 pt-2 md:px-8">
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 rounded-[2rem] p-7 md:flex-row md:items-center md:p-10" style={{ background: verdeEscuro }}>
           <div><div className="mb-3"><Tag escura>Faça parte</Tag></div><h2 className="text-2xl font-bold md:text-3xl" style={{ color: "#FFFFFF", fontFamily: "'Fraunces', Georgia, serif" }}>O universo das aves fica melhor quando estamos conectados.</h2><p className="mt-2 max-w-xl text-sm leading-6" style={{ color: "#C4D5CA" }}>Crie sua conta gratuitamente e descubra os recursos do Avespet para cuidar, encontrar e criar aves.</p></div>
-          <Acao onClick={onEntrar} clara>Começar gratuitamente</Acao>
+          <Acao onClick={onCadastrar} clara>Começar gratuitamente</Acao>
         </div>
       </section>
     </div>
