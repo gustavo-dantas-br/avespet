@@ -444,14 +444,16 @@ function LoginModal({ onFechar }) {
           <Feather size={20} color="#A6402B" />
           <div style={{ color: "#1D2B25", fontWeight: 700, fontSize: 16, fontFamily: "'Fraunces', serif" }}>Avespet</div>
         </div>
-        <h2 className="text-center ui-sans font-semibold mb-5" style={{ color: "#1D2B25" }}>{mode === "login" ? "Entrar na sua conta" : mode === "forgot" ? "Recuperar senha" : "Criar conta gratuita"}</h2>
+        <h2 id="avespet-auth-title" className="text-center ui-sans font-semibold mb-5" style={{ color: "#1D2B25" }}>{mode === "login" ? "Entrar na sua conta" : mode === "forgot" ? "Recuperar senha" : "Criar conta gratuita"}</h2>
         {error && <div role="alert" aria-live="polite" className="ui-sans text-sm mb-4 px-3 py-2 rounded-lg" style={{ background: "#f0dad4", color: "#a6402b" }}>{error}</div>}
         {message && <div role="status" aria-live="polite" className="ui-sans text-sm mb-4 px-3 py-2 rounded-lg" style={{ background: "#E8F1E9", color: "#174B3B" }}>{message}</div>}
         {message ? (
-          {mode === "signup" && <button type="button" disabled={reenviando} onClick={reenviarConfirmacao} className="ui-sans w-full px-4 py-2.5 rounded-lg text-sm font-semibold mb-2" style={{ border: "1px solid #C9D9CC", color: "#174B3B" }}>{reenviando ? "Reenviando..." : "Reenviar e-mail de confirmação"}</button>}
-          <button type="button" onClick={onFechar} className="ui-sans w-full px-4 py-2.5 rounded-lg text-sm font-semibold" style={{ background: "#174B3B", color: "#FFFFFF" }}>
-            Voltar para entrar
-          </button>
+          <>
+            {mode === "signup" && <button type="button" disabled={reenviando} onClick={reenviarConfirmacao} className="ui-sans w-full px-4 py-2.5 rounded-lg text-sm font-semibold mb-2" style={{ border: "1px solid #C9D9CC", color: "#174B3B" }}>{reenviando ? "Reenviando..." : "Reenviar e-mail de confirmação"}</button>}
+            <button type="button" onClick={onFechar} className="ui-sans w-full px-4 py-2.5 rounded-lg text-sm font-semibold" style={{ background: "#174B3B", color: "#FFFFFF" }}>
+              Voltar para entrar
+            </button>
+          </>
         ) : (
           <>
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
