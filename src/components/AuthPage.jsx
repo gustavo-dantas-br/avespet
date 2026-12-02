@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { Feather, Loader2, Search, Phone, ArrowLeft, MessageCircle, X } from "lucide-react";
+import { Feather, Loader2, Search, Phone, ArrowLeft, MessageCircle, X, Eye, EyeOff } from "lucide-react";
 import { supabase } from "../supabaseClient";
 import { lerCadastroPendente } from "../features/aves-perdidas/services/cadastroPendenteAvePerdida";
 import {
@@ -383,6 +383,21 @@ function LoginModal({ onFechar }) {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [mostrarSenha, setMostrarSenha] = useState(false);
+  const [reenviando, setReenviando] = useState(false);
+
+  async function reenviarConfirmacao() {
+    if (!email.trim()) return;
+    setReenviando(true);
+    setError("");
+    try {
+      const { error } = await supabase.auth.resend({ type: "signup", email: email.trim() });
+      if (error) throw error;
+      setMessage("Se houver uma confirmação pendente para este e-mail, enviaremos uma nova mensagem. Confira também SPAM, Lixo eletrônico e Promoções.");
+    } catch (err) {
+      setError(err?.status === 429 || err?.code === "over_email_send_rate_limit" ? "O envio de e-mails está temporariamente limitado. Aguarde antes de tentar novamente." : "Não foi possível reenviar agora. Aguarde alguns minutos e tente novamente.");
+    } finally { setReenviando(false); }
+  }
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -415,7 +430,7 @@ function LoginModal({ onFechar }) {
         /email rate limit exceeded/i.test(err?.message || "");
       setError(excess
         ? "O envio de e-mails de confirmação está temporariamente limitado. Não tente criar a conta repetidamente. O Avespet está ajustando o serviço de autenticação."
-        : (err.message || "Não foi possível completar essa ação."));
+        : (err?.code === "invalid_credentials" ? "E-mail ou senha incorretos. Confira os dados ou use a recuperação de senha." : /already registered|user already exists/i.test(err?.message || "") ? "Não foi possível criar a conta com esses dados. Se você já tem cadastro, tente entrar ou recuperar sua senha." : "Não foi possível completar essa ação. Confira os dados e tente novamente."));
     } finally {
       setLoading(false);
     }
@@ -423,16 +438,17 @@ function LoginModal({ onFechar }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: "rgba(20,12,6,0.6)" }} onClick={onFechar}>
-      <div className="w-full max-w-sm rounded-xl p-6 sm:p-8 relative" style={{ background: "#FFFFFF", border: "1px solid #E1E9E2" }} onClick={(e) => e.stopPropagation()}>
+      <div role="dialog" aria-modal="true" aria-labelledby="avespet-auth-title" className="w-full max-w-sm max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-xl p-6 sm:p-8 relative" style={{ background: "#FFFFFF", border: "1px solid #E1E9E2" }} onClick={(e) => e.stopPropagation()}>
         <button onClick={onFechar} className="absolute top-3 right-3" style={{ color: "#63736A" }}><X size={18} /></button>
         <div className="flex items-center gap-2 mb-5 justify-center">
           <Feather size={20} color="#A6402B" />
           <div style={{ color: "#1D2B25", fontWeight: 700, fontSize: 16, fontFamily: "'Fraunces', serif" }}>Avespet</div>
         </div>
         <h2 className="text-center ui-sans font-semibold mb-5" style={{ color: "#1D2B25" }}>{mode === "login" ? "Entrar na sua conta" : mode === "forgot" ? "Recuperar senha" : "Criar conta gratuita"}</h2>
-        {error && <div className="ui-sans text-sm mb-4 px-3 py-2 rounded-lg" style={{ background: "#f0dad4", color: "#a6402b" }}>{error}</div>}
-        {message && <div className="ui-sans text-sm mb-4 px-3 py-2 rounded-lg" style={{ background: "#E8F1E9", color: "#174B3B" }}>{message}</div>}
+        {error && <div role="alert" aria-live="polite" className="ui-sans text-sm mb-4 px-3 py-2 rounded-lg" style={{ background: "#f0dad4", color: "#a6402b" }}>{error}</div>}
+        {message && <div role="status" aria-live="polite" className="ui-sans text-sm mb-4 px-3 py-2 rounded-lg" style={{ background: "#E8F1E9", color: "#174B3B" }}>{message}</div>}
         {message ? (
+          {mode === "signup" && <button type="button" disabled={reenviando} onClick={reenviarConfirmacao} className="ui-sans w-full px-4 py-2.5 rounded-lg text-sm font-semibold mb-2" style={{ border: "1px solid #C9D9CC", color: "#174B3B" }}>{reenviando ? "Reenviando..." : "Reenviar e-mail de confirmação"}</button>}
           <button type="button" onClick={onFechar} className="ui-sans w-full px-4 py-2.5 rounded-lg text-sm font-semibold" style={{ background: "#174B3B", color: "#FFFFFF" }}>
             Voltar para entrar
           </button>
@@ -447,7 +463,7 @@ function LoginModal({ onFechar }) {
             </>
           )}
           <label className="ui-sans flex flex-col gap-1.5"><span className="text-xs font-semibold uppercase" style={{ color: "#63736A" }}>E-mail</span><input style={inputStyle} type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>
-          {mode !== "forgot" && <label className="ui-sans flex flex-col gap-1.5"><span className="text-xs font-semibold uppercase" style={{ color: "#63736A" }}>Senha</span><input style={inputStyle} type="password" autoComplete={mode === "signup" ? "new-password" : "current-password"} required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} /></label>}
+          {mode !== "forgot" && <label className="ui-sans flex flex-col gap-1.5"><span className="text-xs font-semibold uppercase" style={{ color: "#63736A" }}>Senha</span><span className="relative block"><input style={{ ...inputStyle, paddingRight: 48 }} type={mostrarSenha ? "text" : "password"} autoComplete={mode === "signup" ? "new-password" : "current-password"} required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} /><button type="button" aria-label={mostrarSenha ? "Ocultar senha" : "Mostrar senha"} onClick={() => setMostrarSenha((v) => !v)} className="absolute right-3 top-1/2 -translate-y-1/2" style={{ color: "#63736A" }}>{mostrarSenha ? <EyeOff size={18} /> : <Eye size={18} />}</button></span></label>}
           <button type="submit" disabled={loading} className="ui-sans flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold mt-1" style={{ background: "#174B3B", color: "#FFFFFF" }}>
             {loading && <Loader2 className="animate-spin" size={16} />}{mode === "login" ? "Entrar" : mode === "forgot" ? "Enviar link de recuperação" : "Criar conta"}
           </button>
