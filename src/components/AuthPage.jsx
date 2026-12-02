@@ -373,8 +373,8 @@ function VitrinePublica() {
 // Login / criar conta - modal, acionado pelo canto
 // ---------------------------------------------------------------------------
 
-function LoginModal({ onFechar }) {
-  const [mode, setMode] = useState("login");
+function LoginModal({ onFechar, modoInicial = "login" }) {
+  const [mode, setMode] = useState(modoInicial);
   const [email, setEmail] = useState(() => lerCadastroPendente()?.email || "");
   const [password, setPassword] = useState("");
   const [nome, setNome] = useState("");
@@ -610,9 +610,9 @@ function NaoEncontrada() {
   );
 }
 
-function ConteudoDaRota({ caminho, onEntrar }) {
+function ConteudoDaRota({ caminho, onEntrar, onCadastrar }) {
   const guia = caminho.match(/^\/guias\/([a-z0-9-]+)$/);
-  if (caminho === "/") return <Inicio BuscaAnilha={BuscaAnilha} VitrinePublica={VitrinePublica} GuiasEmDestaque={GuiasEmDestaque} onEntrar={onEntrar} />;
+  if (caminho === "/") return <Inicio BuscaAnilha={BuscaAnilha} VitrinePublica={VitrinePublica} GuiasEmDestaque={GuiasEmDestaque} onEntrar={onEntrar} onCadastrar={onCadastrar} />;
   if (caminho === "/regras-anuncios") return <><SeoFixo caminho={caminho} /><RegrasAnuncios /></>;
   if (caminho === "/aves-a-venda") {
     return (
@@ -648,6 +648,7 @@ function ConteudoDaRota({ caminho, onEntrar }) {
 // logado = o criador abriu um guia estando dentro do sistema (so troca o botao do canto)
 export default function AuthPage({ logado = false, redefinirSenha = false, onSenhaAtualizada }) {
   const [mostrarLogin, setMostrarLogin] = useState(false);
+  const [modoInicialLogin, setModoInicialLogin] = useState("login");
   const caminho = usePath();
 
   useEffect(() => {
@@ -656,7 +657,8 @@ export default function AuthPage({ logado = false, redefinirSenha = false, onSen
 
   if (redefinirSenha) return <RedefinirSenha onConcluir={onSenhaAtualizada} />;
 
-  const onEntrar = logado ? () => navegar("/") : () => setMostrarLogin(true);
+  const onEntrar = logado ? () => navegar("/") : () => { setModoInicialLogin("login"); setMostrarLogin(true); };
+  const onCadastrar = logado ? () => navegar("/") : () => { setModoInicialLogin("signup"); setMostrarLogin(true); };
 
   return (
     <div className="min-h-screen w-full" style={{ background: "#F5F7F3", fontFamily: "'Fraunces', serif" }}>
@@ -693,7 +695,7 @@ export default function AuthPage({ logado = false, redefinirSenha = false, onSen
       </header>
 
       <main className="pt-0">
-        <ConteudoDaRota caminho={caminho} onEntrar={onEntrar} />
+        <ConteudoDaRota caminho={caminho} onEntrar={onEntrar} onCadastrar={onCadastrar} />
       </main>
 
       <footer className="mt-10 border-t px-5 py-8 text-center ui-sans text-xs" style={{ color: "#63736A", background: "#FFFFFF", borderColor: "#E1E9E2" }}>
@@ -707,7 +709,7 @@ export default function AuthPage({ logado = false, redefinirSenha = false, onSen
         </div>
       </footer>
 
-      {mostrarLogin && !logado && <LoginModal onFechar={() => setMostrarLogin(false)} />}
+      {mostrarLogin && !logado && <LoginModal modoInicial={modoInicialLogin} onFechar={() => setMostrarLogin(false)} />}
     </div>
   );
 }
