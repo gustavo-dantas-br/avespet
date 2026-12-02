@@ -19,6 +19,8 @@ import TermosUso from "../publico/TermosUso";
 const inputStyle = { background: "#FFFFFF", border: "1px solid #DCE7DE", color: "#1D2B25", borderRadius: 12, padding: "12px 14px", fontSize: 14, outlineColor: "#174B3B", width: "100%" };
 
 const SUPORTE_WHATSAPP = "https://wa.me/5511986338898?text=" + encodeURIComponent("Ola! Preciso de ajuda com o site Avespet.");
+const TERMOS_VERSION = "2026-12-02";
+const PRIVACIDADE_VERSION = "2026-11-27";
 
 function money(n) {
   const v = parseFloat(n);
@@ -382,6 +384,7 @@ function LoginModal({ onFechar }) {
   const [nome, setNome] = useState("");
   const [sobrenome, setSobrenome] = useState("");
   const [telefone, setTelefone] = useState("");
+  const [aceitouDocumentos, setAceitouDocumentos] = useState(false);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -400,6 +403,9 @@ function LoginModal({ onFechar }) {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
       } else {
+        if (!aceitouDocumentos) {
+          throw new Error("Para criar sua conta, é necessário ler e aceitar os Termos de Uso e a Política de Privacidade.");
+        }
         if (!nome.trim() || !sobrenome.trim() || !telefone.trim()) {
           throw new Error("Preencha nome, sobrenome e telefone para criar sua conta.");
         }
@@ -407,7 +413,7 @@ function LoginModal({ onFechar }) {
         const { error } = await supabase.auth.signUp({
           email,
           password,
-          options: { data: { nome: nome.trim(), sobrenome: sobrenome.trim(), nomeCompleto, telefone: telefone.trim(), whatsapp: telefone.trim() } },
+          options: { data: { nome: nome.trim(), sobrenome: sobrenome.trim(), nomeCompleto, telefone: telefone.trim(), whatsapp: telefone.trim(), avespet_terms_version: TERMOS_VERSION, avespet_privacy_version: PRIVACIDADE_VERSION } },
         });
         if (error) throw error;
         setMessage("Conta criada! Confira o e-mail de confirmação. IMPORTANTE: a mensagem também pode estar na pasta SPAM, Lixo eletrônico ou Promoções. Se encontrar, marque como “Não é spam”. Depois de confirmar e entrar, seu perfil será criado automaticamente.");
@@ -450,6 +456,20 @@ function LoginModal({ onFechar }) {
           )}
           <label className="ui-sans flex flex-col gap-1.5"><span className="text-xs font-semibold uppercase" style={{ color: "#63736A" }}>E-mail</span><input style={inputStyle} type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>
           {mode !== "forgot" && <label className="ui-sans flex flex-col gap-1.5"><span className="text-xs font-semibold uppercase" style={{ color: "#63736A" }}>Senha</span><input style={inputStyle} type="password" autoComplete={mode === "signup" ? "new-password" : "current-password"} required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} /></label>}
+          {mode === "signup" && (
+            <label className="ui-sans flex items-start gap-2 text-xs leading-5" style={{ color: "#46564D" }}>
+              <input
+                type="checkbox"
+                required
+                checked={aceitouDocumentos}
+                onChange={(e) => setAceitouDocumentos(e.target.checked)}
+                style={{ marginTop: 3, accentColor: "#174B3B", flexShrink: 0 }}
+              />
+              <span>
+                Li e aceito os <Link para="/termos-de-uso" className="font-semibold underline" style={{ color: "#174B3B" }}>Termos de Uso</Link> e a <Link para="/privacidade" className="font-semibold underline" style={{ color: "#174B3B" }}>Política de Privacidade</Link> do Avespet.
+              </span>
+            </label>
+          )}
           <button type="submit" disabled={loading} className="ui-sans flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold mt-1" style={{ background: "#174B3B", color: "#FFFFFF" }}>
             {loading && <Loader2 className="animate-spin" size={16} />}{mode === "login" ? "Entrar" : mode === "forgot" ? "Enviar link de recuperação" : "Criar conta"}
           </button>
@@ -459,7 +479,7 @@ function LoginModal({ onFechar }) {
             Esqueceu sua senha?
           </button>
         )}
-        <button type="button" onClick={() => { setMode(mode === "login" ? "signup" : "login"); setError(""); setMessage(""); }} className="ui-sans text-xs mt-5 w-full text-center underline" style={{ color: "#63736A" }}>
+        <button type="button" onClick={() => { setMode(mode === "login" ? "signup" : "login"); setAceitouDocumentos(false); setError(""); setMessage(""); }} className="ui-sans text-xs mt-5 w-full text-center underline" style={{ color: "#63736A" }}>
           {mode === "login" ? "Nao tem conta? Criar uma gratuita" : "Voltar para entrar"}
         </button>
           </>
