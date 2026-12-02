@@ -42,9 +42,71 @@ declare
   v_terms text := new.raw_user_meta_data ->> 'avespet_terms_version';
   v_privacy text := new.raw_user_meta_data ->> 'avespet_privacy_version';
 begin
+  -- Convites administrativos não representam cadastro público e não devem
+  -- falhar por ausência de checkbox; o convidado deverá aceitar os documentos
+  -- ao concluir seu primeiro acesso, conforme fluxo próprio.
+  if new.invited_at is not null then
+    return new;
+  end if;
+
   if v_terms is null or v_privacy is null
-     or v_terms !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
-     or v_privacy !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' then
+     or v_terms !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}
+
+  insert into public.legal_document_acceptances (
+    user_id, terms_version, privacy_version, source
+  ) values (
+    new.id, v_terms, v_privacy, 'signup'
+  );
+
+  return new;
+end;
+$$;
+
+revoke all on function public.record_signup_legal_acceptance() from public, anon, authenticated;
+
+drop trigger if exists trg_record_signup_legal_acceptance on auth.users;
+create trigger trg_record_signup_legal_acceptance
+  after insert on auth.users
+  for each row execute function public.record_signup_legal_acceptance();
+
+-- A trilha é append-only para os papéis usados pela aplicação.
+create or replace function public.prevent_legal_acceptance_mutation()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $
+begin
+  raise exception 'O histórico de aceite jurídico não pode ser alterado ou removido.';
+end;
+$;
+
+revoke all on function public.prevent_legal_acceptance_mutation() from public, anon, authenticated;
+
+drop trigger if exists trg_legal_acceptance_immutable on public.legal_document_acceptances;
+create trigger trg_legal_acceptance_immutable
+  before update or delete on public.legal_document_acceptances
+  for each row execute function public.prevent_legal_acceptance_mutation();
+
+     or v_privacy !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}
+
+  insert into public.legal_document_acceptances (
+    user_id, terms_version, privacy_version, source
+  ) values (
+    new.id, v_terms, v_privacy, 'signup'
+  );
+
+  return new;
+end;
+$$;
+
+revoke all on function public.record_signup_legal_acceptance() from public, anon, authenticated;
+
+drop trigger if exists trg_record_signup_legal_acceptance on auth.users;
+create trigger trg_record_signup_legal_acceptance
+  after insert on auth.users
+  for each row execute function public.record_signup_legal_acceptance();
+ then
     raise exception 'Aceite dos documentos jurídicos obrigatório para criar conta.';
   end if;
 
