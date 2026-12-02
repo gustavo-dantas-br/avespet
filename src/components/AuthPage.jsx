@@ -492,7 +492,7 @@ function LoginModal({ onFechar, modoInicial = "login" }) {
             Esqueceu sua senha?
           </button>
         )}
-        <button type="button" onClick={() => { setMode(mode === "login" ? "signup" : "login"); setError(""); setMessage(""); }} className="ui-sans text-xs mt-5 w-full text-center underline" style={{ color: "#63736A" }}>
+        <button type="button" onClick={() => { setMode(mode === "login" ? "signup" : "login"); setAceitouDocumentos(false); setError(""); setMessage(""); }} className="ui-sans text-xs mt-5 w-full text-center underline" style={{ color: "#63736A" }}>
           {mode === "login" ? "Nao tem conta? Criar uma gratuita" : "Voltar para entrar"}
         </button>
           </>
