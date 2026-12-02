@@ -495,6 +495,8 @@ function RedefinirSenha({ onConcluir }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [mostrarSenha, setMostrarSenha] = useState(false);
+  const [mostrarConfirmacao, setMostrarConfirmacao] = useState(false);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -516,7 +518,11 @@ function RedefinirSenha({ onConcluir }) {
       setMessage("Senha alterada com sucesso! Voce ja pode entrar com a nova senha.");
       await supabase.auth.signOut();
     } catch (err) {
-      setError(err.message || "Nao foi possivel alterar a senha. Solicite um novo link.");
+      const code = String(err?.code || "").toLowerCase();
+      const msg = String(err?.message || "").toLowerCase();
+      setError(/expired|invalid.*token|otp_expired|flow_state_expired/.test(code + " " + msg)
+        ? "Este link de recuperação expirou ou já foi utilizado. Solicite um novo link para criar sua senha."
+        : "Não foi possível alterar a senha. Confira se o link ainda é válido ou solicite uma nova recuperação.");
     } finally {
       setLoading(false);
     }
@@ -540,11 +546,11 @@ function RedefinirSenha({ onConcluir }) {
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <label className="ui-sans flex flex-col gap-1.5">
             <span className="text-xs font-semibold uppercase" style={{ color: "#63736A" }}>Nova senha</span>
-            <input style={inputStyle} type="password" autoComplete="new-password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} />
+            <span className="relative block"><input style={{ ...inputStyle, paddingRight: 48 }} type={mostrarSenha ? "text" : "password"} autoComplete="new-password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} /><button type="button" aria-label={mostrarSenha ? "Ocultar nova senha" : "Mostrar nova senha"} onClick={() => setMostrarSenha((v) => !v)} className="absolute right-3 top-1/2 -translate-y-1/2" style={{ color: "#63736A" }}>{mostrarSenha ? <EyeOff size={18} /> : <Eye size={18} />}</button></span>
           </label>
           <label className="ui-sans flex flex-col gap-1.5">
             <span className="text-xs font-semibold uppercase" style={{ color: "#63736A" }}>Confirmar nova senha</span>
-            <input style={inputStyle} type="password" autoComplete="new-password" required minLength={6} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
+            <span className="relative block"><input style={{ ...inputStyle, paddingRight: 48 }} type={mostrarConfirmacao ? "text" : "password"} autoComplete="new-password" required minLength={6} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} /><button type="button" aria-label={mostrarConfirmacao ? "Ocultar confirmação da senha" : "Mostrar confirmação da senha"} onClick={() => setMostrarConfirmacao((v) => !v)} className="absolute right-3 top-1/2 -translate-y-1/2" style={{ color: "#63736A" }}>{mostrarConfirmacao ? <EyeOff size={18} /> : <Eye size={18} />}</button></span>
           </label>
           <button type="submit" disabled={loading} className="ui-sans flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold" style={{ background: "#174B3B", color: "#FFFFFF" }}>
             {loading && <Loader2 className="animate-spin" size={16} />} Salvar nova senha
