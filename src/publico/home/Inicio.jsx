@@ -162,7 +162,7 @@ function PreviaSistema() {
           </div>
           <div className="border-t px-4 py-2.5 text-center text-[9px] sm:text-[10px]" style={{borderColor:borda,background:"#FBFDFC",color:"#718176"}}>Demonstração interativa do Avespet. Todas as informações e registros apresentados são fictícios.</div>
         </div>
-        <div className="mt-6 flex flex-col items-center justify-center gap-2 text-center"><p className="text-sm font-semibold" style={{color:tinta}}>Gostou do que viu? Seu criatório pode estar organizado assim.</p><Acao onClick={()=>document.getElementById("criadores")?.scrollIntoView({behavior:"smooth",block:"start"})}>Quero conhecer o Avespet</Acao></div>
+        <div className="mt-4 hidden flex-col items-center justify-center gap-2 text-center md:flex"><p className="text-sm font-semibold" style={{color:tinta}}>Gostou do que viu? Seu criatório pode estar organizado assim.</p><Acao onClick={()=>document.getElementById("criadores")?.scrollIntoView({behavior:"smooth",block:"start"})}>Quero conhecer o Avespet</Acao></div>
       </div>
     </section>
   );
@@ -318,7 +318,7 @@ export default function Inicio({ BuscaAnilha, VitrinePublica, GuiasEmDestaque, o
       <section id="criadores" className="scroll-mt-8 px-5 py-14 md:px-8 md:py-20">
         <div className="mx-auto grid max-w-7xl items-center gap-10 md:grid-cols-[.9fr_1.1fr]">
           <div className="relative overflow-hidden rounded-[2rem] shadow-xl">
-            <img src={FOTOS.arara} alt="Arara em ambiente natural" loading="lazy" decoding="async" className="h-[340px] w-full object-cover md:h-[470px]" />
+            <img src={FOTOS.arara} alt="Arara em ambiente natural" loading="lazy" decoding="async" className="h-[220px] w-full object-cover sm:h-[340px] md:h-[470px]" />
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/65 to-transparent p-6 pt-20"><span className="text-sm font-semibold text-white">Acompanhe cada etapa da sua criação.</span></div>
           </div>
           <div>
@@ -337,7 +337,7 @@ export default function Inicio({ BuscaAnilha, VitrinePublica, GuiasEmDestaque, o
         </div>
       </section>
 
-      <section className="px-5 py-14 md:px-8 md:py-20" style={{ background: "#EDF3ED" }}>
+      <section className="px-4 py-8 sm:px-5 md:px-8 md:py-20" style={{ background: "#EDF3ED" }}>
         <div className="mx-auto max-w-7xl">
           <TituloSecao etiqueta="Vitrine pública" titulo="Aves disponíveis para conhecer" descricao="Explore anúncios publicados por criadores cadastrados no Avespet." />
           <VitrinePublica />
@@ -345,7 +345,7 @@ export default function Inicio({ BuscaAnilha, VitrinePublica, GuiasEmDestaque, o
         </div>
       </section>
 
-      <section className="px-5 py-14 md:px-8 md:py-20">
+      <section className="px-4 py-8 sm:px-5 md:px-8 md:py-20">
         <div className="mx-auto max-w-7xl">
           <TituloSecao etiqueta="Aprenda e compartilhe" titulo="Conhecimento para cuidar melhor." descricao="Guias e vídeos para quem está começando ou quer aprofundar seus conhecimentos sobre aves." />
           <GuiasEmDestaque />
