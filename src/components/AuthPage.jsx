@@ -701,7 +701,7 @@ export default function AuthPage({ logado = false, redefinirSenha = false, onSen
       <footer className="mt-10 border-t px-5 py-8 text-center ui-sans text-xs" style={{ color: "#63736A", background: "#FFFFFF", borderColor: "#E1E9E2" }}>
         {!logado && (
           <div>
-            Criador de aves? <button onClick={onEntrar} className="underline" style={{ color: "#174B3B" }}>Cadastre seu plantel gratuitamente</button>
+            Criador de aves? <button onClick={onCadastrar} className="underline" style={{ color: "#174B3B" }}>Cadastre seu plantel gratuitamente</button>
           </div>
         )}
         <div className="mt-2">
