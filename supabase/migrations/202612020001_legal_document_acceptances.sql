@@ -5,7 +5,7 @@
 
 create table if not exists public.legal_document_acceptances (
   id uuid primary key default gen_random_uuid(),
-  user_id uuid not null, -- preserva a trilha de aceite mesmo após exclusão da conta
+  user_id uuid references auth.users(id) on delete set null, -- desvincula o titular quando a conta é eliminada
   terms_version text not null,
   privacy_version text not null,
   accepted_at timestamptz not null default now(),
@@ -77,6 +77,15 @@ security definer
 set search_path = ''
 as $
 begin
+  -- Permite somente a desvinculação automática do titular pela FK ON DELETE SET NULL.
+  -- As versões, o timestamp e o evento permanecem imutáveis.
+  if tg_op = 'UPDATE'
+     and old.user_id is not null
+     and new.user_id is null
+     and (to_jsonb(new) - 'user_id') = (to_jsonb(old) - 'user_id') then
+    return new;
+  end if;
+
   raise exception 'O histórico de aceite jurídico não pode ser alterado ou removido.';
 end;
 $;
