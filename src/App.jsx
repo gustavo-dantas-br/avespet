@@ -280,6 +280,16 @@ function AppInner({ user, onLogout }) {
   }, [user.id, user.email]);
 
   const loadPerfil = useCallback(async () => {
+    const perfilInicial = {
+      ...emptyPerfilCriador(),
+      nome: metadataNome.trim(),
+      sobrenome: metadataSobrenome.trim(),
+      nomeCompleto: [metadataNome.trim(), metadataSobrenome.trim()].filter(Boolean).join(" "),
+      telefone: metadataTelefone.trim(),
+      whatsapp: metadataTelefone.trim(),
+    };
+    const temMetadata = Boolean(perfilInicial.nome || perfilInicial.sobrenome || perfilInicial.telefone);
+
     try {
       const [p, privado] = await Promise.all([getPerfil(user.id), getPerfilPrivado(user.id)]);
       setPerfilPrivado({ ...emptyPerfilPrivado(), ...privado });
@@ -288,24 +298,20 @@ function AppInner({ user, onLogout }) {
         return;
       }
 
-      // Dados do cadastro ficam no Auth metadata ate o primeiro acesso.
-      const nome = metadataNome.trim();
-      const sobrenome = metadataSobrenome.trim();
-      const telefone = metadataTelefone.trim();
-      if (nome || sobrenome || telefone) {
-        const perfilInicial = {
-          ...emptyPerfilCriador(),
-          nome,
-          sobrenome,
-          nomeCompleto: [nome, sobrenome].filter(Boolean).join(" "),
-          telefone,
-          whatsapp: telefone,
-        };
+      // Mantem os dados do Auth visiveis enquanto o primeiro perfil e sincronizado.
+      if (temMetadata) {
+        setPerfil({ ...perfilInicial, synced: false });
         await savePerfil(user.id, perfilInicial);
         setPerfil({ ...perfilInicial, synced: true });
       }
-    } catch {
-      // Mantem o cadastro funcional mesmo se a tabela de perfil estiver indisponivel.
+    } catch (error) {
+      // Uma falha de rede/perfil nao deve apagar os dados basicos do cadastro no primeiro acesso.
+      if (temMetadata) setPerfil((atual) => ({
+        ...perfilInicial,
+        ...Object.fromEntries(Object.entries(atual || {}).filter(([key, value]) => key !== "synced" && value != null && value !== "")),
+        synced: false,
+      }));
+      console.warn("Nao foi possivel sincronizar o perfil inicial do criador.");
     }
   }, [user.id, metadataNome, metadataSobrenome, metadataTelefone]);
 
