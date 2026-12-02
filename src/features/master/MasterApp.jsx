@@ -259,7 +259,10 @@ export default function MasterApp({ user, onLogout }) {
             <>
               <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
                 <div><p className="text-[10px] font-bold uppercase tracking-[.2em]" style={{ color: "#176b45" }}>Central de gestão</p><h1 className="mt-2 text-[26px] font-bold tracking-tight text-slate-900 sm:text-[32px]">Visão geral</h1><p className="mt-1.5 max-w-2xl text-sm text-slate-500">Acompanhe os principais indicadores e a operação do Avespet em um só lugar.</p></div>
-                <div className="flex items-center gap-2 rounded-xl border border-emerald-100 bg-white px-3 py-2 text-xs text-slate-500"><CalendarDays size={15} className="text-emerald-700" /><span>{summaryUpdatedAt ? "Dados atualizados às " + summaryUpdatedAt.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : "Aguardando atualização dos dados"}</span></div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex items-center gap-2 rounded-xl border border-emerald-100 bg-white px-3 py-2 text-xs text-slate-500"><CalendarDays size={15} className="text-emerald-700" /><span>{summaryUpdatedAt ? "Atualizado às " + summaryUpdatedAt.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : "Aguardando atualização"}</span></div>
+                  <button type="button" onClick={loadSummary} disabled={summaryLoading} aria-label="Atualizar indicadores do painel" className="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-white px-3 py-2 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-60"><RefreshCw size={14} className={summaryLoading ? "animate-spin" : ""} />{summaryLoading ? "Atualizando" : "Atualizar"}</button>
+                </div>
               </div>
 
               {summaryError && <div role="alert" className="mb-5 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"><LockKeyhole size={18} className="mt-0.5 shrink-0" /><div><p className="font-semibold">Indicadores indisponíveis</p><p className="mt-1">{summaryError} A área administrativa permanece protegida enquanto os dados são verificados.</p></div></div>}
