@@ -109,8 +109,27 @@ function PreviaSistema() {
     { nome: "Luna", especie: "Calopsita · Arlequim", anilha: "CD-018", status: "No plantel", cor: "#F5EBD8" },
   ];
   const financeiros = [["Total investido", "R$ 27.902,83"], ["Total vendido", "R$ 37.489,00"], ["Lucro", "R$ 9.586,17"]];
-  const selecionar = (indice) => setTela((indice + telas.length) % telas.length);
-  const indiceTela = telas.findIndex((item) => item.nome === (tela === 0 ? "Visão geral" : telas[tela].nome));
+  const [menuAtivo, setMenuAtivo] = React.useState("Dashboard");
+  const modulosPorTela = ["Dashboard", "Meu plantel", "Reprodução", "Genética", "Financeiro", "Clientes", "Aves perdidas"];
+  const selecionar = (indice) => {
+    const proximo = (indice + telas.length) % telas.length;
+    setTela(proximo);
+    setMenuAtivo(modulosPorTela[proximo]);
+  };
+  const abrirModulo = (nome) => {
+    const telaPorModulo = {
+      "Meu perfil": 0, "Dashboard": 0,
+      "Meu plantel": 1, "Reservas": 1, "Cadastrar": 1, "Árvore genealógica": 1,
+      "Reprodução": 2, "Agenda": 2,
+      "Genética": 3, "Avespet IA": 3, "Placa": 3,
+      "Financeiro": 4,
+      "Clientes": 5, "Fornecedores": 5, "Pós-venda": 5, "Indicações": 5,
+      "Anúncios": 6, "Aves perdidas": 6, "Suporte": 6,
+    };
+    const proximaTela = telaPorModulo[nome] ?? 0;
+    setTela(proximaTela);
+    setMenuAtivo(nome);
+  };
   const renderConteudo = () => {
     if (tela === 0) return <>
       <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">{metricas.slice(0,4).map(([label,value]) => <div key={label} className="rounded-xl border p-3" style={{borderColor:borda}}><div className="text-[10px]" style={{color:texto}}>{label}</div><div className="mt-1 text-2xl font-bold" style={{color:verde}}>{value}</div></div>)}</div>
@@ -138,8 +157,8 @@ function PreviaSistema() {
             <div className="flex flex-wrap items-center gap-2"><span className="rounded-full px-2.5 py-1 text-[9px] font-semibold" style={{background:verdeClaro,color:verde}}>PRÉVIA ILUSTRATIVA · DADOS FICTÍCIOS</span><span className="rounded-lg border px-2 py-1 text-[10px]" style={{borderColor:borda,color:texto}}>♧ Notificações <b className="ml-1 rounded-full px-1.5" style={{background:"#FCE9D7",color:"#9A5B1A"}}>4</b></span></div>
           </div>
           <div className="grid md:grid-cols-[190px_1fr]">
-            <aside className="border-b p-3 md:border-b-0 md:border-r" style={{borderColor:borda,background:"#F7FAF7"}}><div className="mb-3 px-2 text-[9px] font-bold uppercase tracking-wider" style={{color:"#829187"}}>Menu principal</div>{grupos.map(grupo=><div key={grupo.titulo} className="mb-3"><div className="mb-1 px-2 pt-1 text-[8px] font-bold tracking-[.12em]" style={{color:"#91A097"}}>{grupo.titulo}</div><div className="grid grid-cols-2 gap-1 md:block">{grupo.itens.map(nome=><button key={nome} type="button" onClick={()=>{const idx=telas.findIndex(t=>t.nome===nome || (nome==="Dashboard"&&t.nome==="Visão geral") || (nome==="Clientes"||nome==="Pós-venda"||nome==="Indicações")&&t.nome==="Clientes e pós-venda" || (nome==="Anúncios"||nome==="Aves perdidas"||nome==="Suporte")&&t.nome==="Aves perdidas e anúncios");if(idx>=0)selecionar(idx)}} className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-[10px] font-semibold" style={{background:(tela===0&&nome==="Dashboard")||(tela===1&&nome==="Meu plantel")||(tela===2&&nome==="Reprodução")||(tela===3&&nome==="Genética")||(tela===4&&nome==="Financeiro")||(tela===5&&["Clientes","Pós-venda","Indicações"].includes(nome))||(tela===6&&["Anúncios","Aves perdidas","Suporte"].includes(nome))?verdeClaro:"transparent",color:((tela===0&&nome==="Dashboard")||(tela===1&&nome==="Meu plantel")||(tela===2&&nome==="Reprodução")||(tela===3&&nome==="Genética")||(tela===4&&nome==="Financeiro")||(tela===5&&["Clientes","Pós-venda","Indicações"].includes(nome))||(tela===6&&["Anúncios","Aves perdidas","Suporte"].includes(nome)))?verde:"#65756B"}}><span className="w-4 text-center" aria-hidden="true">•</span>{nome}</button>)}</div></div>)}</aside>
-            <main className="min-w-0 p-3 sm:p-5"><div className="flex flex-wrap items-start justify-between gap-2"><div><div className="text-base font-bold sm:text-lg" style={{color:tinta}}>{telas[tela].nome}</div><div className="mt-1 text-[10px] sm:text-xs" style={{color:texto}}>{telas[tela].subtitulo}</div></div><span className="rounded-lg border px-2 py-1 text-[9px] font-semibold" style={{borderColor:borda,color:verde}}>{telas[tela].grupo}</span></div>{renderConteudo()}<div className="mt-4 flex items-center justify-between gap-2 border-t pt-3" style={{borderColor:borda}}><button type="button" onClick={()=>selecionar(tela-1)} className="rounded-lg border px-3 py-2 text-[10px] font-semibold" style={{borderColor:borda,color:texto}}>← Anterior</button><span className="text-[10px] font-semibold" style={{color:texto}}>{tela+1} de {telas.length}</span><button type="button" onClick={()=>selecionar(tela+1)} className="rounded-lg px-3 py-2 text-[10px] font-semibold text-white" style={{background:verde}}>Próxima tela →</button></div></main>
+            <aside className="border-b p-3 md:border-b-0 md:border-r" style={{borderColor:borda,background:"#F7FAF7"}}><div className="mb-3 px-2 text-[9px] font-bold uppercase tracking-wider" style={{color:"#829187"}}>Menu principal</div>{grupos.map(grupo=><div key={grupo.titulo} className="mb-3"><div className="mb-1 px-2 pt-1 text-[8px] font-bold tracking-[.12em]" style={{color:"#91A097"}}>{grupo.titulo}</div><div className="grid grid-cols-2 gap-1 md:block">{grupo.itens.map(nome=><button key={nome} type="button" onClick={()=>abrirModulo(nome)} aria-pressed={menuAtivo===nome} className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-[10px] font-semibold transition" style={{background:menuAtivo===nome?verdeClaro:"transparent",color:menuAtivo===nome?verde:"#65756B"}}><span className="w-4 text-center" aria-hidden="true">•</span>{nome}</button>)}</div></div>)}</aside>
+            <main className="min-w-0 p-3 sm:p-5"><div className="flex flex-wrap items-start justify-between gap-2"><div><div className="text-base font-bold sm:text-lg" style={{color:tinta}}>{menuAtivo}</div><div className="mt-1 text-[10px] sm:text-xs" style={{color:texto}}>{telas[tela].subtitulo}</div></div><span className="rounded-lg border px-2 py-1 text-[9px] font-semibold" style={{borderColor:borda,color:verde}}>{telas[tela].grupo}</span></div>{renderConteudo()}<div className="mt-4 flex items-center justify-between gap-2 border-t pt-3" style={{borderColor:borda}}><button type="button" onClick={()=>selecionar(tela-1)} className="rounded-lg border px-3 py-2 text-[10px] font-semibold" style={{borderColor:borda,color:texto}}>← Anterior</button><span className="text-[10px] font-semibold" style={{color:texto}}>{tela+1} de {telas.length}</span><button type="button" onClick={()=>selecionar(tela+1)} className="rounded-lg px-3 py-2 text-[10px] font-semibold text-white" style={{background:verde}}>Próxima tela →</button></div></main>
           </div>
           <div className="border-t px-4 py-2.5 text-center text-[9px] sm:text-[10px]" style={{borderColor:borda,background:"#FBFDFC",color:"#718176"}}>Demonstração interativa do Avespet. Todas as informações e registros apresentados são fictícios.</div>
         </div>
