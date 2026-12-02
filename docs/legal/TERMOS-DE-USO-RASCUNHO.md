@@ -4,8 +4,8 @@
 >
 > Este texto foi preparado como base de trabalho para o Avespet. Antes de ser apresentado aos usuários ou usado como condição de cadastro, precisa ser revisado e aprovado juridicamente, e ser conferido com os fluxos, preços e integrações efetivamente ativos.
 
-**Versão:** minuta 0.1  
-**Data do rascunho:** 02/12/2026  
+**Versão:** minuta 0.2  
+**Data da revisão:** 02/12/2026  
 **Endereço previsto:** `/termos-de-uso`  
 **Política de Privacidade informada pelo responsável:** `/privacidade`
 
@@ -79,23 +79,44 @@ O usuário deve evitar divulgar publicamente dados de contato de terceiros sem a
 
 ## 7. Planos, limites e pagamentos
 
-O Avespet poderá oferecer modalidades gratuitas, pagas, pacotes ou funcionalidades adicionais. Na área de Aves Perdidas, podem ser exibidos pacotes opcionais de divulgação patrocinada, com duração, preço e estimativa de alcance apresentados na oferta. A solicitação do pacote não significa, por si só, contratação nem cobrança; a contratação dependerá de confirmação expressa em fluxo próprio. Os recursos, limites, preços, periodicidade, condições de cobrança e regras de cancelamento deverão ser apresentados de forma clara antes da contratação.
+O Avespet mantém categorias distintas de oferta, que não devem ser confundidas:
 
-A contratação de um plano pago depende da confirmação do pagamento pelo meio disponibilizado no fluxo de compra. O usuário deve conferir os dados, valores, periodicidade e condições antes de concluir a operação.
+1. **Planos da plataforma (SaaS):** definem acesso a módulos e recursos de gestão do criador.
+2. **Pacotes de divulgação de Aves Perdidas:** serviços opcionais de divulgação patrocinada de uma ocorrência específica, quando disponibilizados na página e aprovados no fluxo próprio.
 
-O cancelamento, a renovação, a inadimplência, o reembolso e os efeitos sobre funcionalidades e dados deverão observar a oferta contratada, as informações apresentadas no momento da compra e a legislação aplicável, inclusive direitos obrigatórios do consumidor. Nenhuma disposição destes Termos pretende afastar direitos legais.
+### 7.1. Planos da plataforma
 
-Benefícios promocionais, limites e condições especiais poderão variar conforme o plano e a oferta vigente. O Avespet deverá informar previamente alterações que afetem uma contratação em andamento, respeitando direitos adquiridos e a legislação.
+O catálogo técnico atualmente documentado contém as modalidades Gratuito, Essencial e Profissional. O estado operacional registrado para o catálogo é: **somente o plano Gratuito está ativo; Essencial e Profissional permanecem inativos, provisórios e não contratáveis**. Não há checkout, processamento de pagamentos, atribuição automática de assinaturas ou cobrança recorrente implementados no fluxo documentado.
 
-**Pendente de validação interna:** conferir os nomes dos planos, limites de aves, funcionalidades incluídas, regras de renovação/cancelamento, contratação e cobrança dos pacotes de Aves Perdidas, provedor de pagamento efetivamente utilizado e se há algum pagamento processado dentro do Avespet antes de publicar esta seção.
+A oferta gratuita foi planejada com cadastro básico e referência de até 10 aves, podendo ter recursos limitados em comparação com modalidades futuras. Esse limite não deve ser apresentado como bloqueio já aplicado a todas as contas existentes: a documentação técnica registra que o limite foi configurado como referência de catálogo, sem imposição de novo bloqueio aos criadores da produção naquela implementação.
+
+As funcionalidades pagas — como genética avançada, reprodução, financeiro, campanhas e pós-venda — somente poderão ser anunciadas como incluídas em plano quando estiverem efetivamente habilitadas, com condições e limites descritos na oferta apresentada ao usuário.
+
+### 7.2. Pacotes de divulgação de Aves Perdidas
+
+Os pacotes de divulgação são independentes dos planos SaaS. Quando disponíveis, a página pública carrega dinamicamente o catálogo de pacotes publicados. A oferta específica deverá informar, antes da solicitação ou contratação, o preço, duração, área de divulgação, canais/formatos de promoção, o que está incluído e eventuais limitações.
+
+O cadastro gratuito de uma ocorrência permanece disponível mesmo se o catálogo de pacotes pagos estiver indisponível. Solicitar uma campanha não realiza cobrança automática nem significa contratação concluída: o pedido fica sujeito à análise e à confirmação expressa em fluxo próprio. A divulgação patrocinada somente poderá começar depois da confirmação das condições e da autorização necessária.
+
+O Avespet poderá utilizar plataformas de terceiros para divulgação patrocinada, inclusive ferramentas de publicidade e segmentação geográfica, conforme a oferta concreta. Estimativas de alcance, impressões, visualizações ou área de entrega são projeções e não garantias de resultado. Não há garantia de que a ave será localizada, recuperada ou que determinado número de pessoas verá a publicação.
+
+### 7.3. Pagamentos, cancelamentos e reembolsos
+
+No estado operacional documentado nesta revisão, não há checkout nem processamento automático de pagamentos ou assinaturas no Avespet. Nenhuma cobrança recorrente deve ser presumida a partir destes Termos.
+
+Se uma modalidade paga ou pacote vier a ser ativado, antes da contratação o Avespet deverá apresentar de forma clara o preço total, o que será prestado, duração, forma e momento de pagamento, eventual renovação, regras de cancelamento e condições de reembolso. A contratação dependerá de manifestação expressa do usuário e confirmação pelo canal indicado. Não haverá cobrança automática apenas pelo cadastro gratuito ou pelo envio de uma solicitação de campanha.
+
+Cancelamentos, direito de arrependimento, estornos e reembolsos observarão a oferta efetivamente contratada e a legislação aplicável, inclusive o Código de Defesa do Consumidor. Nenhuma regra contratual poderá afastar direitos obrigatórios do consumidor. Condições específicas de reembolso de campanhas deverão ser exibidas antes da contratação e não podem ser presumidas nem inventadas por este documento.
+
+**Pendência obrigatória antes de ativar qualquer oferta paga:** validar com o responsável e com assessoria jurídica os nomes e limites finais dos planos, recursos incluídos, preços, forma de pagamento, eventual recorrência, cancelamento, reembolso, prazos de execução de campanhas, fornecedor de mídia e comprovantes/recibos. Até essa validação e implementação, as modalidades pagas devem permanecer indisponíveis para contratação.
 
 ## 8. Avespet IA e conteúdos informativos
 
-Quando disponíveis, recursos de inteligência artificial e conteúdos educativos oferecem apoio informativo e organizacional. O envio de uma pergunta ao modelo generativo depende de ativação do recurso e de manifestação de consentimento no próprio fluxo; sem essas condições, a plataforma pode oferecer apenas recursos locais ou não disponibilizar a conversa generativa. Podem produzir respostas incompletas, imprecisas ou inadequadas e não substituem avaliação de médico-veterinário, especialmente em situações de urgência, diagnóstico, tratamento, medicação, alimentação de filhotes ou manejo especializado.
+Quando disponibilizados, recursos de inteligência artificial poderão auxiliar na organização de informações e na consulta de conteúdos relacionados à criação de aves. A disponibilidade, os limites de uso e a inclusão do recurso poderão variar conforme a modalidade de acesso e os avisos apresentados na própria plataforma.
 
-O usuário deve conferir informações relevantes com profissional qualificado e fontes confiáveis. Não deve tomar decisões que coloquem a saúde ou a segurança de uma ave em risco com base exclusivamente em uma resposta automatizada.
+Respostas automatizadas podem conter erros, omissões ou informações desatualizadas. Não constituem diagnóstico veterinário, prescrição, laudo, comprovação de genética, garantia de reprodução ou substituição de orientação profissional. Em situações de doença, emergência, medicação, alimentação de filhotes ou manejo que possa afetar a saúde e o bem-estar da ave, o usuário deve procurar médico-veterinário ou profissional qualificado.
 
-O uso de recursos de IA poderá estar sujeito a limites, disponibilidade, condições específicas e avisos de privacidade apresentados no próprio recurso.
+O usuário deve evitar inserir na ferramenta dados pessoais desnecessários, documentos, credenciais ou informações confidenciais de terceiros. Quando houver processamento por fornecedor externo de inteligência artificial, esse tratamento deverá ser descrito na Política de Privacidade e nos avisos específicos do recurso, incluindo as finalidades e os dados compartilhados.
 
 ## 9. Conteúdo enviado e direitos de terceiros
 
@@ -159,7 +180,7 @@ A versão vigente deverá indicar data de publicação, número da versão e can
 - [x] Inserir razão social, CNPJ e endereço do responsável legal, conforme dados fornecidos pelo responsável.
 - [x] Registrar o canal de suporte ao usuário informado: suporte@avespet.com.br.
 - [ ] Conferir a Política de Privacidade publicada em `/privacidade` e sua correspondência com o serviço atual.
-- [ ] Validar planos, limites, preços, renovação, cancelamento, reembolso e meios de pagamento.
+- [x] Registrar o estado técnico documentado: somente Gratuito ativo; Essencial/Profissional inativos; sem checkout, pagamentos ou assinaturas automáticas.\n- [ ] Confirmar se o limite de 10 aves será aplicado a novas contas e em que data; não afirmar que já bloqueia contas existentes.\n- [ ] Validar planos, limites, preços, renovação, cancelamento, reembolso e meios de pagamento antes de ativar qualquer cobrança.\n- [ ] Conferir catálogo dinâmico de pacotes de Aves Perdidas e os detalhes efetivamente exibidos em cada oferta.
 - [ ] Validar regras de anúncios, moderação, Aves Perdidas e intermediação de contatos.
 - [ ] Validar o funcionamento e os avisos de privacidade da Avespet IA.
 - [ ] Definir procedimento de aceite, registro da versão aceita e comunicação de alterações.
