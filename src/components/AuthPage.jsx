@@ -530,8 +530,8 @@ function RedefinirSenha({ onConcluir }) {
           <div style={{ color: "#1D2B25", fontWeight: 700, fontSize: 16, fontFamily: "'Fraunces', serif" }}>Avespet</div>
         </div>
         <h1 className="text-center ui-sans font-semibold mb-5" style={{ color: "#1D2B25" }}>Criar nova senha</h1>
-        {error && <div className="ui-sans text-sm mb-4 px-3 py-2 rounded-lg" style={{ background: "#f0dad4", color: "#a6402b" }}>{error}</div>}
-        {message && <div className="ui-sans text-sm mb-4 px-3 py-2 rounded-lg" style={{ background: "#E8F1E9", color: "#174B3B" }}>{message}</div>}
+        {error && <div role="alert" aria-live="polite" className="ui-sans text-sm mb-4 px-3 py-2 rounded-lg" style={{ background: "#f0dad4", color: "#a6402b" }}>{error}</div>}
+        {message && <div role="status" aria-live="polite" className="ui-sans text-sm mb-4 px-3 py-2 rounded-lg" style={{ background: "#E8F1E9", color: "#174B3B" }}>{message}</div>}
         {message ? (
           <button type="button" onClick={onConcluir} className="ui-sans w-full px-4 py-2.5 rounded-lg text-sm font-semibold" style={{ background: "#174B3B", color: "#FFFFFF" }}>
             Voltar para entrar
