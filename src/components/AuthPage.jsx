@@ -20,7 +20,7 @@ const inputStyle = { background: "#FFFFFF", border: "1px solid #DCE7DE", color: 
 
 const SUPORTE_WHATSAPP = "https://wa.me/5511986338898?text=" + encodeURIComponent("Ola! Preciso de ajuda com o site Avespet.");
 const TERMOS_VERSION = "2026-12-02";
-const PRIVACIDADE_VERSION = "2026-11-27";
+const PRIVACIDADE_VERSION = "2026-12-02";
 
 function money(n) {
   const v = parseFloat(n);
