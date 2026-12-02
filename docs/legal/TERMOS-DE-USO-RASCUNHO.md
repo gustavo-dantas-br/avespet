@@ -53,7 +53,7 @@ O usuário deve manter cópias próprias das informações importantes e não ut
 
 ## 5. Anúncios, classificados e negociações
 
-Quando a plataforma disponibilizar anúncios de aves, o usuário anunciante será responsável pelo conteúdo, pelas imagens, pela veracidade das informações e pela legalidade da oferta.
+Quando a plataforma disponibilizar anúncios de aves, o usuário anunciante será responsável pelo conteúdo, pelas imagens, pela veracidade das informações e pela legalidade da oferta. O fluxo atual exige que a ave esteja cadastrada como “A venda”, que o criador autorize a divulgação do WhatsApp comercial e aceite as regras específicas dos classificados.
 
 Salvo quando uma funcionalidade específica informar expressamente outra dinâmica, o Avespet atua como ferramenta de publicação e aproximação entre usuários. O Avespet não é vendedor, comprador, proprietário, transportador ou garantidor da ave anunciada e não participa automaticamente do contrato celebrado entre anunciante e interessado.
 
@@ -65,21 +65,21 @@ As partes devem verificar diretamente, antes de concluir qualquer negociação:
 
 É proibido anunciar, oferecer ou negociar aves, animais, produtos ou serviços em desacordo com a legislação aplicável. O usuário deve observar as exigências ambientais, administrativas, sanitárias e de transporte pertinentes à espécie e à operação.
 
-O Avespet poderá moderar, recusar, ocultar ou remover anúncios que violem estes Termos, as regras de anúncios ou a legislação, sem que isso represente garantia de fiscalização prévia de todo conteúdo publicado.
+Os anúncios de classificados passam por análise antes da publicação. A equipe autorizada poderá aprovar ou rejeitar o anúncio, registrando motivo para a rejeição. O criador pode pausar ou reativar seu anúncio e solicitar sua exclusão pelos recursos disponíveis. A aprovação não representa certificação da origem, saúde, documentação ou veracidade integral da oferta. O Avespet poderá moderar, ocultar ou remover anúncios que violem estes Termos, as regras específicas ou a legislação, sem garantir fiscalização prévia de todo conteúdo publicado.
 
 ## 6. Aves Perdidas e aves encontradas
 
-As funcionalidades de Aves Perdidas e de registro de aves encontradas têm finalidade de facilitar a divulgação e a intermediação de informações para possível reencontro.
+As funcionalidades de Aves Perdidas e de registro de aves encontradas têm finalidade de facilitar a divulgação e a intermediação de informações para possível reencontro. O cadastro exige conta Avespet; a ocorrência é submetida à análise da equipe e só aparece na vitrine pública após aprovação.
 
 O usuário deve fornecer dados verdadeiros e ter autorização para publicar as fotos e informações enviadas. Não deve inserir documentos pessoais, rostos de terceiros, endereços residenciais completos ou outros dados excessivos em campos ou imagens de divulgação pública.
 
 O Avespet poderá revisar registros, solicitar informações adicionais, limitar publicações e intermediar contatos conforme os recursos disponíveis. O cadastro ou a divulgação não garante localização, recuperação da ave, identificação do responsável ou resultado de uma busca.
 
-O usuário deve evitar divulgar publicamente dados de contato de terceiros sem autorização. Quando o Avespet intermediar o contato, as informações fornecidas serão tratadas conforme a Política de Privacidade e a finalidade informada no fluxo.
+O usuário deve evitar divulgar publicamente dados de contato de terceiros sem autorização. Na vitrine pública, o Avespet não exibe o WhatsApp nem a anilha informados no cadastro; esses dados permanecem em área restrita para as finalidades operacionais da plataforma. Alterações feitas pelo tutor retornam à análise e a ocorrência pode ficar temporariamente fora da vitrine até nova aprovação. Quando o Avespet intermediar o contato, as informações serão tratadas conforme a Política de Privacidade e a finalidade informada no fluxo.
 
 ## 7. Planos, limites e pagamentos
 
-O Avespet poderá oferecer modalidades gratuitas, pagas, pacotes ou funcionalidades adicionais. Os recursos, limites, preços, periodicidade, condições de cobrança e regras de cancelamento deverão ser apresentados de forma clara na oferta correspondente antes da contratação.
+O Avespet poderá oferecer modalidades gratuitas, pagas, pacotes ou funcionalidades adicionais. Na área de Aves Perdidas, podem ser exibidos pacotes opcionais de divulgação patrocinada, com duração, preço e estimativa de alcance apresentados na oferta. A solicitação do pacote não significa, por si só, contratação nem cobrança; a contratação dependerá de confirmação expressa em fluxo próprio. Os recursos, limites, preços, periodicidade, condições de cobrança e regras de cancelamento deverão ser apresentados de forma clara antes da contratação.
 
 A contratação de um plano pago depende da confirmação do pagamento pelo meio disponibilizado no fluxo de compra. O usuário deve conferir os dados, valores, periodicidade e condições antes de concluir a operação.
 
@@ -87,11 +87,11 @@ O cancelamento, a renovação, a inadimplência, o reembolso e os efeitos sobre 
 
 Benefícios promocionais, limites e condições especiais poderão variar conforme o plano e a oferta vigente. O Avespet deverá informar previamente alterações que afetem uma contratação em andamento, respeitando direitos adquiridos e a legislação.
 
-**Pendente de validação interna:** conferir os nomes dos planos, limites de aves, funcionalidades incluídas, regras de renovação/cancelamento, pacotes de Aves Perdidas e provedor de pagamento efetivamente utilizado antes de publicar esta seção.
+**Pendente de validação interna:** conferir os nomes dos planos, limites de aves, funcionalidades incluídas, regras de renovação/cancelamento, contratação e cobrança dos pacotes de Aves Perdidas, provedor de pagamento efetivamente utilizado e se há algum pagamento processado dentro do Avespet antes de publicar esta seção.
 
 ## 8. Avespet IA e conteúdos informativos
 
-Quando disponíveis, recursos de inteligência artificial e conteúdos educativos oferecem apoio informativo e organizacional. Podem produzir respostas incompletas, imprecisas ou inadequadas e não substituem avaliação de médico-veterinário, especialmente em situações de urgência, diagnóstico, tratamento, medicação, alimentação de filhotes ou manejo especializado.
+Quando disponíveis, recursos de inteligência artificial e conteúdos educativos oferecem apoio informativo e organizacional. O envio de uma pergunta ao modelo generativo depende de ativação do recurso e de manifestação de consentimento no próprio fluxo; sem essas condições, a plataforma pode oferecer apenas recursos locais ou não disponibilizar a conversa generativa. Podem produzir respostas incompletas, imprecisas ou inadequadas e não substituem avaliação de médico-veterinário, especialmente em situações de urgência, diagnóstico, tratamento, medicação, alimentação de filhotes ou manejo especializado.
 
 O usuário deve conferir informações relevantes com profissional qualificado e fontes confiáveis. Não deve tomar decisões que coloquem a saúde ou a segurança de uma ave em risco com base exclusivamente em uma resposta automatizada.
 
