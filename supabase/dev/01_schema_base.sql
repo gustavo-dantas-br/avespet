@@ -132,16 +132,18 @@ CREATE TABLE IF NOT EXISTS public.campaign_packages (  code text NOT NULL,
   media_tax_bps integer NOT NULL DEFAULT 1215,
   operating_cents integer NOT NULL DEFAULT 0,
   company_tax_bps integer NOT NULL DEFAULT 0,
-  reach_min integer DEFAULT 
-CASE
-    WHEN ((code = 'destaque'::text) OR (media_cents = 0)) THEN NULL::integer
-    ELSE ((floor((((media_cents)::numeric - round((((media_cents)::numeric * (media_tax_bps)::numeric) / (10000)::numeric))) / (600)::numeric)))::integer * 100)
-END,
-  reach_max integer DEFAULT 
-CASE
-    WHEN ((code = 'destaque'::text) OR (media_cents = 0)) THEN NULL::integer
-    ELSE ((floor((((media_cents)::numeric - round((((media_cents)::numeric * (media_tax_bps)::numeric) / (10000)::numeric))) / (180)::numeric)))::integer * 100)
-END,
+  reach_min integer GENERATED ALWAYS AS (
+    CASE
+      WHEN code = 'destaque' OR media_cents = 0 THEN NULL
+      ELSE floor((media_cents::numeric - round(media_cents::numeric * media_tax_bps / 10000)) / 600)::integer * 100
+    END
+  ) STORED,
+  reach_max integer GENERATED ALWAYS AS (
+    CASE
+      WHEN code = 'destaque' OR media_cents = 0 THEN NULL
+      ELSE floor((media_cents::numeric - round(media_cents::numeric * media_tax_bps / 10000)) / 180)::integer * 100
+    END
+  ) STORED,
   CONSTRAINT campaign_packages_check CHECK (((media_cents >= 0) AND (media_cents <= price_cents))),
   CONSTRAINT campaign_packages_code_check CHECK ((code = ANY (ARRAY['destaque'::text, 'bairro'::text, 'cidade'::text, 'regional'::text]))),
   CONSTRAINT campaign_packages_company_tax_bps_check CHECK (((company_tax_bps >= 0) AND (company_tax_bps <= 10000))),
