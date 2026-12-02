@@ -48,7 +48,7 @@ export default function TermosUso() {
             </Secao>
 
             <Secao titulo="2. Aceitação e atualização destes Termos">
-              <p>Ao criar uma conta ou utilizar funcionalidades autenticadas, o usuário declara que teve acesso a estes Termos e à <Link para="/privacidade" className="font-semibold underline">Política de Privacidade</Link>. Quando houver fluxo específico de aceite, a plataforma deverá informar a versão aplicável.</p>
+              <p>Para criar uma conta, o usuário deverá marcar, de forma livre e desmarcada por padrão, a confirmação de que leu e aceita estes Termos e a <Link para="/privacidade" className="font-semibold underline">Política de Privacidade</Link>. O cadastro registra as versões dos documentos aceitas e a data e hora do registro. O acesso posterior à conta não exige repetir o aceite a cada login. Quando houver alteração material que exija nova concordância, o Avespet solicitará novo aceite antes de disponibilizar a funcionalidade afetada.</p>
               <p>O Avespet poderá atualizar este documento para refletir mudanças no serviço, na legislação ou em requisitos de segurança. Alterações relevantes serão comunicadas por meio apropriado. Quando a legislação exigir novo aceite, ele será solicitado. A versão e a data de atualização serão indicadas nesta página.</p>
             </Secao>
 
