@@ -205,16 +205,16 @@ export default function MasterApp({ user, onLogout }) {
 
   const sidebar = (
     <div className="flex h-full flex-col">
-      <div className="flex items-center gap-3 border-b px-5 py-6" style={{ borderColor: "#293d55" }}>
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl" style={{ background: "#d9b45b", color: "#182b45" }}><ShieldCheck size={22} /></div>
-        <div><div className="font-bold tracking-wide text-white">AVESPET <span style={{ color: "#d9b45b" }}>MASTER</span></div><div className="mt-0.5 text-[11px] text-slate-400">Administração da plataforma</div></div>
+      <div className="flex items-center gap-3 border-b px-5 py-6" style={{ borderColor: "#28513e" }}>
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl" style={{ background: "#d9eee0", color: "#176b45" }}><ShieldCheck size={22} /></div>
+        <div><div className="font-bold tracking-wide text-white">AVESPET <span style={{ color: "#a7d7b5" }}>MASTER</span></div><div className="mt-0.5 text-[11px] text-emerald-100/70">Administração da plataforma</div></div>
       </div>
       <nav className="min-h-0 flex-1 overflow-y-auto space-y-1 px-3 py-5" aria-label="Navegação Master">
         <p className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">Painel administrativo</p>
         {navigation.map((item) => {
           const Icon = item.icon;
           const active = activeSection === item.id;
-          return <button key={item.id} type="button" onClick={() => chooseSection(item.id)} onMouseEnter={() => preloadSection(item.id)} onFocus={() => preloadSection(item.id)} aria-current={active ? "page" : undefined} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-[13px] font-medium transition" style={{ background: active ? "linear-gradient(90deg,#2c4969,#263f5c)" : "transparent", color: active ? "#fff" : "#b9c5d3", boxShadow: active ? "inset 3px 0 #d9b45b" : "none" }}><Icon size={18} /><span className="flex-1">{item.label}</span>{item.id === "support-chat" && supportUnread > 0 && <span className="rounded-full bg-rose-500 px-2 py-0.5 text-[10px] font-bold text-white">{supportUnread > 99 ? "99+" : supportUnread}</span>}{active && <ChevronRight size={15} />}</button>;
+          return <button key={item.id} type="button" onClick={() => chooseSection(item.id)} onMouseEnter={() => preloadSection(item.id)} onFocus={() => preloadSection(item.id)} aria-current={active ? "page" : undefined} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-[13px] font-medium transition" style={{ background: active ? "linear-gradient(90deg,#1d6845,#155638)" : "transparent", color: active ? "#fff" : "#c1d2c7", boxShadow: active ? "inset 3px 0 #a7d7b5" : "none" }}><Icon size={18} /><span className="flex-1">{item.label}</span>{item.id === "support-chat" && supportUnread > 0 && <span className="rounded-full bg-rose-500 px-2 py-0.5 text-[10px] font-bold text-white">{supportUnread > 99 ? "99+" : supportUnread}</span>}{active && <ChevronRight size={15} />}</button>;
         })}
       </nav>
       <div className="border-t p-4" style={{ borderColor: "#293d55" }}>
