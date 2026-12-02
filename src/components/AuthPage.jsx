@@ -13,6 +13,11 @@ import { PaginaGuias, PaginaGuia, PaginaVideos, GuiasEmDestaque } from "../publi
 import Inicio from "../publico/home/Inicio";
 import { AvesPerdidas } from "../features/aves-perdidas";
 import { SolicitarCampanha } from "../features/campanhas";
+import PoliticaPrivacidade from "../publico/PoliticaPrivacidade";
+import TermosUso from "../publico/TermosUso";
+
+const TERMOS_VERSION = "2026-12-02";
+const PRIVACIDADE_VERSION = "2026-12-02";
 
 const inputStyle = { background: "#FFFFFF", border: "1px solid #DCE7DE", color: "#1D2B25", borderRadius: 12, padding: "12px 14px", fontSize: 14, outlineColor: "#174B3B", width: "100%" };
 
@@ -380,6 +385,7 @@ function LoginModal({ onFechar, modoInicial = "login" }) {
   const [nome, setNome] = useState("");
   const [sobrenome, setSobrenome] = useState("");
   const [telefone, setTelefone] = useState("");
+  const [aceitouDocumentos, setAceitouDocumentos] = useState(false);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -413,6 +419,9 @@ function LoginModal({ onFechar, modoInicial = "login" }) {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
       } else {
+        if (!aceitouDocumentos) {
+          throw new Error("Para criar sua conta, é necessário ler e aceitar os Termos de Uso e a Política de Privacidade.");
+        }
         if (!nome.trim() || !sobrenome.trim() || !telefone.trim()) {
           throw new Error("Preencha nome, sobrenome e telefone para criar sua conta.");
         }
@@ -420,7 +429,7 @@ function LoginModal({ onFechar, modoInicial = "login" }) {
         const { error } = await supabase.auth.signUp({
           email,
           password,
-          options: { data: { nome: nome.trim(), sobrenome: sobrenome.trim(), nomeCompleto, telefone: telefone.trim(), whatsapp: telefone.trim() } },
+          options: { data: { nome: nome.trim(), sobrenome: sobrenome.trim(), nomeCompleto, telefone: telefone.trim(), whatsapp: telefone.trim(), avespet_terms_version: TERMOS_VERSION, avespet_privacy_version: PRIVACIDADE_VERSION } },
         });
         if (error) throw error;
         setMessage("Conta criada! Confira o e-mail de confirmação. IMPORTANTE: a mensagem também pode estar na pasta SPAM, Lixo eletrônico ou Promoções. Se encontrar, marque como “Não é spam”. Depois de confirmar e entrar, seu perfil será criado automaticamente.");
@@ -466,6 +475,14 @@ function LoginModal({ onFechar, modoInicial = "login" }) {
           )}
           <label className="ui-sans flex flex-col gap-1.5"><span className="text-xs font-semibold uppercase" style={{ color: "#63736A" }}>E-mail</span><input style={inputStyle} type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>
           {mode !== "forgot" && <label className="ui-sans flex flex-col gap-1.5"><span className="text-xs font-semibold uppercase" style={{ color: "#63736A" }}>Senha</span><span className="relative block"><input style={{ ...inputStyle, paddingRight: 48 }} type={mostrarSenha ? "text" : "password"} autoComplete={mode === "signup" ? "new-password" : "current-password"} required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} /><button type="button" aria-label={mostrarSenha ? "Ocultar senha" : "Mostrar senha"} onClick={() => setMostrarSenha((v) => !v)} className="absolute right-3 top-1/2 -translate-y-1/2" style={{ color: "#63736A" }}>{mostrarSenha ? <EyeOff size={18} /> : <Eye size={18} />}</button></span></label>}
+          {mode === "signup" && (
+            <label className="ui-sans flex items-start gap-2 text-xs leading-5" style={{ color: "#46564D" }}>
+              <input type="checkbox" required checked={aceitouDocumentos} onChange={(e) => setAceitouDocumentos(e.target.checked)} style={{ marginTop: 3, accentColor: "#174B3B" }} />
+              <span>
+                Li e aceito os <Link para="/termos-de-uso" className="font-semibold underline" style={{ color: "#174B3B" }}>Termos de Uso</Link> e a <Link para="/privacidade" className="font-semibold underline" style={{ color: "#174B3B" }}>Política de Privacidade</Link> do Avespet.
+              </span>
+            </label>
+          )}
           <button type="submit" disabled={loading} className="ui-sans flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold mt-1" style={{ background: "#174B3B", color: "#FFFFFF" }}>
             {loading && <Loader2 className="animate-spin" size={16} />}{mode === "login" ? "Entrar" : mode === "forgot" ? "Enviar link de recuperação" : "Criar conta"}
           </button>
@@ -614,6 +631,8 @@ function ConteudoDaRota({ caminho, onEntrar, onCadastrar }) {
   const guia = caminho.match(/^\/guias\/([a-z0-9-]+)$/);
   if (caminho === "/") return <Inicio BuscaAnilha={BuscaAnilha} VitrinePublica={VitrinePublica} GuiasEmDestaque={GuiasEmDestaque} onEntrar={onEntrar} onCadastrar={onCadastrar} />;
   if (caminho === "/regras-anuncios") return <><SeoFixo caminho={caminho} /><RegrasAnuncios /></>;
+  if (caminho === "/privacidade") return <PoliticaPrivacidade />;
+  if (caminho === "/termos-de-uso") return <TermosUso />;
   if (caminho === "/aves-a-venda") {
     return (
       <div style={{ background: "#F5F7F3", minHeight: "70vh" }}>
