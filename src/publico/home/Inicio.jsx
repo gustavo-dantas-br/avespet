@@ -31,9 +31,9 @@ function Tag({ children, escura = false }) {
 
 function TituloSecao({ etiqueta, titulo, descricao, claro = false, centralizado = false }) {
   return (
-    <div className={"mb-8 max-w-2xl " + (centralizado ? "mx-auto text-center" : "")}>
+    <div className={"mb-5 max-w-2xl md:mb-8 " + (centralizado ? "mx-auto text-center" : "")}>
       {etiqueta && <div className="mb-3"><Tag escura={claro}>{etiqueta}</Tag></div>}
-      <h2 className="text-3xl font-bold tracking-tight md:text-4xl" style={{ color: claro ? "#F4F7F2" : tinta, fontFamily: "'Fraunces', Georgia, serif", lineHeight: 1.12 }}>{titulo}</h2>
+      <h2 className="text-2xl font-bold tracking-tight sm:text-3xl md:text-4xl" style={{ color: claro ? "#F4F7F2" : tinta, fontFamily: "'Fraunces', Georgia, serif", lineHeight: 1.12 }}>{titulo}</h2>
       {descricao && <p className="mt-3 text-base leading-7" style={{ color: claro ? "#C4D5CA" : texto }}>{descricao}</p>}
     </div>
   );
@@ -134,7 +134,7 @@ function PreviaSistema() {
     if (tela === 0) return <>
       <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">{metricas.slice(0,4).map(([label,value]) => <div key={label} className="rounded-xl border p-3" style={{borderColor:borda}}><div className="text-[10px]" style={{color:texto}}>{label}</div><div className="mt-1 text-2xl font-bold" style={{color:verde}}>{value}</div></div>)}</div>
       <div className="mt-3 rounded-xl border p-3 sm:p-4" style={{borderColor:borda}}><div className="text-xs font-bold" style={{color:tinta}}>Próximas ações do criatório</div><p className="mt-1 text-[10px]" style={{color:texto}}>Sugestões baseadas nos seus registros atuais, sem envios automáticos.</p><div className="mt-3 grid gap-2 sm:grid-cols-2"><div className="rounded-lg p-3" style={{background:"#FFF8EC"}}><b className="text-[10px]" style={{color:"#9A6A20"}}>Atenção · 2 prioridades</b><p className="mt-1 text-[11px]" style={{color:tinta}}>Abrir agenda</p></div><div className="rounded-lg p-3" style={{background:"#FFF5EF"}}><b className="text-[10px]" style={{color:"#A45B34"}}>Atenção</b><p className="mt-1 text-[11px]" style={{color:tinta}}>10 pós-vendas pendentes</p><p className="text-[9px]" style={{color:texto}}>Acompanhe o comprador e registre o retorno.</p></div><div className="rounded-lg p-3 sm:col-span-2" style={{background:"#F5F7F5"}}><b className="text-[10px]" style={{color:"#718176"}}>Em breve</b><p className="mt-1 text-[11px]" style={{color:tinta}}>13 aves sem sexagem registrada</p></div></div></div>
-      <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">{metricas.slice(4).map(([label,value])=><div key={label} className="rounded-lg p-2.5" style={{background:"#F7FAF7"}}><div className="text-[9px]" style={{color:texto}}>{label}</div><div className="mt-1 text-xs font-bold" style={{color:tinta}}>{value}</div></div>)}</div><p className="mt-2 text-[9px] leading-4" style={{color:texto}}>Os 55 registros incluem 25 aves no plantel ativo, 28 vendidas e 2 falecidas. As aves à venda e reservadas já estão dentro do plantel ativo.</p>
+      <div className="mt-3 hidden grid-cols-2 gap-2 sm:grid sm:grid-cols-4">{metricas.slice(4).map(([label,value])=><div key={label} className="rounded-lg p-2.5" style={{background:"#F7FAF7"}}><div className="text-[9px]" style={{color:texto}}>{label}</div><div className="mt-1 text-xs font-bold" style={{color:tinta}}>{value}</div></div>)}</div><p className="mt-2 text-[9px] leading-4" style={{color:texto}}>Os 55 registros incluem 25 aves no plantel ativo, 28 vendidas e 2 falecidas. As aves à venda e reservadas já estão dentro do plantel ativo.</p>
     </>;
     if (tela === 1) return <div className="mt-4 rounded-xl border p-3 sm:p-4" style={{borderColor:borda}}><div className="flex items-center justify-between"><b className="text-xs" style={{color:tinta}}>Aves cadastradas</b><span className="text-[9px]" style={{color:verde}}>55 registros</span></div><div className="mt-3 space-y-2">{aves.map(ave=><div key={ave.nome} className="flex items-center gap-3 rounded-lg p-2" style={{background:"#F7FAF7"}}><span className="flex h-9 w-9 items-center justify-center rounded-lg text-sm" style={{background:ave.cor,color:verde}}>♧</span><div className="min-w-0 flex-1"><b className="block text-[11px]" style={{color:tinta}}>{ave.nome}</b><span className="text-[9px]" style={{color:texto}}>{ave.especie} · Anilha {ave.anilha}</span></div><span className="rounded-full px-2 py-1 text-[9px]" style={{background:ave.status==="À venda"?"#FFF5E4":verdeClaro,color:verde}}>{ave.status}</span></div>)}</div><div className="mt-3 grid grid-cols-3 gap-2">{[["Plantel ativo","25"],["À venda · incluídas","5"],["Reservadas · incluídas","3"]].map(([l,v])=><div key={l} className="rounded-lg p-2 text-center" style={{background:verdeClaro}}><b className="block text-sm" style={{color:verde}}>{v}</b><span className="text-[9px]" style={{color:texto}}>{l}</span></div>)}</div></div>;
     if (tela === 2) return <div className="mt-4 grid gap-3 sm:grid-cols-2"><div className="rounded-xl border p-4" style={{borderColor:borda}}><b className="text-xs" style={{color:tinta}}>Casais em acompanhamento</b>{[["Mel × Zazur","Postura · 3 ovos"],["Luna × Apolo","Incubação · 2 ovos"],["Safira × Thor","Preparação do ninho"]].map(([n,d])=><div key={n} className="mt-3 rounded-lg p-3" style={{background:"#F7FAF7"}}><b className="block text-[11px]" style={{color:tinta}}>{n}</b><span className="text-[9px]" style={{color:texto}}>{d}</span></div>)}</div><div className="rounded-xl border p-4" style={{borderColor:borda}}><b className="text-xs" style={{color:tinta}}>Resumo reprodutivo</b><div className="mt-3 grid grid-cols-2 gap-2">{[["Ovos incubando","2"],["Nascimentos em 7 dias","0"],["Casais ativos","9"],["Posturas registradas","6"]].map(([l,v])=><div key={l} className="rounded-lg p-3" style={{background:verdeClaro}}><b className="block text-lg" style={{color:verde}}>{v}</b><span className="text-[9px]" style={{color:texto}}>{l}</span></div>)}</div></div></div>;
@@ -144,13 +144,13 @@ function PreviaSistema() {
     return <div className="mt-4 grid gap-3 sm:grid-cols-2"><div className="rounded-xl border p-4" style={{borderColor:borda}}><b className="text-xs" style={{color:tinta}}>Aves perdidas</b><div className="mt-3 rounded-lg p-3" style={{background:verdeClaro}}><b className="text-sm" style={{color:verde}}>Cadastro gratuito</b><p className="mt-1 text-[10px] leading-5" style={{color:texto}}>Registre uma ave perdida, informe características e anilha e acompanhe a divulgação.</p></div><div className="mt-3 text-[10px]" style={{color:texto}}>Busca por identificação · Campanhas · Acompanhamento</div></div><div className="rounded-xl border p-4" style={{borderColor:borda}}><b className="text-xs" style={{color:tinta}}>Anúncios e comunidade</b><div className="mt-3 space-y-2">{[["Anúncios","Divulgue aves e encontre interessados."],["Suporte","Conte com um canal de atendimento."],["Avespet IA","Recursos inteligentes para apoiar o criador."]].map(([l,d])=><div key={l} className="rounded-lg p-3" style={{background:"#F7FAF7"}}><b className="text-[10px]" style={{color:tinta}}>{l}</b><p className="mt-1 text-[9px]" style={{color:texto}}>{d}</p></div>)}</div></div></div>;
   };
   return (
-    <section className="px-5 py-14 md:px-8 md:py-20" style={{background:"#FFFFFF"}}>
+    <section className="px-4 py-7 sm:px-5 md:px-8 md:py-20" style={{background:"#FFFFFF"}}>
       <div className="mx-auto max-w-7xl">
         <div className="mb-7 grid gap-4 lg:grid-cols-[.8fr_1.2fr] lg:items-end">
           <div><div className="mb-3"><Tag>Conheça o sistema por dentro</Tag></div><h2 className="text-3xl font-bold tracking-tight md:text-4xl" style={{color:tinta,fontFamily:"'Fraunces', Georgia, serif",lineHeight:1.12}}>Explore o Avespet. <span style={{color:verde}}>Veja tudo o que você pode organizar em um só lugar.</span></h2></div>
           <p className="text-base leading-7" style={{color:texto}}>Passe pelas telas e descubra como o Avespet reúne gestão do criatório, reprodução, genética, financeiro e relacionamento em uma única plataforma.</p>
         </div>
-        <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Escolha uma tela da demonstração">{telas.map((item,i)=><button key={item.nome} type="button" onClick={()=>selecionar(i)} aria-pressed={tela===i} className="rounded-full border px-3 py-2 text-[11px] font-semibold transition sm:text-xs" style={{borderColor:tela===i?verde:borda,background:tela===i?verde: "#FFFFFF",color:tela===i?"#FFFFFF":texto}}>{item.nome}</button>)}</div>
+        <div className="mb-4 flex gap-2 overflow-x-auto pb-2" role="group" aria-label="Escolha uma tela da demonstração">{telas.map((item,i)=><button key={item.nome} type="button" onClick={()=>selecionar(i)} aria-pressed={tela===i} className="shrink-0 rounded-full border px-3 py-2 text-[11px] font-semibold transition sm:text-xs" style={{borderColor:tela===i?verde:borda,background:tela===i?verde: "#FFFFFF",color:tela===i?"#FFFFFF":texto}}>{item.nome}</button>)}</div>
         <div className="overflow-hidden rounded-[1.5rem] bg-white" style={{border:"1px solid #D9E5DC",boxShadow:"0 24px 70px rgba(22,58,42,.13)"}}>
           <div className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3 md:px-5" style={{borderColor:borda,background:"#FBFDFC"}}>
             <div className="flex items-center gap-2.5"><div className="flex h-8 w-8 items-center justify-center rounded-lg text-xs font-black text-white" style={{background:verde}}>A</div><div><div className="text-sm font-bold" style={{color:tinta}}>Avespet</div><div className="text-[10px]" style={{color:texto}}>Painel do criador</div></div></div>
@@ -206,26 +206,26 @@ export default function Inicio({ BuscaAnilha, VitrinePublica, GuiasEmDestaque, o
   const irPara = (id) => document.getElementById(id)?.scrollIntoView({ behavior: movimentoReduzido ? "auto" : "smooth", block: "start" });
 
   return (
-    <div className="pb-12" style={{ background: "#F7F9F6", color: tinta }}>
+    <div className="pb-6 md:pb-12" style={{ background: "#F7F9F6", color: tinta }}>
       <section className="relative overflow-hidden" style={{ background: "#F0F5EF" }}>
         <div className="pointer-events-none absolute -right-24 -top-28 h-96 w-96 rounded-full" style={{ background: "rgba(126,170,132,.13)" }} />
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 py-12 md:grid-cols-[1.04fr_.96fr] md:px-8 md:py-20">
+        <div className="mx-auto grid max-w-7xl items-center gap-6 px-4 py-8 sm:px-5 md:grid-cols-[1.04fr_.96fr] md:gap-10 md:px-8 md:py-20">
           <div className="relative z-10">
             <div className="mb-5 inline-flex items-center gap-2 rounded-full border px-3 py-2 text-xs font-bold tracking-wide" style={{ color: verde, background: "#FFFFFF", borderColor: "#DCE8DD" }}>
               <span className="h-2 w-2 rounded-full" style={{ background: "#6EAA7C" }} />
               CUIDADO • CONEXÃO • ORGANIZAÇÃO
             </div>
-            <h1 className="max-w-2xl text-4xl font-bold tracking-tight md:text-6xl" style={{ color: tinta, fontFamily: "'Fraunces', Georgia, serif", lineHeight: 1.04 }}>
+            <h1 className="max-w-2xl text-3xl font-bold tracking-tight sm:text-4xl md:text-6xl" style={{ color: tinta, fontFamily: "'Fraunces', Georgia, serif", lineHeight: 1.04 }}>
               Uma plataforma para <span style={{ color: verde }}>cuidar, encontrar e criar</span> aves com mais organização.
             </h1>
-            <p className="mt-6 max-w-xl text-base leading-7 md:text-lg" style={{ color: texto }}>
+            <p className="mt-4 max-w-xl text-sm leading-6 sm:mt-6 sm:text-base sm:leading-7 md:text-lg" style={{ color: texto }}>
               Do cuidado com sua companheira ao dia a dia do criatório: o Avespet conecta tutores, pessoas que encontram aves e criadores em um só lugar.
             </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <div className="mt-5 flex flex-col gap-2 sm:mt-8 sm:flex-row sm:gap-3">
               <Acao onClick={() => irPara("tutores")}>Quero proteger minha ave</Acao>
               <Acao secundaria onClick={() => irPara("criadores")}>Conhecer a área do criador</Acao>
             </div>
-            <div className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium" style={{ color: "#53675A" }}>
+            <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-[11px] font-medium sm:mt-7 sm:gap-y-2 sm:text-xs" style={{ color: "#53675A" }}>
               <span>✓ Cadastro gratuito de ave perdida</span><span>✓ Consulta pública de anilhas</span><span>✓ Gestão para criadores</span>
             </div>
           </div>
@@ -248,7 +248,7 @@ export default function Inicio({ BuscaAnilha, VitrinePublica, GuiasEmDestaque, o
               >
                 {GALERIA_PSITACIDEOS.map((ave, index) => (
                   <article key={ave.nome} className="w-[88%] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[76%]">
-                    <div className="relative h-[300px] overflow-hidden bg-[#E8F1E9] sm:h-[360px]">
+                    <div className="relative h-[190px] overflow-hidden bg-[#E8F1E9] sm:h-[300px] md:h-[360px]">
                       <img src={ave.foto} alt={ave.alt} loading={index === 0 ? "eager" : "lazy"} fetchPriority={index === 0 ? "high" : "auto"} decoding="async" className="h-full w-full object-cover" />
                       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-5 pb-5 pt-16">
                         <div className="text-xl font-bold text-white">{ave.nome}</div><div className="mt-1 text-sm text-white/90">{ave.detalhe}</div>
@@ -270,7 +270,7 @@ export default function Inicio({ BuscaAnilha, VitrinePublica, GuiasEmDestaque, o
 
       <PreviaSistema />
 
-      <section className="px-5 py-12 md:px-8 md:py-16">
+      <section className="hidden px-4 py-7 sm:px-5 md:block md:px-8 md:py-16">
         <div className="mx-auto max-w-7xl">
           <TituloSecao etiqueta="Dois caminhos, uma comunidade" titulo="O que você veio fazer por aqui?" descricao="Encontre o caminho certo para sua relação com as aves: proteção e reencontro ou organização e evolução da criação." />
           <div className="grid gap-5 md:grid-cols-2">
@@ -303,7 +303,7 @@ export default function Inicio({ BuscaAnilha, VitrinePublica, GuiasEmDestaque, o
         </div>
       </section>
 
-      <section className="px-5 py-12 md:px-8 md:py-16">
+      <section className="hidden px-4 py-7 sm:px-5 md:block md:px-8 md:py-16">
         <div className="mx-auto grid max-w-7xl items-center gap-8 rounded-[2rem] px-5 py-9 md:grid-cols-[.85fr_1.15fr] md:px-10 md:py-12" style={{ background: verdeEscuro }}>
           <div>
             <TituloSecao etiqueta="Identificação e reencontro" titulo="Encontrou uma ave? A anilha pode ajudar." descricao="Consulte a identificação e verifique se existe um registro público de ave desaparecida. Se não localizar um anúncio, veja como avisar nossa equipe." claro />
@@ -352,7 +352,7 @@ export default function Inicio({ BuscaAnilha, VitrinePublica, GuiasEmDestaque, o
         </div>
       </section>
 
-      <section id="historias" className="px-5 py-14 md:px-8 md:py-20" style={{ background: "#F0F5EF" }}>
+      <section id="historias" className="hidden px-4 py-8 sm:px-5 md:block md:px-8 md:py-20" style={{ background: "#F0F5EF" }}>
         <div className="mx-auto max-w-7xl">
           <TituloSecao etiqueta="Uma comunidade em construção" titulo="Mais cuidado, informação e conexão." descricao="O Avespet reúne recursos para apoiar quem cuida, encontra e cria aves. Conheça os pilares que orientam a plataforma." centralizado />
           <div className="grid gap-4 md:grid-cols-3">
@@ -363,7 +363,7 @@ export default function Inicio({ BuscaAnilha, VitrinePublica, GuiasEmDestaque, o
         </div>
       </section>
 
-      <section className="px-5 pb-5 pt-2 md:px-8">
+      <section className="px-4 pb-4 pt-1 sm:px-5 md:px-8">
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 rounded-[2rem] p-7 md:flex-row md:items-center md:p-10" style={{ background: verdeEscuro }}>
           <div><div className="mb-3"><Tag escura>Faça parte</Tag></div><h2 className="text-2xl font-bold md:text-3xl" style={{ color: "#FFFFFF", fontFamily: "'Fraunces', Georgia, serif" }}>O universo das aves fica melhor quando estamos conectados.</h2><p className="mt-2 max-w-xl text-sm leading-6" style={{ color: "#C4D5CA" }}>Crie sua conta gratuitamente e descubra os recursos do Avespet para cuidar, encontrar e criar aves.</p></div>
           <Acao onClick={onCadastrar} clara>Começar gratuitamente</Acao>
