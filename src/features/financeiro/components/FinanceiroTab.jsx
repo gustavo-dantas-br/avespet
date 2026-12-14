@@ -16,7 +16,7 @@ function SummaryCard({ label: lbl, value, tone = "default" }) {
   );
 }
 
-export default function FinanceiroTab({ aves, despesas, reservasFinanceiro = [], pagamentosReservasFinanceiro = [], clientes = [], onSaveDespesa, onDeleteDespesa, emptyDespesa, primeiroDiaMesISO, hojeISO, ultimoDiaMesISO, primeiroDiaAnoISO, computeFinanceiro, computeFinanceiroPeriodo, money, DESPESA_TIPOS, inputStyle, SectionTitle, Card, Field }) {
+export default function FinanceiroTab({ readOnly, aves, despesas, reservasFinanceiro = [], pagamentosReservasFinanceiro = [], clientes = [], onSaveDespesa, onDeleteDespesa, emptyDespesa, primeiroDiaMesISO, hojeISO, ultimoDiaMesISO, primeiroDiaAnoISO, computeFinanceiro, computeFinanceiroPeriodo, money, DESPESA_TIPOS, inputStyle, SectionTitle, Card, Field }) {
   const [novaDespesa, setNovaDespesa] = useState(emptyDespesa());
   const [inicio, setInicio] = useState(primeiroDiaMesISO());
   const [fim, setFim] = useState(hojeISO());
@@ -187,7 +187,7 @@ export default function FinanceiroTab({ aves, despesas, reservasFinanceiro = [],
 
       <div className="ui-mono text-xs mb-3" style={{ color: "#173D29" }}>DESPESAS DO PLANTEL (racao, veterinario, equipamentos...)</div>
 
-      <Card className="p-4 mb-6">
+      {!readOnly && <Card className="p-4 mb-6">
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
           <Field label="Tipo">
             <select style={inputStyle} value={novaDespesa.tipo} onChange={(e) => setNovaDespesa((d) => ({ ...d, tipo: e.target.value }))}>{DESPESA_TIPOS.map((t) => <option key={t}>{t}</option>)}</select>
@@ -205,7 +205,7 @@ export default function FinanceiroTab({ aves, despesas, reservasFinanceiro = [],
         <button onClick={addDespesa} className="ui-sans flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold mt-3" style={{ background: "#C69A2E", color: "#2B1D14" }}>
           <Plus size={15} /> Adicionar despesa
         </button>
-      </Card>
+      </Card>}
 
       {despesas.length === 0 ? (
         <Card className="p-6 text-center ui-sans" style={{ color: "#8a7a63" }}>Nenhuma despesa lancada ainda.</Card>
@@ -219,7 +219,7 @@ export default function FinanceiroTab({ aves, despesas, reservasFinanceiro = [],
               </div>
               <div className="flex items-center gap-3 shrink-0">
                 <div className="font-semibold text-sm" style={{ color: "#a6402b" }}>{money(d.valor)}</div>
-                <button onClick={() => onDeleteDespesa(d.id)} className="p-1.5 rounded" style={{ background: "#f0dad4" }}><Trash2 size={13} color="#a6402b" /></button>
+                {!readOnly && <button onClick={() => onDeleteDespesa(d.id)} className="p-1.5 rounded" style={{ background: "#f0dad4" }}><Trash2 size={13} color="#a6402b" /></button>}
               </div>
             </Card>
           ))}

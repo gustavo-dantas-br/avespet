@@ -579,7 +579,7 @@ const SEO_FIXO = {
   "/regras-anuncios": { titulo: "Regras dos anúncios", descricao: "Entenda os cuidados e as responsabilidades das negociações diretas no Avespet." },
   "/achei-uma-ave": { titulo: "Achei uma ave", descricao: "Encontrou uma ave? Informe a anilha e ajudamos a devolver ao criador." },
   "/aves-perdidas": { titulo: "Aves perdidas", descricao: "Veja anúncios de aves perdidas e ajude a reunir aves e suas famílias." },
-  "/campanha-ave-perdida": { titulo: "Divulgação regional de ave perdida", descricao: "Solicite orçamento para ampliar a divulgação regional da busca pela sua ave." },
+  "/campanha-ave-perdida": { titulo: "Divulgação regional de ave perdida", descricao: "Escolha um pacote para ampliar a divulgação do anúncio da sua ave." },
 };
 
 function SeoFixo({ caminho }) {
@@ -608,7 +608,7 @@ function NaoEncontrada() {
   );
 }
 
-function ConteudoDaRota({ caminho, onEntrar, onCadastrar }) {
+function ConteudoDaRota({ caminho, onEntrar, onCadastrar, userId }) {
   const guia = caminho.match(/^\/guias\/([a-z0-9-]+)$/);
   if (caminho === "/") return <Inicio BuscaAnilha={BuscaAnilha} VitrinePublica={VitrinePublica} GuiasEmDestaque={GuiasEmDestaque} onEntrar={onEntrar} onCadastrar={onCadastrar} />;
   if (caminho === "/regras-anuncios") return <><SeoFixo caminho={caminho} /><RegrasAnuncios /></>;
@@ -626,7 +626,16 @@ function ConteudoDaRota({ caminho, onEntrar, onCadastrar }) {
     );
   }
   if (caminho === "/aves-perdidas") return <><SeoFixo caminho={caminho} /><AvesPerdidas onEntrar={onEntrar} /></>;
-  if (caminho === "/campanha-ave-perdida") return <><SeoFixo caminho={caminho} /><SolicitarCampanha /></>;
+  if (caminho === "/campanha-ave-perdida") return <><SeoFixo caminho={caminho} /><SolicitarCampanha userId={userId} onEntrar={onEntrar} /></>;
+  if (caminho === "/minha-assinatura") return <section className="mx-auto max-w-lg px-5 py-16 text-center">
+    <h1 className="text-3xl font-bold text-[#174B3B]">Minha assinatura</h1>
+    <button type="button" onClick={onEntrar} className="mt-5 rounded-xl bg-[#174B3B] px-5 py-3 text-sm font-semibold text-white">Entrar na minha conta</button>
+  </section>;
+  if (caminho === "/minhas-campanhas" || caminho === "/checkout") return <section className="mx-auto max-w-lg px-5 py-16 text-center">
+    <h1 className="text-3xl font-bold text-[#174B3B]">{caminho === "/checkout" ? "Pagamento da campanha" : "Minhas campanhas"}</h1>
+    <p className="mt-3 text-sm text-[#526A5B]">Entre na sua conta para acompanhar o pagamento e a divulgação.</p>
+    <button type="button" onClick={onEntrar} className="mt-5 rounded-xl bg-[#174B3B] px-5 py-3 text-sm font-semibold text-white">Entrar na minha conta</button>
+  </section>;
   if (caminho === "/privacidade") return <PoliticaPrivacidade />;
   if (caminho === "/termos-de-uso") return <TermosUso />;
   if (caminho === "/achei-uma-ave") {
@@ -646,7 +655,7 @@ function ConteudoDaRota({ caminho, onEntrar, onCadastrar }) {
 }
 
 // logado = o criador abriu um guia estando dentro do sistema (so troca o botao do canto)
-export default function AuthPage({ logado = false, redefinirSenha = false, onSenhaAtualizada }) {
+export default function AuthPage({ logado = false, redefinirSenha = false, onSenhaAtualizada, userId }) {
   const [mostrarLogin, setMostrarLogin] = useState(false);
   const [modoInicialLogin, setModoInicialLogin] = useState("login");
   const caminho = usePath();
@@ -659,6 +668,9 @@ export default function AuthPage({ logado = false, redefinirSenha = false, onSen
 
   const onEntrar = logado ? () => navegar("/") : () => { setModoInicialLogin("login"); setMostrarLogin(true); };
   const onCadastrar = logado ? () => navegar("/") : () => { setModoInicialLogin("signup"); setMostrarLogin(true); };
+  if (logado && caminho === "/campanha-ave-perdida") {
+    return <ConteudoDaRota caminho={caminho} onEntrar={onEntrar} onCadastrar={onCadastrar} userId={userId} />;
+  }
 
   return (
     <div className="min-h-screen w-full" style={{ background: "#F5F7F3", fontFamily: "'Fraunces', serif" }}>
@@ -695,7 +707,7 @@ export default function AuthPage({ logado = false, redefinirSenha = false, onSen
       </header>
 
       <main className="pt-0">
-        <ConteudoDaRota caminho={caminho} onEntrar={onEntrar} onCadastrar={onCadastrar} />
+        <ConteudoDaRota caminho={caminho} onEntrar={onEntrar} onCadastrar={onCadastrar} userId={userId} />
       </main>
 
       <footer className="mt-10 border-t px-5 py-8 text-center ui-sans text-xs" style={{ color: "#63736A", background: "#FFFFFF", borderColor: "#E1E9E2" }}>

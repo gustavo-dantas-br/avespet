@@ -1,0 +1,47 @@
+project_id = "avespet-local"
+
+[api]
+port = 54321
+
+[db]
+port = 54322
+shadow_port = 54320
+major_version = 17
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql", "./campaign-fixtures.sql"]
+
+[studio]
+port = 54323
+
+[local_smtp]
+enabled = true
+port = 54324
+
+[auth]
+site_url = "http://127.0.0.1:5174"
+
+[edge_runtime]
+enabled = true
+
+[edge_runtime.secrets]
+ASAAS_ENV = "sandbox"
+ASAAS_CAMPAIGN_PAYMENTS_ENABLED = "true"
+ASAAS_CAMPAIGN_METHODS = "PIX,CREDIT_CARD,BOLETO"
+ASAAS_CAMPAIGN_CARD_CHECKOUT = "true"
+CAMPAIGN_EMAIL_MODE = "preview"
+CREATOR_BILLING_EMAIL_MODE = "preview"
+LOST_BIRD_EMAIL_MODE = "disabled"
+
+[functions.asaas-webhook]
+verify_jwt = false
+
+[functions.campaign-lifecycle]
+verify_jwt = false
+
+[functions.creator-billing-lifecycle]
+verify_jwt = false
+
+[analytics]
+enabled = false

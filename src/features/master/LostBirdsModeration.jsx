@@ -18,6 +18,7 @@ const ptDate = (value) => {
 };
 function emailResult(status) {
   if (status === "sent") return "Aprovação realizada. A confirmação foi aceita pelo provedor de e-mail.";
+  if (status === "email_disabled") return "Anúncio aprovado. O envio externo de e-mail está desativado neste ambiente.";
   if (status === "no_email") return "Aprovação realizada, mas não há e-mail confirmado para esta ocorrência.";
   if (status === "email_not_configured") return "Aprovação realizada. O serviço de e-mail não está configurado.";
   if (status === "provider_rejected") return "Aprovação realizada, porém o provedor rejeitou o e-mail. Verifique a configuração.";

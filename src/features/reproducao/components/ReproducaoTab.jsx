@@ -290,7 +290,7 @@ function OvoRow({ postura, ovo, ave, onChange, onRemove, onNascimento, inputStyl
   );
 }
 
-function PosturaCard({ postura, aves, onSave, onDelete, onNascimento, onEditar, Card, inputStyle, helpers }) {
+function PosturaCard({ readOnly, postura, aves, onSave, onDelete, onNascimento, onEditar, Card, inputStyle, helpers }) {
   const [novaData, setNovaData] = useState(helpers.hojeLocalISO());
   const [novoPeso, setNovoPeso] = useState("");
   const r = helpers.resumoPostura(postura);
@@ -324,7 +324,7 @@ function PosturaCard({ postura, aves, onSave, onDelete, onNascimento, onEditar, 
             {postura.viveiro ? ` - ${postura.viveiro}` : ""} - incubacao de {postura.diasIncubacao || 24} dias
           </span>
         </div>
-        <div className="flex gap-2">
+        {!readOnly && <div className="flex gap-2">
           <button onClick={() => onEditar(postura)} className="text-xs px-2 py-1 rounded flex items-center gap-1" style={{ background: "#e3d3b4", color: "#2B241C" }}>
             <Pencil size={12} /> Editar
           </button>
@@ -334,7 +334,7 @@ function PosturaCard({ postura, aves, onSave, onDelete, onNascimento, onEditar, 
           >
             <Trash2 size={12} /> Remover
           </button>
-        </div>
+        </div>}
       </div>
       {postura.observacoes && <div className="text-xs italic mb-2" style={{ color: "#7a6a52" }}>{postura.observacoes}</div>}
       <div className="flex flex-wrap gap-1.5 mb-3">
@@ -343,6 +343,7 @@ function PosturaCard({ postura, aves, onSave, onDelete, onNascimento, onEditar, 
         ))}
       </div>
 
+      <fieldset disabled={readOnly} className="m-0 min-w-0 border-0 p-0">
       {ovos.map((o) => (
         <OvoRow
           key={o.n} postura={postura} ovo={o} ave={aves.find((a) => a.id === o.aveId)}
@@ -350,7 +351,7 @@ function PosturaCard({ postura, aves, onSave, onDelete, onNascimento, onEditar, 
         />
       ))}
 
-      <div className="flex flex-wrap items-end gap-2 mt-2">
+      {!readOnly && <div className="flex flex-wrap items-end gap-2 mt-2">
         <label className="flex flex-col gap-1">
           <span className="text-[10px] uppercase font-semibold" style={{ color: "#8a7a63" }}>Data da postura</span>
           <input style={inputStyle} type="date" value={novaData} onChange={(e) => setNovaData(e.target.value)} />
@@ -362,12 +363,13 @@ function PosturaCard({ postura, aves, onSave, onDelete, onNascimento, onEditar, 
         <button onClick={addOvo} className="text-xs px-3 py-2 rounded-lg font-semibold flex items-center gap-1" style={{ background: "#C69A2E", color: "#2B1D14" }}>
           <Plus size={13} /> Adicionar ovo
         </button>
-      </div>
+      </div>}
+      </fieldset>
     </Card>
   );
 }
 
-export default function ReproducaoTab({ aves, posturas, onSave, onDelete, onNascimento, Card, Field, inputStyle, SectionTitle }) {
+export default function ReproducaoTab({ readOnly, aves, posturas, onSave, onDelete, onNascimento, Card, Field, inputStyle, SectionTitle }) {
   const helpers = REPRODUCAO_HELPERS;
   const [form, setForm] = useState(null);
   const sumario = helpers.resumoReproducao(posturas);
@@ -392,7 +394,7 @@ export default function ReproducaoTab({ aves, posturas, onSave, onDelete, onNasc
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
         <SectionTitle>Reproducao</SectionTitle>
-        {!form && (
+        {!readOnly && !form && (
           <button
             onClick={() => setForm(helpers.emptyPostura())} disabled={!temCasalPossivel}
             className="ui-sans flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold"
@@ -420,19 +422,19 @@ export default function ReproducaoTab({ aves, posturas, onSave, onDelete, onNasc
       </div>
       <p className="mb-5 text-xs text-slate-500">As datas são estimativas de manejo, não garantias de eclosão. Azul e rosa identificam o sexo das aves, não sua cor genética.</p>
 
-      {!temCasalPossivel && (
+      {!readOnly && !temCasalPossivel && (
         <Card className="p-4 mb-5 ui-sans text-sm" style={{ color: "#8a6f2e" }}>
           Pra registrar uma postura voce precisa ter pelo menos um macho e uma femea cadastrados.
         </Card>
       )}
 
-      {form && (
+      {!readOnly && form && (
         <PosturaForm key={form.id || "novo"} inicial={form} aves={aves} onSave={salvarForm} onCancel={() => setForm(null)} Card={Card} Field={Field} inputStyle={inputStyle} helpers={helpers} />
       )}
 
-      {lista.length === 0 && !form ? (
+      {lista.length === 0 && (!form || readOnly) ? (
         <Card className="p-8 text-center ui-sans" style={{ color: "#8a7a63" }}>
-          Nenhuma postura registrada ainda. Clique em "Nova postura" quando o casal comecar a botar.
+          Nenhuma postura registrada ainda.{!readOnly && ' Clique em "Nova postura" quando o casal comecar a botar.'}
         </Card>
       ) : (
         lista.map(({ k, ps }) => {
@@ -461,7 +463,7 @@ export default function ReproducaoTab({ aves, posturas, onSave, onDelete, onNasc
                 </div>
               </section>
               {ps.map((p) => (
-                <PosturaCard key={p.id} postura={p} aves={aves} onSave={onSave} onDelete={onDelete} onNascimento={onNascimento} onEditar={setForm} Card={Card} inputStyle={inputStyle} helpers={helpers} />
+                <PosturaCard key={p.id} readOnly={readOnly} postura={p} aves={aves} onSave={onSave} onDelete={onDelete} onNascimento={onNascimento} onEditar={setForm} Card={Card} inputStyle={inputStyle} helpers={helpers} />
               ))}
             </div>
           );
