@@ -11,7 +11,7 @@
     "preview": "vite preview",
     "test:genetica": "node --test tests/*.test.js",
     "test:painel": "node tests/contatos-normalizacao.mjs && node tests/painel-criador-smoke.mjs",
-    "test:asaas": "node --test tests/asaas-customer.test.mjs",
+    "test:asaas": "node --test tests/asaas-customer.test.mjs tests/asaas-customer-http.test.mjs",
     "test:assinaturas": "node --test tests/creator-billing.test.mjs && node tests/creator-billing-db.mjs",
     "test:asaas:sandbox": "node scripts/test-asaas-customer-sandbox.mjs",
     "test:campanha:confirmar": "node scripts/confirm-campaign-sandbox.mjs"
