@@ -11,6 +11,12 @@
 
 ## Verificação manual
 
+As fotos dos anúncios públicos devem aparecer inteiras, centralizadas em uma área
+de 280 px no celular e 320 px a partir do breakpoint `sm`. Usar `object-contain`,
+sem recortar a imagem para preencher o card. O teste
+`tests/aves-perdidas-foto-anuncio.test.js` protege esse enquadramento; ele também
+é executado pelo comando abrangente `npm run test:genetica`.
+
 1. Com a conta dona do anúncio, abrir **Aves perdidas**, acessar **Meus anúncios**, editar o próprio registro, adicionar foto e salvar.
 2. Confirmar que o mesmo ID permanece, status muda para `pendente` e anúncio some da listagem pública até aprovação.
 3. No Master, aprovar e confirmar retorno ao anúncio público com a foto atualizada.

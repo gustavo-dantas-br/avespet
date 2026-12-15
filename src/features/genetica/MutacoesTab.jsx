@@ -3,7 +3,7 @@ import { Plus, Trash2, Download } from "lucide-react";
 import { CATALOGO_MUTACOES_RING_NECK } from "./data/catalogoRingNeck";
 import { mostrarNomePopularRingNeck, ordenarMutacoesRingNeck } from "./data/nomenclaturaRingNeck";
 
-export default function MutacoesTab({ mutacoes, onSave, onDelete, emptyMutacao, TIPOS_HERANCA, SectionTitle, Field, inputStyle, Card }) {
+export default function MutacoesTab({ readOnly, mutacoes, onSave, onDelete, emptyMutacao, TIPOS_HERANCA, SectionTitle, Field, inputStyle, Card }) {
   const [nova, setNova] = useState(emptyMutacao());
   const [editId, setEditId] = useState(null);
 
@@ -47,6 +47,7 @@ export default function MutacoesTab({ mutacoes, onSave, onDelete, emptyMutacao, 
     <div>
       <SectionTitle>Banco de Genética</SectionTitle>
       <p className="ui-sans text-sm mb-5" style={{ color: "#F1E6D2" }}>Cadastro das mutações que você trabalha. A base também controla quais regras podem entrar na calculadora.</p>
+      {!readOnly && <>
       <Card className="p-4 mb-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
@@ -90,6 +91,7 @@ export default function MutacoesTab({ mutacoes, onSave, onDelete, emptyMutacao, 
           {editId && <button onClick={() => { setNova(emptyMutacao()); setEditId(null); }} className="ui-sans px-4 py-2 rounded-lg text-sm" style={{ background: "#e3d3b4", color: "#2B241C" }}>Cancelar</button>}
         </div>
       </Card>
+      </>}
       {mutacoes.length === 0 ? (
         <Card className="p-6 text-center ui-sans" style={{ color: "#8a7a63" }}>Nenhuma mutação cadastrada ainda.</Card>
       ) : (
@@ -107,10 +109,10 @@ export default function MutacoesTab({ mutacoes, onSave, onDelete, emptyMutacao, 
               {m.combinaCom && <div className="text-xs mb-1" style={{ color: "#556b3f" }}>Combina com: {m.combinaCom}</div>}
               {m.comoIdentificar && <div className="text-xs mb-1" style={{ color: "#7a6a52" }}>{m.comoIdentificar}</div>}
               {m.observacoes && <div className="text-xs italic mb-2" style={{ color: "#7a6a52" }}>{m.observacoes}</div>}
-              <div className="flex gap-2 mt-2">
+              {!readOnly && <div className="flex gap-2 mt-2">
                 <button onClick={() => editar(m)} className="text-xs px-2 py-1 rounded" style={{ background: "#e3d3b4", color: "#2B241C" }}>Editar</button>
                 <button onClick={() => onDelete(m.id)} className="text-xs px-2 py-1 rounded flex items-center gap-1" style={{ background: "#f0dad4", color: "#a6402b" }}><Trash2 size={12} /> Remover</button>
-              </div>
+              </div>}
             </Card>
           ))}
         </div>

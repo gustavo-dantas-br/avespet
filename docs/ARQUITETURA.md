@@ -304,7 +304,7 @@ Esta alteração é apenas código em branch; **sem deploy na Vercel, sem altera
 **Situação:** somente código preparado em `feature/master-modulos-20261116`; nenhum deploy Vercel/Supabase e nenhuma alteração em tabelas ou usuários em produção.
 
 
-### Integração 5 — Planos provisórios a R$ 0,00 (17/11/2026)
+### Histórico da integração 5 — Planos provisórios a R$ 0,00 (17/11/2026)
 
 - [x] Módulo **Planos e assinaturas** integrado à navegação do Master, recuperando a interface já desenvolvida na branch histórica.
 - [x] Catálogo inicial preparado com **Gratuito**, **Essencial** e **Profissional**, todos com `price_cents = 0` (R$ 0,00); nomes Essencial/Profissional são provisórios.
@@ -319,6 +319,45 @@ Esta alteração é apenas código em branch; **sem deploy na Vercel, sem altera
 - [ ] Após definir preços, criar uma **nova migração** para retirar os bloqueios provisórios de preço/ativação, nunca simplesmente alterar valores na produção.
 
 **Importante:** nem a migração nem a função foram executadas em produção. Não há qualquer mudança financeira nem cobrança nos criadores atuais. A redefinição de senhas permanece intocada.
+
+### Integração Asaas — base de conexão
+
+- Cliente compartilhado em `supabase/functions/_shared/asaasClient.ts` centraliza seleção de Sandbox/produção, autenticação `access_token`, timeout e classificação de erros. As funções futuras de pagamentos devem reutilizar esse cliente.
+- Secrets esperados no runtime das Supabase Edge Functions: `ASAAS_ENV` (`sandbox` ou `production`) e `ASAAS_API_KEY`. Configurar uma chave própria para o ambiente de cada deploy no painel seguro do Supabase; não adicionar credenciais ao `.env.example`, frontend, banco ou logs.
+- A aba **Integração Asaas**, em Planos e assinaturas no Master, chama `master-asaas-connection`. A função exige JWT e vínculo em `master_admins`, faz somente `GET /myAccount/status/` e retorna ambiente/resultado sem dados da conta ou credencial.
+- Logs do teste registram somente ID aleatório da requisição, categoria, ambiente, status HTTP e duração. Não há cadastro de clientes, cobranças, checkout, webhooks ou alteração de dados financeiros nesta etapa.
+- Nenhum secret foi configurado nem Edge Function publicada por esta alteração. Antes de validar, configurar separadamente as chaves de Sandbox e produção no Supabase; não habilitar fluxo de cobrança até concluir as tarefas próprias de pagamentos.
+
+### Integração Asaas — cadastro do pagador
+
+- `asaas-customer` identifica a conta pela sessão Supabase. `POST` cria ou atualiza o cadastro do pagador da plataforma. `GET` consulta o vínculo que poderá ser reutilizado na cobrança. Os clientes cadastrados pelos criadores na área de plantel seguem seu fluxo próprio.
+- A tabela `asaas_customers` guarda o documento normalizado e o ID do Asaas por conta e ambiente. O acesso é restrito ao backend. CPF/CNPJ fica fixo após o vínculo, e alterações em nome, e-mail e telefone preservam o mesmo ID.
+- A API usa uma reserva no banco e uma referência estável no Asaas para preservar a unicidade. Em `reconciliation_pending`, repetir o `POST` com o mesmo documento consulta a referência para recuperar o vínculo. Se o Asaas continuar sem retornar o cadastro, confirmar o resultado no provedor antes de liberar outra criação. Conflitos de documento sem vínculo comprovado exigem revisão pelo suporte.
+
+### Venda de campanhas de divulgação
+
+- **Minhas campanhas** usa o preço, a duração e a verba do pacote publicado, registrados na criação do pedido. `campaign-checkout` verifica o titular, o anúncio pendente ou aprovado e o meio habilitado. A compra direta permite um pedido ativo por anúncio. Pedidos legados continuam com orçamento e podem ser vinculados pelo Master ao dono do anúncio aprovado.
+- A emissão usa o cliente da tabela `asaas_customers` e uma referência única por campanha. A reserva atômica e a consulta por referência evitam repetir a cobrança após concorrência ou resposta inconclusiva. Uma cobrança online pendente bloqueia a confirmação manual do pedido.
+- `asaas-webhook` valida `ASAAS_WEBHOOK_TOKEN`, consulta o pagamento no Asaas e registra cada evento uma vez. A situação financeira é separada do estado da campanha. Após confirmação, o Master pode iniciar a divulgação. A entrega do evento pode ser simulada localmente com `npm run test:campanha:confirmar`.
+- O checkout no AvesPet mostra o QR Code Pix e a linha digitável do boleto obtidos pelo backend. A verificação manual do titular consulta a cobrança por referência, pagador, meio e valor e usa a mesma transação de confirmação do webhook.
+- O cartão informado no checkout é encaminhado ao Asaas para pagar a cobrança já emitida. Número do cartão e código de segurança ficam fora do banco, dos registros e da resposta da API. Uma tentativa inconclusiva mantém a cobrança reservada para evitar repetição. A habilitação em produção depende da revisão do fluxo de captura de cartão e do uso de HTTPS. O ambiente local usa `ASAAS_CAMPAIGN_CARD_CHECKOUT=true` com o Sandbox.
+- Após o pagamento, o Master pode solicitar ajustes, solicitar estorno ou iniciar a campanha. O início aprova o anúncio pendente e calcula o término com a duração registrada no pedido. O Master configura as datas da veiculação nos canais do pacote.
+- Pagamento, início e encerramento registram os e-mails na fila `campaign_emails` na transação de mudança de estado. O AvesPet envia os modelos pelo Resend ao e-mail verificado do titular. Antes de emitir a cobrança, o backend confirma `notificationDisabled` no cadastro do pagador do Asaas. Em dev, o Master pode abrir as prévias.
+- O cron `avespet-campaign-lifecycle` chama a Edge Function `campaign-lifecycle` a cada minuto para encerrar campanhas vencidas e retomar envios pendentes. O script local configura o token e a URL automaticamente. Na implantação, publique essa função com `--no-verify-jwt`, configure o secret `CAMPAIGN_LIFECYCLE_TOKEN` e grave no Vault a URL da função (`campaign_lifecycle_url`) e o mesmo token (`campaign_lifecycle_token`). Use um token aleatório exclusivo do ambiente.
+- Para o envio real, as funções usam o secret `RESEND_API_KEY` e o remetente verificado `suporte@avespet.com.br`. O ambiente local define `CAMPAIGN_EMAIL_MODE=preview` para gerar as prévias.
+
+### Assinatura do criatório
+
+- **Minha assinatura** contrata cartão mensal pelo `creator-billing`, vincula o cliente cadastrado no Asaas e congela as condições aceitas. Uma referência por contratação e uma restrição de assinatura aberta por criador e ambiente evitam duplicação. Tentativas ambíguas ficam disponíveis para conciliação sem repetir a cobrança automaticamente.
+- `asaas-webhook` encaminha eventos de cobranças de assinatura para o histórico de ciclos. O backend consulta o Asaas para conferir identidade, valor e situação. Cada cobrança paga dá direito ao seu próprio período. O agendador existente executa a conciliação remanescente, os cancelamentos e a fila de e-mails do AvesPet.
+- A troca para o ciclo seguinte atualiza as condições futuras no Asaas. Os benefícios mudam após o pagamento do ciclo. O cancelamento voluntário preserva o período pago. O atraso usa a carência configurada no Master, com retorno ao Gratuito após o prazo. Os dados permanecem disponíveis para consulta e os limites de escrita são aplicados no backend às contas piloto.
+- Para produção, aplique as migrações de planos e assinaturas, publique `creator-billing`, `asaas-webhook`, `campaign-lifecycle`, `avespet-ia-chat` e as funções do Master. Configure o Asaas em produção com permissões de assinaturas, cartão e cobrança e valide HTTPS e a captura de cartão. O mesmo webhook autenticado deve receber os eventos de cobrança, inclusive aprovação, recusa, vencimento e reversão, e os de criação, alteração, inativação e remoção de assinatura.
+- Em produção os planos pagos começam como rascunho e a contratação começa pausada. Valide a entrega do Resend e o agendador antes de abrir o piloto. O Master publica os preços aprovados, habilita as contas e libera novas contratações. A pausa de novas contratações mantém a conciliação em funcionamento.
+- O cron `avespet-creator-billing-lifecycle` processa assinaturas a cada minuto em uma Edge Function própria. Publique `creator-billing-lifecycle` com `--no-verify-jwt`, configure o secret `CREATOR_BILLING_LIFECYCLE_TOKEN` e grave a URL (`creator_billing_lifecycle_url`) e o mesmo token (`creator_billing_lifecycle_token`) no Vault. O ambiente local configura esses valores ao iniciar.
+- O webhook de assinaturas persiste os identificadores do evento, e a rotina de assinaturas consulta o evento financeiro no Asaas. A confirmação de pagamento anterior ao pedido de cancelamento preserva o período pago. Pagamentos posteriores ou com horário inconclusivo entram em revisão. Tentativas de regularização inconclusivas aparecem no Master após 15 minutos.
+- A aba **Assinaturas e piloto** sinaliza filas atrasadas, cobranças em revisão e falhas de e-mail. Monitore os logs da Edge Function, a execução do cron e a fila de webhooks do Asaas. Em Sandbox, a entrega real pelo Resend requer `CREATOR_BILLING_EMAIL_TEST_RECIPIENT` com uma caixa de homologação, `RESEND_API_KEY` com acesso a consulta de entrega e o modo `CREATOR_BILLING_EMAIL_MODE` diferente de `preview`. O padrão local registra prévias.
+- O secret `ASAAS_CREATOR_PRODUCTION_ENABLED=true` libera a opção de abrir novas contratações em produção pelo Master. Configure após homologar recorrência, estorno e entrega dos avisos e confirmar com o provedor o escopo PCI DSS da captura de cartão no checkout próprio.
+- A ativação depende de `ASAAS_CAMPAIGN_PAYMENTS_ENABLED`. Em produção, aplicar as migrações primeiro, configurar o token de webhook e publicar `asaas-webhook` com JWT desativado apenas nessa função. Após revisar a integração com o Sandbox, habilitar o piloto com Pix em `ASAAS_CAMPAIGN_METHODS`. Planos de criador seguem no catálogo e terão uma contratação separada.
 
 ### Publicação controlada — edição de contato separada da senha
 - A atualização do contato comercial utiliza a função específica `master-update-creator-profile`, protegida por autenticação e validação Master.

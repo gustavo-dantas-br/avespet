@@ -35,6 +35,8 @@ const AvespetIA = React.lazy(() => import("./features/avespet-ia/MeuPrimeiroPet"
 const SupportChatCreator = React.lazy(() => import("./features/master/SupportChat"));
 const MasterApp = React.lazy(() => import("./features/master/MasterApp"));
 const MasterInvitation = React.lazy(() => import("./features/master/MasterInvitation"));
+const MinhasCampanhas = React.lazy(() => import("./features/campanhas/pages/MinhasCampanhas"));
+const MinhaAssinatura = React.lazy(() => import("./features/assinaturas/MinhaAssinatura"));
 import RequiredPasswordChange from "./components/RequiredPasswordChange";
 import NotificationsCenter from "./components/NotificationsCenter";
 const PerdiUmaAve = React.lazy(() => import("./features/aves-perdidas").then((m) => ({ default: m.PerdiUmaAve })));
@@ -62,7 +64,13 @@ const PesoHistorico = React.lazy(() => import("./features/plantel/PesoHistorico"
 const ArvoreTab = React.lazy(() => import("./features/plantel/ArvoreTab"));
 const PlacaTab = React.lazy(() => import("./features/plantel/PlacaTab"));
 const MutacoesTab = React.lazy(() => import("./features/genetica/MutacoesTab"));
-import { usePath } from "./publico/roteador";
+import { Link, navegar, usePath } from "./publico/roteador";
+
+const PLAN_FEATURE_BY_TAB = {
+  perfil:"basic_profile",lista:"basic_bird_management",form:"basic_bird_management",anuncios:"basic_ads",
+  mutacoes:"advanced_genetics",reproducao:"reproduction_management",financeiro:"financial_management",
+  posvenda:"after_sales","avespet-ia":"avespet_ia",
+};
 
 // ---------------------------------------------------------------------------
 // Design tokens
@@ -131,6 +139,12 @@ function AppInner({ user, onLogout }) {
       ? "perdi-uma-ave" : "dashboard";
   });
   const [avisoCadastroPendente, setAvisoCadastroPendente] = useState("");
+  const [planAccess, setPlanAccess] = useState(null);
+  useEffect(()=>{
+    let active=true;
+    supabase.rpc("my_creator_plan_access").then(({data})=>{if(active)setPlanAccess(data);});
+    return ()=>{active=false;};
+  },[user.id]);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [search, setSearch] = useState("");
@@ -1102,7 +1116,10 @@ Registros com o mesmo ID serao sobrescritos pelos do arquivo. Nada e apagado.`))
   const parceiro = arvoreAve?.parceiroId ? aves.find((a) => a.id === arvoreAve.parceiroId) : null;
 
   const navGroups = [
-    { title: "CONTA", items: [{ id: "perfil", label: "Meu perfil", icon: UserCircle }] },
+    { title: "CONTA", items: [
+      { id: "perfil", label: "Meu perfil", icon: UserCircle },
+      { id: "assinatura", label: "Minha assinatura", icon: DollarSign },
+    ] },
     { title: "VISÃO GERAL", items: [{ id: "dashboard", label: "Dashboard", icon: LayoutDashboard }] },
     { title: "MEU CRIATÓRIO", items: [
       { id: "lista", label: "Meu plantel", icon: Bird },
@@ -1136,6 +1153,9 @@ Registros com o mesmo ID serao sobrescritos pelos do arquivo. Nada e apagado.`))
     ] }] : []),
   ];
 
+  const planFeature=PLAN_FEATURE_BY_TAB[tab];
+  const readOnlyPlan=planAccess?.controlled && planFeature && !planAccess.features?.[planFeature];
+  const hasReadOnlyControls=["financeiro","reproducao","mutacoes","posvenda"].includes(tab);
   const renderNav = (compact = false, mobile = false) => navGroups.map((group) => (
     <div key={group.title} className={mobile ? "mb-2" : "mb-3"}>
       {!compact && <div className="ui-sans px-3 pt-3 pb-2 text-[10px] font-bold tracking-[0.14em]" style={{ color: "#526A5B" }}>{group.title}</div>}
@@ -1146,6 +1166,7 @@ Registros com o mesmo ID serao sobrescritos pelos do arquivo. Nada e apagado.`))
             onClick={() => {
               if (id === "form") startNew();
               else if (id === "lista") goToLista(null);
+              else if (id === "assinatura") navegar("/minha-assinatura");
               else setTab(id);
               if (mobile) setMobileMenuOpen(false);
             }}
@@ -1261,6 +1282,7 @@ Registros com o mesmo ID serao sobrescritos pelos do arquivo. Nada e apagado.`))
         </div>}
 
         <main className="avespet-mobile-content flex-1 p-4 md:p-7 lg:p-8 overflow-y-auto w-full min-w-0" style={{ minHeight: "60vh" }}>
+        {tab === "dashboard" && <Link para="/minhas-campanhas" className="mb-4 inline-flex min-h-11 items-center rounded-xl border border-[#D7E4DA] bg-white px-4 text-sm font-semibold text-[#174B3B]">Minhas campanhas</Link>}
         {tab === "dashboard" && <section aria-label="Atalhos do painel" className="mb-4 rounded-2xl border border-[#D7E4DA] bg-white p-3 md:hidden">
           <div className="mb-2 flex items-center justify-between gap-2">
             <h2 className="text-sm font-bold" style={{color:"#234332"}}>Acesso rápido</h2>
@@ -1291,13 +1313,17 @@ Registros com o mesmo ID serao sobrescritos pelos do arquivo. Nada e apagado.`))
         ) : (
           <>
             <PanelErrorBoundary key={tab} area={navGroups.flatMap((group) => group.items).find((item) => item.id === tab)?.label || "Painel do criador"} onGoHome={() => setTab("dashboard")}>
+            {readOnlyPlan&&<p role="status" className="mb-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
+              Este módulo está em modo de consulta. <Link para="/minha-assinatura" className="font-semibold underline">Ver meu plano</Link>
+            </p>}
+            <fieldset disabled={Boolean(readOnlyPlan)&&!hasReadOnlyControls} className="m-0 min-w-0 border-0 p-0">
             <React.Suspense fallback={<div className="flex items-center gap-2 ui-sans py-6" style={{ color: "#F1E6D2" }}><Loader2 className="animate-spin" size={18} /> Carregando funcionalidade...</div>}>
             {tab === "dashboard" && <DashboardTab aves={aves} despesas={despesas} clientes={clientes} indicacoes={indicacoes} posturas={posturas} setTab={setTab} goToLista={goToLista} STATUS_PLANTEL={STATUS_PLANTEL} SectionTitle={SectionTitle} StatCard={StatCard} money={money} Card={Card} />}
 
             {tab === "agenda" && <AgendaCriador userId={user.id} posturas={posturas} aves={aves} onNavigate={setTab} carePrefill={carePrefill} onCareSaved={()=>{setCareRefreshToken(v=>v+1);setCarePrefill(null)}} />}
             {tab === "avespet-ia" && <AvespetIA aves={aves} userId={user.id} onOpenGenetica={() => setTab("mutacoes")} />}
             {tab === "reproducao" && (
-              <ReproducaoTab aves={aves} posturas={posturas} onSave={handleSavePostura} onDelete={handleDeletePostura} onNascimento={handleRegistrarNascimento} Card={Card} Field={Field} inputStyle={inputStyle} SectionTitle={SectionTitle} />
+              <ReproducaoTab readOnly={readOnlyPlan} aves={aves} posturas={posturas} onSave={handleSavePostura} onDelete={handleDeletePostura} onNascimento={handleRegistrarNascimento} Card={Card} Field={Field} inputStyle={inputStyle} SectionTitle={SectionTitle} />
             )}
 
             {tab === "reservas" && <ReservasTab userId={user.id} perfil={perfil} clientes={clientes} aves={aves} posturas={posturas} onCreateCliente={handleCreateClienteReserva} emptyCliente={emptyCliente} onReservaConcluida={loadAves} onFinanceiroAtualizado={loadReservasFinanceiro} Card={Card} SectionTitle={SectionTitle} />}
@@ -1333,7 +1359,7 @@ Registros com o mesmo ID serao sobrescritos pelos do arquivo. Nada e apagado.`))
             )}
 
             {tab === "financeiro" && (
-              <FinanceiroTab aves={aves} despesas={despesas} reservasFinanceiro={reservasFinanceiro} pagamentosReservasFinanceiro={pagamentosReservasFinanceiro} clientes={clientes} onSaveDespesa={handleSaveDespesa} onDeleteDespesa={handleDeleteDespesa} emptyDespesa={emptyDespesa} primeiroDiaMesISO={primeiroDiaMesISO} hojeISO={hojeISO} ultimoDiaMesISO={ultimoDiaMesISO} primeiroDiaAnoISO={primeiroDiaAnoISO} computeFinanceiro={computeFinanceiro} computeFinanceiroPeriodo={computeFinanceiroPeriodo} money={money} DESPESA_TIPOS={DESPESA_TIPOS} inputStyle={inputStyle} SectionTitle={SectionTitle} Card={Card} Field={Field} />
+              <FinanceiroTab readOnly={readOnlyPlan} aves={aves} despesas={despesas} reservasFinanceiro={reservasFinanceiro} pagamentosReservasFinanceiro={pagamentosReservasFinanceiro} clientes={clientes} onSaveDespesa={handleSaveDespesa} onDeleteDespesa={handleDeleteDespesa} emptyDespesa={emptyDespesa} primeiroDiaMesISO={primeiroDiaMesISO} hojeISO={hojeISO} ultimoDiaMesISO={ultimoDiaMesISO} primeiroDiaAnoISO={primeiroDiaAnoISO} computeFinanceiro={computeFinanceiro} computeFinanceiroPeriodo={computeFinanceiroPeriodo} money={money} DESPESA_TIPOS={DESPESA_TIPOS} inputStyle={inputStyle} SectionTitle={SectionTitle} Card={Card} Field={Field} />
             )}
 
             {tab === "mutacoes" && (
@@ -1342,6 +1368,7 @@ Registros com o mesmo ID serao sobrescritos pelos do arquivo. Nada e apagado.`))
               {isAdminUser && <div className="my-8 h-px" style={{ background: "#e3d3b4" }} />}
 
               <MutacoesTab
+                readOnly={readOnlyPlan}
                 mutacoes={mutacoes}
                 onSave={handleSaveMutacao}
                 onDelete={handleDeleteMutacao}
@@ -1364,14 +1391,14 @@ Registros com o mesmo ID serao sobrescritos pelos do arquivo. Nada e apagado.`))
             )}
 
             {tab === "posvenda" && (
-              <PosVendaTab aves={aves} clientes={clientes} onUpdate={handleUpdatePosVenda} Card={Card} Field={Field} SectionTitle={SectionTitle} inputStyle={inputStyle} STATUS_POSVENDA={STATUS_POSVENDA} SATISFACAO_OPCOES={SATISFACAO_OPCOES} />
+              <PosVendaTab readOnly={readOnlyPlan} aves={aves} clientes={clientes} onUpdate={handleUpdatePosVenda} Card={Card} Field={Field} SectionTitle={SectionTitle} inputStyle={inputStyle} STATUS_POSVENDA={STATUS_POSVENDA} SATISFACAO_OPCOES={SATISFACAO_OPCOES} />
             )}
 
             {tab === "indicacoes" && (
               <IndicacoesTab indicacoes={indicacoes} clientes={clientes} onSave={handleSaveIndicacao} onDelete={handleDeleteIndicacao} Card={Card} Field={Field} SectionTitle={SectionTitle} SummaryCard={StatCard} inputStyle={inputStyle} STATUS_INDICACAO={STATUS_INDICACAO} emptyIndicacao={emptyIndicacao} hojeISO={hojeISO} />
             )}
 
-            {tab === "perdi-uma-ave" && <PerdiUmaAve userId={user.id} />}
+            {tab === "perdi-uma-ave" && <PerdiUmaAve key={user.id} userId={user.id} />}
             {tab === "suporte" && <SupportChatCreator user={user} mode="creator" />}
 
             {tab === "anuncios" && (
@@ -1405,6 +1432,7 @@ Registros com o mesmo ID serao sobrescritos pelos do arquivo. Nada e apagado.`))
 
             {tab === "conteudo" && isAdminUser && <ConteudoAdmin />}
             </React.Suspense>
+            </fieldset>
             </PanelErrorBoundary>
           </>
         )}
@@ -1622,12 +1650,23 @@ if (caminho === "/adm/convite") {
   return <React.Suspense fallback={<div role="status" className="p-6">Carregando convite...</div>}><MasterInvitation session={session} authorized={masterAccess === true && !masterAccessError} /></React.Suspense>;
 }
 
+if ((caminho === "/minhas-campanhas" || caminho === "/checkout") && session?.user) {
+  return <React.Suspense fallback={<div role="status" className="p-6">Carregando campanhas…</div>}>
+    <MinhasCampanhas key={`${session.user.id}:${caminho}`} user={session.user} checkout={caminho === "/checkout"} />
+  </React.Suspense>;
+}
+if (caminho === "/minha-assinatura" && session?.user) {
+  return <React.Suspense fallback={<p role="status" className="p-6">Carregando assinatura…</p>}>
+    <MinhaAssinatura key={session.user.id} user={session.user} />
+  </React.Suspense>;
+}
+
 // Visitante ve a area publica; quem esta logado tambem, mas so quando abre um guia/video (links compartilhados).
-const emConteudo = /^\/(guias|videos)(\/|$)/.test(caminho);
+const emConteudo = /^\/(guias|videos)(\/|$)/.test(caminho) || caminho === "/campanha-ave-perdida";
 if (!session || emConteudo) {
   return (
     <>
-      <AuthPage logado={!!session} />
+      <AuthPage logado={!!session} userId={session?.user?.id} />
       <SuporteWhatsApp />
     </>
   );

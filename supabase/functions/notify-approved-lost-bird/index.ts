@@ -147,6 +147,10 @@ Deno.serve(async (req: Request) => {
   if (updateError) return answer({ error: "Falha ao aprovar o anúncio." }, 503, origin);
   if (!approved) return answer({ error: "Anúncio alterado por outro moderador. Atualize a lista." }, 409, origin);
 
+  if (Deno.env.get("LOST_BIRD_EMAIL_MODE") === "disabled") {
+    return answer({ success: true, approved: true, email_status: "email_disabled" }, 200, origin);
+  }
+
   const recipient = await senderRecipient(approved, admin);
   if (!recipient) {
     return answer({ success: true, approved: true, email_status: "no_email" }, 200, origin);

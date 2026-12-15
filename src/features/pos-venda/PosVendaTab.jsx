@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { } from "lucide-react";
 const POSVENDA_TONS = { "Venda realizada": "default", "Entregue": "gold", "Primeiro contato": "gold", "Acompanhamento": "gold", "Cliente satisfeito": "good" };
-function PosVendaCard({ ave, cliente, onUpdate, Card, Field, inputStyle, STATUS_POSVENDA, SATISFACAO_OPCOES }) {
+function PosVendaCard({ readOnly, ave, cliente, onUpdate, Card, Field, inputStyle, STATUS_POSVENDA, SATISFACAO_OPCOES }) {
   const tone = POSVENDA_TONS[ave.statusPosVenda] || "default";
   const tones = {
     default: "#e3d3b4",
@@ -27,6 +27,7 @@ function PosVendaCard({ ave, cliente, onUpdate, Card, Field, inputStyle, STATUS_
         <span className="text-[10px] px-2 py-1 rounded ui-mono shrink-0" style={{ background: tones[tone], color: "#2B241C" }}>{ave.statusPosVenda}</span>
       </div>
 
+      <fieldset disabled={readOnly} className="m-0 min-w-0 border-0 p-0">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
         <Field label="Status do pos-venda">
           <select style={inputStyle} value={ave.statusPosVenda} onChange={(e) => onUpdate(ave.id, { statusPosVenda: e.target.value })}>
@@ -48,12 +49,13 @@ function PosVendaCard({ ave, cliente, onUpdate, Card, Field, inputStyle, STATUS_
       <Field label="Observacoes">
         <input style={inputStyle} value={ave.obsPosVenda || ""} onChange={(e) => onUpdate(ave.id, { obsPosVenda: e.target.value })} placeholder="ex: pediu dica de alimentacao, tudo bem" />
       </Field>
+      </fieldset>
       {ave.synced === false && <div className="text-[10px] mt-2 font-semibold" style={{ color: "#a6402b" }}>NAO SINCRONIZADO</div>}
     </Card>
   );
 }
 
-export default function PosVendaTab({ aves, clientes, onUpdate, Card, Field, SectionTitle, inputStyle, STATUS_POSVENDA, SATISFACAO_OPCOES }) {
+export default function PosVendaTab({ readOnly, aves, clientes, onUpdate, Card, Field, SectionTitle, inputStyle, STATUS_POSVENDA, SATISFACAO_OPCOES }) {
   const [filtroStatus, setFiltroStatus] = useState("");
   const vendidas = aves
     .filter((a) => a.status === "Vendida")
@@ -85,7 +87,7 @@ export default function PosVendaTab({ aves, clientes, onUpdate, Card, Field, Sec
         ) : (
           <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))" }}>
             {vendidas.map((a) => (
-              <PosVendaCard key={a.id} ave={a} cliente={clientes.find((c) => c.id === a.clienteId)} onUpdate={onUpdate} Card={Card} Field={Field} inputStyle={inputStyle} STATUS_POSVENDA={STATUS_POSVENDA} SATISFACAO_OPCOES={SATISFACAO_OPCOES} />
+              <PosVendaCard key={a.id} readOnly={readOnly} ave={a} cliente={clientes.find((c) => c.id === a.clienteId)} onUpdate={onUpdate} Card={Card} Field={Field} inputStyle={inputStyle} STATUS_POSVENDA={STATUS_POSVENDA} SATISFACAO_OPCOES={SATISFACAO_OPCOES} />
             ))}
           </div>
         )}

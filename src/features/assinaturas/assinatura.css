@@ -1,0 +1,35 @@
+.subscription-shell {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  min-height: 100vh;
+  background: #f6faf7;
+  color: #29493a;
+}
+
+.subscription-shell--checkout {
+  background:
+    radial-gradient(ellipse 46% 92% at 110% 38%, #e3f2e6 0%, transparent 99%),
+    radial-gradient(ellipse 30% 65% at -10% 95%, #e3f2e7 0%, transparent 99%),
+    #f7faf8;
+}
+
+.subscription-serif {
+  font-family: "Fraunces", Georgia, serif;
+}
+
+.subscription-decoration {
+  position: absolute;
+  inset: auto auto 0 0;
+  z-index: -1;
+  width: clamp(9rem, 17vw, 20rem);
+  height: clamp(14rem, 24vw, 30rem);
+  pointer-events: none;
+  background: url("/avespet-ringneck-assinatura.webp") left bottom / contain no-repeat;
+}
+
+@media (max-width: 1150px) {
+  .subscription-decoration {
+    display: none;
+  }
+}

@@ -36,6 +36,16 @@ export async function listarMinhasAvesPerdidas(userId) {
   return data || [];
 }
 
+export async function listarAvesDoCriatorioParaAnuncio(userId) {
+  const { data, error } = await supabase.from("aves")
+    .select("id,nome:data->>nome,especie:data->>especie,sexo:data->>sexo,anilha:data->>anilha,nascimento:data->>nascimento,corMutacao:data->>corMutacao,corBase:data->>corBase,status:data->>status")
+    .eq("user_id", userId)
+    .order("data->>nome")
+    .order("id");
+  if (error) throw error;
+  return data || [];
+}
+
 export async function listarAvesPerdidas() {
   const { data, error } = await supabase.rpc("listar_aves_perdidas_publicas");
   if (error) throw error;

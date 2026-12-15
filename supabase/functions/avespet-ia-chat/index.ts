@@ -51,9 +51,17 @@ Deno.serve(async (req) => {
   const admin = createClient(Deno.env.get("SUPABASE_URL")!, serviceKey, {auth:{persistSession:false,autoRefreshToken:false}});
   const {data:config,error:configError} = await admin.from("avespet_ia_config").select("liberacao_temporaria").eq("id",true).single();
   if(configError || !config) return reply(origin,503,{codigo:"CONFIGURACAO",error:"Controle de consumo indisponível."});
-  const {data:temAcesso,error:acessoErro}=await admin.rpc("avespet_ia_tem_acesso",{p_usuario:info.user.id,p_teste:teste});
-  if(acessoErro || typeof temAcesso!=="boolean")return reply(origin,503,{codigo:"CONFIGURACAO",error:"Não foi possível verificar o acesso."});
-  if(!temAcesso)return reply(origin,403,{codigo:"SEM_ACESSO",error:"Avespet IA não incluído no seu plano."});
+  const {data:assinatura,error:assinaturaErro}=await admin.rpc("resolve_creator_plan_access",{p_user:info.user.id});
+  if(assinaturaErro)return reply(origin,503,{codigo:"CONFIGURACAO",error:"Não foi possível verificar o acesso."});
+  const peloPlano=assinatura?.controlled===true;
+  const permitidoPeloPlano=peloPlano&&assinatura.features?.avespet_ia===true;
+  if(peloPlano){
+    if(!permitidoPeloPlano)return reply(origin,403,{codigo:"SEM_ACESSO",error:"Avespet IA não incluído no seu plano."});
+  }else{
+    const {data:temAcesso,error:acessoErro}=await admin.rpc("avespet_ia_tem_acesso",{p_usuario:info.user.id,p_teste:teste});
+    if(acessoErro || typeof temAcesso!=="boolean")return reply(origin,503,{codigo:"CONFIGURACAO",error:"Não foi possível verificar o acesso."});
+    if(!temAcesso)return reply(origin,403,{codigo:"SEM_ACESSO",error:"Avespet IA não incluído no seu plano."});
+  }
   const ativo = Deno.env.get("AVESPET_IA_ENABLED") === "true";
   const key = Deno.env.get("GEMINI_API_KEY");
   const modeloSecret = Deno.env.get("GEMINI_MODEL");
@@ -98,7 +106,7 @@ Deno.serve(async (req) => {
     { role:"model", parts: [{text: String(h?.resposta || "").slice(0,1500)}]},
   ]);
   contents.push({role:"user", parts:[{text: `Contexto informado pelo tutor: espécie ${String(contexto.especie || "não informada").slice(0,40)}, fase ${contexto.faseInformada === "adulto" ? "adulto informado" : contexto.filhote === true ? "filhote informado" : "desconhecida"}, idade ${Number.isInteger(contexto.idadeDias) && contexto.idadeDias >= 0 && contexto.idadeDias < 30000 ? contexto.idadeDias : "não informada"}. Foco atual: ${contexto.assunto === "casal" ? "casal" : "ave ou assunto geral"}. Dados do casal relatados: ${JSON.stringify(contexto.casal || null).slice(0,250)}. Assunto anterior: ${String(contexto.etapa || "não informado").slice(0,45)}. Mensagem: ${msg}`}]});
-  const {data:reserva,error:reservaErro} = await admin.rpc("avespet_ia_reservar",{p_usuario:info.user.id,p_teste:teste});
+  const {data:reserva,error:reservaErro} = await admin.rpc("avespet_ia_reservar",{p_usuario:info.user.id,p_teste:teste||permitidoPeloPlano});
   if(reservaErro || typeof reserva!=="string") return reply(origin,503,{codigo:"CONFIGURACAO",error:"Controle de consumo indisponível."});
   if(reserva!=="OK") {if(reserva==="LIMITE_USUARIO"||reserva==="LIMITE_GLOBAL")await record(reserva==="LIMITE_USUARIO"?"user_limit":"global_limit");return reply(origin,reserva==="SEM_ACESSO"?403:429,{codigo:reserva,error:"Limite temporário de uso atingido."});}
   const abort = new AbortController();

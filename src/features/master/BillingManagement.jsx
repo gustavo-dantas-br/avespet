@@ -4,6 +4,8 @@ import EntitlementsManagement from "./EntitlementsManagement";
 const IACommercial = React.lazy(() => import("./IACommercial"));
 const CampaignOrders = React.lazy(() => import("./CampaignOrders"));
 const CampaignCatalog = React.lazy(() => import("./CampaignCatalog"));
+const AsaasConnectionCheck = React.lazy(() => import("./AsaasConnectionCheck"));
+const CreatorBillingManagement = React.lazy(() => import("./CreatorBillingManagement"));
 import {
   BadgeCheck, Bird, Check, CircleDollarSign, Crown, Edit3, Infinity,
   Loader2, Plus, RefreshCw, Save, ShieldCheck, ToggleLeft, ToggleRight, X,
@@ -16,12 +18,11 @@ const FEATURE_LABELS = [
   ["advanced_genetics", "Genética avançada", "Calculadora e recursos avançados de genética"],
   ["reproduction_management", "Gestão de reprodução", "Casais, posturas e acompanhamento reprodutivo"],
   ["financial_management", "Gestão financeira", "Controle financeiro do criatório"],
-  ["campaigns", "Campanhas", "Ferramentas de campanhas e divulgação"],
   ["after_sales", "Pós-venda", "Acompanhamento de clientes e vendas"],
   ["avespet_ia", "Avespet IA", "Conversação generativa, sujeita aos limites do servidor"],
 ];
 const emptyPlan = () => ({
-  code: "", name: "", description: "", price_reais: "0,00",
+  code: "", name: "", description: "", benefits: "", price_reais: "0,00",
   billing_interval: "monthly", max_birds: "10",
   is_free: false, is_active: false, sort_order: 10,
   features: Object.fromEntries(FEATURE_LABELS.map(([key]) => [key, false])),
@@ -61,7 +62,8 @@ export default function BillingManagement() {
     setEditingId(plan.id);
     setForm({
       code: plan.code || "", name: plan.name || "", description: plan.description || "",
-      price_reais: "0,00",
+      benefits: (plan.benefits || []).join("\n"),
+      price_reais: (plan.price_cents / 100).toFixed(2).replace(".",","),
       billing_interval: plan.billing_interval || "monthly",
       max_birds: plan.max_birds == null ? "" : String(plan.max_birds),
       is_free: Boolean(plan.is_free), is_active: Boolean(plan.is_active), sort_order: Number(plan.sort_order || 0),
@@ -80,22 +82,32 @@ export default function BillingManagement() {
     event.preventDefault();
     if (saving) return;
     setSaving(true); setError(""); setNotice("");
-    // Preços estão congelados em R$ 0,00 durante a fase de definição comercial.
-    const price = 0;
+    const reais = form.price_reais.trim().replace(",",".");
+    const price = form.code==="free"?0:/^\d+(\.\d{1,2})?$/.test(reais)?Math.round(Number(reais)*100):NaN;
+    if (!Number.isSafeInteger(price) || (form.is_active && form.code!=="free" && price<=0)) {
+      setError("Informe um preço válido para o plano."); setSaving(false); return;
+    }
     const maxBirds = form.max_birds.trim() === "" ? null : Number(form.max_birds);
     if (maxBirds !== null && (!Number.isSafeInteger(maxBirds) || maxBirds < 0)) {
       setError("O limite de aves deve ser um número inteiro positivo ou ficar vazio para ilimitado."); setSaving(false); return;
     }
+    const benefits = [...new Set(form.benefits.split(/\r?\n/).map((item) => item.trim()).filter(Boolean))];
+    if (benefits.length > 12 || benefits.some((item) => item.length > 120)) {
+      setError("Informe até 12 benefícios de até 120 caracteres cada."); setSaving(false); return;
+    }
     try {
       const payload = {
         action: "save_plan", ...(editingId ? { id: editingId } : {}),
-        code: form.code, name: form.name, description: form.description,
-        price_cents: 0, billing_interval: form.billing_interval,
-        max_birds: maxBirds, is_free: form.code === "free", is_active: form.code === "free",
+        code: form.code, name: form.name, description: form.description, benefits,
+        price_cents: price, billing_interval: "monthly",
+        max_birds: maxBirds, is_free: form.code === "free", is_active: form.code === "free" || form.is_active,
         sort_order: Number(form.sort_order), features: form.features,
       };
       const { data, error: invokeError } = await supabase.functions.invoke("master-manage-billing", { body: payload });
-      if (invokeError || data?.error || !data?.success) throw new Error(data?.error || "Não foi possível salvar o plano.");
+      if (invokeError || data?.error || !data?.success) {
+        const details=await invokeError?.context?.json?.().catch(()=>null);
+        throw new Error(details?.error || data?.error || "Não foi possível salvar o plano.");
+      }
       setNotice(editingId ? "Plano atualizado com sucesso." : "Plano criado com sucesso.");
       setEditingId(null); setForm(emptyPlan());
       await load();
@@ -108,10 +120,12 @@ export default function BillingManagement() {
     <section className="space-y-6">
       <div className="flex flex-wrap gap-2 rounded-2xl border border-slate-200 bg-white p-2" role="tablist" aria-label="Gestão de planos">
         <button type="button" role="tab" aria-selected={activeTab === "catalog"} onClick={() => setActiveTab("catalog")} className={`rounded-xl px-4 py-2.5 text-sm font-semibold ${activeTab === "catalog" ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-50"}`}>Catálogo de planos</button>
+        <button type="button" role="tab" aria-selected={activeTab === "subscriptions"} onClick={() => setActiveTab("subscriptions")} className={`rounded-xl px-4 py-2.5 text-sm font-semibold ${activeTab === "subscriptions" ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-50"}`}>Assinaturas e piloto</button>
         <button type="button" role="tab" aria-selected={activeTab === "entitlements"} onClick={() => setActiveTab("entitlements")} className={`rounded-xl px-4 py-2.5 text-sm font-semibold ${activeTab === "entitlements" ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-50"}`}>Permissões especiais</button>
         <button type="button" role="tab" aria-selected={activeTab === "ia"} onClick={()=>setActiveTab("ia")} className={`rounded-xl px-4 py-2.5 text-sm font-semibold ${activeTab === "ia" ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-50"}`}>Avespet IA</button>
         <button type="button" role="tab" aria-selected={activeTab === "campaigns"} onClick={()=>setActiveTab("campaigns")} className={`rounded-xl px-4 py-2.5 text-sm font-semibold ${activeTab === "campaigns" ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-50"}`}>Pacotes de divulgação</button>
         <button type="button" role="tab" aria-selected={activeTab === "orders"} onClick={()=>setActiveTab("orders")} className={`rounded-xl px-4 py-2.5 text-sm font-semibold ${activeTab === "orders" ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-50"}`}>Pedidos de campanhas</button>
+        <button type="button" role="tab" aria-selected={activeTab === "asaas"} onClick={()=>setActiveTab("asaas")} className={`rounded-xl px-4 py-2.5 text-sm font-semibold ${activeTab === "asaas" ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-50"}`}>Integração Asaas</button>
       </div>
       <div role="tabpanel">
       {activeTab === "catalog" ? <div className="space-y-6">
@@ -119,7 +133,7 @@ export default function BillingManagement() {
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[.2em] text-amber-700">Gestão comercial</p>
           <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-[28px]">Planos e assinaturas</h1>
-          <p className="mt-1.5 max-w-2xl text-sm text-slate-500">Prepare os planos, limites e recursos; por enquanto todos os preços são R$ 0,00 e não há cobranças.</p>
+          <p className="mt-1.5 max-w-2xl text-sm text-slate-500">Configure os preços mensais, limites e recursos dos planos.</p>
         </div>
         <button type="button" onClick={load} disabled={loading} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-50"><RefreshCw size={14} className={loading ? "animate-spin" : ""} /> Atualizar</button>
       </div>
@@ -142,6 +156,11 @@ export default function BillingManagement() {
                 <div className="text-right"><p className="text-lg font-bold tabular-nums text-slate-900">{money(plan.price_cents)}</p><p className="text-[10px] text-slate-400">{plan.max_birds == null ? "Aves ilimitadas" : `Até ${plan.max_birds} aves`}</p></div>
               </div>
               {plan.description && <p className="mt-3 text-sm leading-5 text-slate-500">{plan.description}</p>}
+              {plan.benefits?.length > 0 && <ul aria-label="Benefícios exibidos na assinatura" className="mt-3 space-y-1.5">
+                {plan.benefits.map((benefit) => <li key={benefit} className="flex items-start gap-2 break-words text-sm text-slate-700">
+                  <Check size={16} className="mt-0.5 shrink-0 text-emerald-700" aria-hidden="true" /><span className="min-w-0">{benefit}</span>
+                </li>)}
+              </ul>}
               <div className="mt-4 flex flex-wrap gap-2"><button type="button" onClick={() => startEdit(plan)} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"><Edit3 size={13} /> Editar</button><span className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-500">{plan.is_active ? "Disponível" : "Aguardando definição"}</span></div>
             </article>) : <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">Nenhum plano retornado. Verifique se a migração foi aplicada no banco.</div>}
         </div>
@@ -152,13 +171,17 @@ export default function BillingManagement() {
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             <label className="text-xs font-semibold text-slate-600">Nome do plano<input className={inputClass} value={form.name} onChange={(e) => updateField("name", e.target.value)} placeholder="Ex.: Essencial" maxLength={80} required /></label>
             <label className="text-xs font-semibold text-slate-600">Código interno<input className={inputClass} value={form.code} onChange={(e) => updateField("code", e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, ""))} placeholder="ex.: essencial" maxLength={40} required /></label>
-            <label className="text-xs font-semibold text-slate-600">Preço (R$)<input className={inputClass + " cursor-not-allowed bg-slate-50"} value="0,00" readOnly aria-readonly="true" /><span className="mt-1 block text-[10px] font-normal text-slate-400">Valor congelado até definirmos os preços.</span></label>
-            <label className="text-xs font-semibold text-slate-600">Periodicidade<select className={inputClass} value={form.billing_interval} onChange={(e) => updateField("billing_interval", e.target.value)}><option value="monthly">Mensal</option><option value="yearly">Anual</option><option value="one_time">Pagamento único</option></select></label>
+            <label className="text-xs font-semibold text-slate-600">Preço mensal (R$)<input className={inputClass} value={form.code==="free"?"0,00":form.price_reais} readOnly={form.code==="free"} inputMode="decimal" onChange={(e)=>updateField("price_reais",e.target.value)} required /></label>
             <label className="text-xs font-semibold text-slate-600">Limite de aves<input className={inputClass} value={form.max_birds} onChange={(e) => updateField("max_birds", e.target.value.replace(/[^0-9]/g, ""))} placeholder="Vazio = ilimitado" inputMode="numeric" /><span className="mt-1 block text-[10px] font-normal text-slate-400">Deixe vazio para não limitar a quantidade.</span></label>
             <label className="text-xs font-semibold text-slate-600">Ordem de exibição<input className={inputClass} type="number" value={form.sort_order} onChange={(e) => updateField("sort_order", e.target.value)} /></label>
           </div>
 
           <label className="mt-4 block text-xs font-semibold text-slate-600">Descrição<textarea className={inputClass} rows={2} maxLength={500} value={form.description} onChange={(e) => updateField("description", e.target.value)} placeholder="Explique o que este plano oferece." /></label>
+          <label className="mt-4 block text-xs font-semibold text-slate-600">Benefícios exibidos na assinatura
+            <textarea className={inputClass} rows={4} value={form.benefits} onChange={(event) => updateField("benefits", event.target.value)}
+              aria-describedby="plan-benefits-help" placeholder="Ex.: Acompanhamento de posturas" />
+          </label>
+          <p id="plan-benefits-help" className="mt-1 text-xs text-slate-600">Até 12 benefícios com 120 caracteres cada. Use uma linha por item, na ordem de exibição no plano.</p>
 
           <div className="mt-5 rounded-xl border border-slate-200 p-4">
             <div className="mb-3 flex items-center gap-2"><ShieldCheck size={16} className="text-slate-500" /><h3 className="text-sm font-semibold text-slate-800">Recursos liberados</h3></div>
@@ -166,15 +189,16 @@ export default function BillingManagement() {
           </div>
 
           <div className="mt-4 space-y-3 rounded-xl bg-slate-50 p-4">
-            <p className="text-xs font-semibold text-slate-700">{form.code === "free" ? "Plano gratuito principal" : "Plano em preparação"}</p><p className="text-[11px] leading-5 text-slate-500">Apenas o plano Gratuito (código free) permanece disponível. Outros planos ficam inativos até a definição dos preços e benefícios.</p>
+            {form.code==="free"?<p className="text-xs font-semibold text-slate-700">Plano gratuito principal</p>:<label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" checked={form.is_active} onChange={(e)=>updateField("is_active",e.target.checked)} /> Publicar para o piloto
+            </label>}
           </div>
 
           <button type="submit" disabled={saving} className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-60" style={{ background: "#1d3553" }}>{saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}{saving ? "Salvando..." : editingId ? "Salvar alterações" : "Cadastrar plano"}</button>
         </form>
       </div>
 
-      <div className="rounded-2xl border border-blue-100 bg-blue-50/60 p-4 text-xs leading-5 text-blue-900"><p className="font-semibold">Importante nesta etapa</p><p className="mt-1">Este módulo prepara o catálogo de planos. Os planos Essencial e Profissional permanecem inativos, mesmo mostrando R$ 0,00. Não há assinatura automática, checkout, geração de cobranças ou recebimento de pagamentos. Os limites e bloqueios efetivos serão revisados separadamente antes da ativação.</p></div>
-      </div> : activeTab === "campaigns" ? <React.Suspense fallback={<p>Carregando catálogo...</p>}><CampaignCatalog /></React.Suspense> : activeTab === "orders" ? <React.Suspense fallback={<p>Carregando pedidos...</p>}><CampaignOrders /></React.Suspense> : activeTab === "ia" ? <React.Suspense fallback={<p>Carregando controle da IA...</p>}><IACommercial /></React.Suspense> : <EntitlementsManagement />}
+      </div> : activeTab === "subscriptions" ? <React.Suspense fallback={<p>Carregando assinaturas...</p>}><CreatorBillingManagement /></React.Suspense> : activeTab === "campaigns" ? <React.Suspense fallback={<p>Carregando catálogo...</p>}><CampaignCatalog /></React.Suspense> : activeTab === "orders" ? <React.Suspense fallback={<p>Carregando pedidos...</p>}><CampaignOrders /></React.Suspense> : activeTab === "ia" ? <React.Suspense fallback={<p>Carregando controle da IA...</p>}><IACommercial /></React.Suspense> : activeTab === "asaas" ? <React.Suspense fallback={<p>Carregando integração...</p>}><AsaasConnectionCheck /></React.Suspense> : <EntitlementsManagement />}
       </div>
     </section>
   );

@@ -3,6 +3,7 @@ name: Build Avespet
 on:
   push:
     branches:
+      - main
       - feature/central-aves-perdidas
   pull_request:
     branches:
@@ -11,6 +12,18 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    services:
+      billing-db:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: billing-ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -25,5 +38,12 @@ jobs:
         run: npm run test:painel
       - name: Testar vinculação de respostas do suporte
         run: node --test tests/master-support-replies.test.js
+      - name: Testar cobrancas e assinaturas
+        run: |
+          node --test tests/creator-billing.test.mjs tests/asaas-customer.test.mjs tests/checkout-payment.test.mjs tests/campaign-payments.test.mjs
+          node tests/creator-billing-db.mjs --ci
+        env:
+          PGHOST: localhost
+          PGPASSWORD: billing-ci
       - name: Build
         run: npm run build

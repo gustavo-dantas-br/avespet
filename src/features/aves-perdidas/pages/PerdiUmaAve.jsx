@@ -1,8 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { atualizarMeuAnuncioPerdida, criarAnuncioPerdida, listarMinhasAvesPerdidas, confirmarReencontro } from "../services/avesPerdidasService";
+import { atualizarMeuAnuncioPerdida, criarAnuncioPerdida, listarAvesDoCriatorioParaAnuncio, listarMinhasAvesPerdidas, confirmarReencontro } from "../services/avesPerdidasService";
 import { comprimirEEnviarImagemPublica } from "../utils/comprimirImagem";
 import { supabase } from "../../../supabaseClient";
 import { guardarCadastroPendente, lerCadastroPendente, marcarConfirmacaoSolicitada } from "../services/cadastroPendenteAvePerdida";
+import { estaNoPlantel } from "../../plantel/utils/filtrosPlantel";
+import { idadeDaAve, sexoVisual } from "../../plantel/utils/resumoAve";
 
 const input = { width: "100%", padding: "12px", borderRadius: 8, border: "1px solid #e3d3b4", background: "#fff", color: "#2B241C" };
 const STATUS = {
@@ -14,12 +16,16 @@ const STATUS = {
 };
 
 const FORM_INICIAL = { nomeAve: "", especie: "Ring Neck", cor: "", sexo: "", idadeAproximada: "", caracteristicas: "", anilha: "", cidade: "", uf: "SP", dataPerda: "", descricao: "", contatoNome: "", whatsapp: "", bairro: "", foto: "" };
+const ESPECIES = ["Ring Neck", "Calopsita", "Agapornis", "Papagaio", "Outra"];
 
 export default function PerdiUmaAve({ userId: userIdInicial, onEntrar }) {
   const formularioRef = useRef(null);
   const [userId, setUserId] = useState(userIdInicial ?? undefined);
   const [form, setForm] = useState({ ...FORM_INICIAL });
   const [edicaoId, setEdicaoId] = useState(null);
+  const [avesDoCriatorio, setAvesDoCriatorio] = useState(null);
+  const [aveSelecionada, setAveSelecionada] = useState("");
+  const [erroCriatorio, setErroCriatorio] = useState(false);
   const [enviandoFoto, setEnviandoFoto] = useState(false);
   const [anuncios, setAnuncios] = useState([]);
   const [enviando, setEnviando] = useState(false);
@@ -42,13 +48,46 @@ export default function PerdiUmaAve({ userId: userIdInicial, onEntrar }) {
   const alterar = (campo, valor) => setForm((atual) => ({ ...atual, [campo]: valor }));
 
   useEffect(() => {
-    if (userIdInicial !== undefined) return;
+    if (userIdInicial !== undefined) {
+      setUserId(userIdInicial);
+      return;
+    }
     let ativa = true;
     supabase.auth.getUser()
       .then(({ data }) => ativa && setUserId(data.user?.id || null))
       .catch(() => ativa && setUserId(null));
     return () => { ativa = false; };
   }, [userIdInicial]);
+
+  useEffect(() => {
+    setAvesDoCriatorio(null);
+    setAveSelecionada("");
+    setErroCriatorio(false);
+    if (!userId) return;
+    let ativo = true;
+    listarAvesDoCriatorioParaAnuncio(userId).then((aves) => {
+      if (ativo) setAvesDoCriatorio(aves.filter((ave) => estaNoPlantel(ave) || ave.status === "Perdida"));
+    }).catch(() => {
+      if (ativo) setErroCriatorio(true);
+    });
+    return () => { ativo = false; };
+  }, [userId]);
+
+  function selecionarAve(aveId) {
+    setAveSelecionada(aveId);
+    const ave = avesDoCriatorio?.find((item) => item.id === aveId);
+    if (!ave) return;
+    const sexo = sexoVisual(ave.sexo).rotulo;
+    setForm((atual) => ({
+      ...atual,
+      nomeAve: ave.nome || "",
+      especie: ave.especie || "Outra",
+      cor: (ave.corMutacao || ave.corBase || "").slice(0, 80),
+      sexo: sexo === "Não informado" ? "" : sexo,
+      idadeAproximada: idadeDaAve(ave.nascimento) || "",
+      anilha: ave.anilha || "",
+    }));
+  }
 
   const carregarAnuncios = useCallback(async () => {
     if (!userId) { setCarregando(false); return; }
@@ -83,6 +122,7 @@ export default function PerdiUmaAve({ userId: userIdInicial, onEntrar }) {
   function cancelarEdicao() {
     setForm({ ...FORM_INICIAL });
     setEdicaoId(null);
+    setAveSelecionada("");
     setAnuncioCriadoId("");
     setMensagem("");
     setErro("");
@@ -178,6 +218,7 @@ export default function PerdiUmaAve({ userId: userIdInicial, onEntrar }) {
       }
       setForm({ ...FORM_INICIAL });
       setEdicaoId(null);
+      setAveSelecionada("");
       if (userId) await carregarAnuncios();
     } catch (e) {
       const excess = e?.status === 429 || e?.code === "over_email_send_rate_limit" ||
@@ -274,11 +315,27 @@ export default function PerdiUmaAve({ userId: userIdInicial, onEntrar }) {
 
   return <section ref={formularioRef} className="ui-sans max-w-3xl">
     <h1 className="mb-2" style={{ color: "#F1E6D2", fontFamily: "'Fraunces',serif", fontSize: 28, fontWeight: 700 }}>{edicaoId ? "Editar anúncio de ave perdida" : "Cadastrar ave perdida"}</h1>
-    <p className="mb-6" style={{ color: "#b09a78" }}>{edicaoId ? "Atualize a foto e os dados da sua ave. Após salvar, o anúncio será reenviado para análise do Avespet." : "Preencha os dados da ave gratuitamente. No final, crie sua conta Avespet para acompanhar o anúncio e fazer alterações."}</p>
+    <p className="mb-6" style={{ color: "#b09a78" }}>{edicaoId ? "Atualize a foto e os dados da sua ave. Após salvar, o anúncio será reenviado para análise do Avespet." : userId ? "Preencha os dados da ave para registrar o desaparecimento gratuitamente." : "Preencha os dados da ave gratuitamente. No final, crie sua conta Avespet para acompanhar o anúncio e fazer alterações."}</p>
     <form onSubmit={enviar} className="rounded-xl p-5 flex flex-col gap-3" style={{ background: "#FAF3E6" }}>
+      {userId && !edicaoId && (
+        erroCriatorio ? <p role="status" className="text-sm">Não foi possível carregar as aves do criatório. Você pode preencher o anúncio abaixo.</p>
+          : avesDoCriatorio === null ? <p role="status" className="text-sm">Carregando aves do criatório…</p>
+          : avesDoCriatorio.length > 0 && <label className="text-sm font-semibold">
+            Selecionar ave do meu criatório
+            <select style={input} value={aveSelecionada} onChange={(event) => selecionarAve(event.target.value)} disabled={enviando}>
+              <option value="">Preencher manualmente</option>
+              {avesDoCriatorio.map((ave) => <option key={ave.id} value={ave.id}>
+                {[ave.nome || "Ave sem nome", ave.especie, ave.anilha].filter(Boolean).join(" · ")}
+              </option>)}
+            </select>
+          </label>
+      )}
       <div className="grid sm:grid-cols-2 gap-3">
         <label className="text-sm">Nome da ave<input style={input} value={form.nomeAve} onChange={e=>alterar("nomeAve",e.target.value)} placeholder="Ex.: Mel" /></label>
-        <label className="text-sm">Espécie<select style={input} value={form.especie} onChange={e=>alterar("especie",e.target.value)}><option>Ring Neck</option><option>Calopsita</option><option>Agapornis</option><option>Papagaio</option><option>Outra</option></select></label>
+        <label className="text-sm">Espécie<select style={input} value={form.especie} onChange={e=>alterar("especie",e.target.value)}>
+          {form.especie && !ESPECIES.includes(form.especie) && <option>{form.especie}</option>}
+          {ESPECIES.map((especie) => <option key={especie}>{especie}</option>)}
+        </select></label>
         <label className="text-sm">Cor / mutação<input style={input} value={form.cor} maxLength={80} onChange={e=>alterar("cor",e.target.value)} placeholder="Ex.: azul, violeta, verde" /></label>
         <label className="text-sm">Sexo (se souber)<select style={input} value={form.sexo} onChange={e=>alterar("sexo",e.target.value)}><option value="">Não informado</option><option value="Macho">Macho</option><option value="Fêmea">Fêmea</option><option value="Não sei">Não sei</option></select></label>
         <label className="text-sm">Idade aproximada (opcional)<input style={input} value={form.idadeAproximada} maxLength={50} onChange={e=>alterar("idadeAproximada",e.target.value)} placeholder="Ex.: 2 anos" /></label>
@@ -322,7 +379,15 @@ export default function PerdiUmaAve({ userId: userIdInicial, onEntrar }) {
         </div>}
       </div>
       {erro && <p role="alert" className="text-sm" style={{color:"#a6402b"}}>{erro}</p>}
-      {mensagem && <div role="status" className="text-sm p-3 rounded-lg" style={{background:"#e4ead9",color:"#405331"}}><p>{mensagem}</p>{anuncioCriadoId && <a href={`/campanha-ave-perdida?anuncio=${anuncioCriadoId}`} className="inline-block mt-2 font-semibold underline" style={{color:"#405331"}}>Quero ampliar a divulgação da minha busca</a>}</div>}
+      {mensagem && <div role="status" className="space-y-2 rounded-lg p-3 text-sm" style={{background:"#e4ead9",color:"#405331"}}>
+        <p>{mensagem}</p>
+        {anuncioCriadoId && <>
+          <p>O anúncio é gratuito. Se quiser ampliar a busca, escolha um pacote de divulgação.</p>
+          <a href={`/campanha-ave-perdida?anuncio=${anuncioCriadoId}`} className="inline-flex min-h-11 items-center rounded-lg bg-[#174B3B] px-4 font-semibold text-white">
+            Escolher campanha
+          </a>
+        </>}
+      </div>}
       <button disabled={enviando || enviandoFoto || userId === undefined || aguardandoConfirmacao} className="rounded-lg py-3 font-semibold disabled:opacity-60" style={{background:"#C69A2E",color:"#2B1D14"}}>{enviando ? "Processando..." : edicaoId ? "Salvar e enviar para análise" : !userId ? (modoConta === "entrar" ? "Entrar e enviar anúncio" : "Criar conta e enviar anúncio") : "Enviar para análise"}</button>
       {aguardandoConfirmacao && !userId && <button type="button" onClick={() => { setModoConta("entrar"); setAguardandoConfirmacao(false); setMensagem("Depois de confirmar seu e-mail, entre na conta para concluir o envio do anúncio."); }} className="rounded-lg px-4 py-2 text-sm font-semibold" style={{background:"#e4ead9",color:"#405331"}}>Já confirmei o e-mail — entrar na conta</button>}
       {edicaoId && <button type="button" disabled={enviando || enviandoFoto} onClick={cancelarEdicao} className="rounded-lg py-2 text-sm font-semibold" style={{background:"#e3d3b4",color:"#2B1D14"}}>Cancelar edição</button>}
