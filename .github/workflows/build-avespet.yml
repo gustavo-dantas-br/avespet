@@ -40,7 +40,7 @@ jobs:
         run: node --test tests/master-support-replies.test.js
       - name: Testar cobrancas e assinaturas
         run: |
-          node --test tests/creator-billing.test.mjs tests/asaas-customer.test.mjs tests/checkout-payment.test.mjs tests/campaign-payments.test.mjs
+          node --test tests/creator-billing.test.mjs tests/asaas-customer.test.mjs tests/asaas-customer-http.test.mjs tests/checkout-payment.test.mjs tests/campaign-payments.test.mjs
           node tests/creator-billing-db.mjs --ci
         env:
           PGHOST: localhost

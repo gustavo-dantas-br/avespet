@@ -3,6 +3,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { AsaasApiError, asaasRequest, getAsaasConfiguration } from "../_shared/asaasClient.ts";
 import { CustomerSyncError, syncCustomer, type CustomerChanges } from "./sync.ts";
 import { validatePayer } from "./validation.ts";
+import { withCustomerCors } from "./http.ts";
 
 const messages: Record<string, string> = {
   unauthorized: "Sessão não autorizada.",
@@ -40,7 +41,7 @@ function claimFailure(status: string) {
   }
 }
 
-Deno.serve(async (req) => {
+Deno.serve(withCustomerCors(async (req) => {
   if (req.method !== "GET" && req.method !== "POST") return failure("method_not_allowed", 405);
   const token = req.headers.get("Authorization")?.match(/^Bearer\s+(\S+)$/i)?.[1];
   if (!token) return failure("unauthorized", 401);
@@ -121,4 +122,4 @@ Deno.serve(async (req) => {
     log("internal_error");
     return failure("internal_error", 500);
   }
-});
+}));

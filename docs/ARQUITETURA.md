@@ -330,6 +330,8 @@ Esta alteração é apenas código em branch; **sem deploy na Vercel, sem altera
 
 ### Integração Asaas — cadastro do pagador
 
+- O cadastro aceita preflight `OPTIONS` e inclui CORS nas respostas de sucesso e erro para `https://avespet.com.br` e `https://www.avespet.com.br`. O preflight não consulta sessão, banco ou Asaas; `GET` e `POST` continuam exigindo sessão válida. Origens alheias são recusadas. `tests/asaas-customer-http.test.mjs` executa o entrypoint real com cliente de banco substituído, sem credenciais reais, e protege esse contrato.
+
 - `asaas-customer` identifica a conta pela sessão Supabase. `POST` cria ou atualiza o cadastro do pagador da plataforma. `GET` consulta o vínculo que poderá ser reutilizado na cobrança. Os clientes cadastrados pelos criadores na área de plantel seguem seu fluxo próprio.
 - A tabela `asaas_customers` guarda o documento normalizado e o ID do Asaas por conta e ambiente. O acesso é restrito ao backend. CPF/CNPJ fica fixo após o vínculo, e alterações em nome, e-mail e telefone preservam o mesmo ID.
 - A API usa uma reserva no banco e uma referência estável no Asaas para preservar a unicidade. Em `reconciliation_pending`, repetir o `POST` com o mesmo documento consulta a referência para recuperar o vínculo. Se o Asaas continuar sem retornar o cadastro, confirmar o resultado no provedor antes de liberar outra criação. Conflitos de documento sem vínculo comprovado exigem revisão pelo suporte.
